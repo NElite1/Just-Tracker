@@ -1,0 +1,35 @@
+/* Bottom right, as in VS Code: away from forms and their buttons. */
+.toast-area {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 30;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  box-shadow: var(--shadow);
+  transition:
+    opacity 180ms,
+    translate 260ms var(--ease-out);
+}
+
+.toast .button {
+  flex: none;
+}
+
+@starting-style {
+  .toast {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}

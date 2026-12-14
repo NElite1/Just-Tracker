@@ -1,0 +1,98 @@
+import { Monitor, Moon, Sun, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { emptyData } from '../data/model.js'
+import { useStore } from '../data/useStore.js'
+import { ConfirmDialog } from '../ui/ConfirmDialog.jsx'
+import { Segmented } from '../ui/Segmented.jsx'
+import { useTheme } from './useTheme.js'
+
+const THEMES = [
+  { value: 'day', label: 'Day', Icon: Sun },
+  { value: 'night', label: 'Night', Icon: Moon },
+  { value: 'system', label: 'Auto', Icon: Monitor },
+]
+
+const WEEK_STARTS = [
+  { value: 'monday', label: 'Monday' },
+  { value: 'sunday', label: 'Sunday' },
+]
+
+const SHORTCUTS = [
+  ['Section sidebar', ['Ctrl', 'B']],
+  ['Settings', ['Ctrl', 'Alt', 'B']],
+  ['Move through the year', ['Arrow keys']],
+  ['Pick a day', ['Enter']],
+]
+
+export function Settings() {
+  const { data, dispatch } = useStore()
+  const { choice, setTheme } = useTheme()
+  const [confirming, setConfirming] = useState(false)
+  const isEmpty = !data.goals.length && !data.stories.length && !data.profile.name
+
+  return (
+    <>
+      <h2 className="sidebar-title">Settings</h2>
+
+      <section className="settings-group">
+        <Segmented legend="Mode" name="theme" options={THEMES} value={choice} onChange={setTheme} />
+        <p className="field-hint">Auto follows your computer.</p>
+      </section>
+
+      <section className="settings-group">
+        <Segmented
+          legend="Week starts on"
+          name="week-start"
+          options={WEEK_STARTS}
+          value={data.settings.weekStart}
+          onChange={(weekStart) => dispatch({ type: 'settings/set', settings: { weekStart } })}
+        />
+      </section>
+
+      <section className="settings-group">
+        <h3 className="settings-heading">Shortcuts</h3>
+        <dl className="shortcuts">
+          {SHORTCUTS.map(([name, keys]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>
+                {keys.map((key) => (
+                  <kbd key={key}>{key}</kbd>
+                ))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="settings-group">
+        <h3 className="settings-heading">Your data</h3>
+        <p className="field-hint">
+          Everything stays on this device. Save a copy or move to another device from <Link to="/profile">Profile</Link>
+          .
+        </p>
+        <button type="button" className="button button-danger" disabled={isEmpty} onClick={() => setConfirming(true)}>
+          <Trash2 size={16} aria-hidden="true" />
+          Delete everything
+        </button>
+      </section>
+
+      <ConfirmDialog
+        open={confirming}
+        title="Delete everything?"
+        action="Delete everything"
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          dispatch({ type: 'replace', data: emptyData() })
+          setConfirming(false)
+        }}
+      >
+        <p>
+          All goals, progress, stories, photos and your profile will be removed from this device. This can’t be undone.
+          If you may want them back, save a copy in Profile first.
+        </p>
+      </ConfirmDialog>
+    </>
+  )
+}

@@ -1,0 +1,10 @@
+.broken {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 14px;
+  max-width: 560px;
+  height: 100%;
+  margin-inline: auto;
+  padding: 32px;
+}

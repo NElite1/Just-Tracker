@@ -1,0 +1,149 @@
+.profile {
+  max-width: 900px;
+}
+
+.about,
+.share {
+  scroll-margin-top: 24px;
+}
+
+.photo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 168px;
+  height: 168px;
+  border-radius: 24px;
+  object-fit: cover;
+}
+
+.photo-empty {
+  background: var(--raised);
+  color: var(--ink-3);
+}
+
+.about-view {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 32px;
+}
+
+.about-view h1 {
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.facts {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+}
+
+.facts > div {
+  display: flex;
+  gap: 10px;
+}
+
+.facts dt {
+  min-width: 60px;
+  color: var(--ink-3);
+}
+
+.bio {
+  max-width: 66ch;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.about-view .button {
+  margin-top: 20px;
+}
+
+.profile-form {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 460px);
+  gap: 32px;
+  margin-top: 22px;
+}
+
+.photo-field {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.profile-fields {
+  display: grid;
+  gap: 18px;
+}
+
+.gender-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.gender-row .field {
+  width: 220px;
+}
+
+.birthdate {
+  width: 220px;
+}
+
+.share {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.share h2 {
+  font-size: var(--text-lg);
+}
+
+.share > p {
+  max-width: 66ch;
+}
+
+.share > p:not(.field-hint, .field-error) {
+  color: var(--ink-2);
+}
+
+.compare {
+  border-collapse: collapse;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare th,
+.compare td {
+  padding: 7px 0 7px 24px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: right;
+}
+
+.compare th[scope='row'] {
+  padding-left: 0;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.compare thead th {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}

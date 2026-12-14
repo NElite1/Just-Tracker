@@ -1,0 +1,72 @@
+.trackers {
+  max-width: 880px;
+}
+
+.tracker-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+/* Orange is the app's color for things under way. */
+.tracker-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.tracker-state::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--orange);
+}
+
+.tracker-list {
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.tracker-list li {
+  border-bottom: 1px solid var(--line);
+}
+
+.tracker-list a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 12px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 120ms;
+}
+
+.tracker-list a:hover {
+  background: var(--hover);
+}
+
+.tracker-list svg {
+  flex: none;
+  color: var(--ink-3);
+}
+
+.tracker-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.tracker-name {
+  font-weight: 500;
+}
+
+.tracker-more {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}

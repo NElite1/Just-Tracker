@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Placeholder until the real logo is ready: nine days of the year grid, today in orange. -->
+  <rect width="512" height="512" rx="112" fill="#252233"/>
+  <g>
+    <rect x="112" y="112" width="84" height="84" rx="20" fill="#1D4C43"/>
+    <rect x="214" y="112" width="84" height="84" rx="20" fill="#259D81"/>
+    <rect x="316" y="112" width="84" height="84" rx="20" fill="#1B6C5C"/>
+    <rect x="112" y="214" width="84" height="84" rx="20" fill="#2FAE8D"/>
+    <rect x="214" y="214" width="84" height="84" rx="20" fill="#58E0B3"/>
+    <rect x="316" y="214" width="84" height="84" rx="20" fill="#3CBE9A"/>
+    <rect x="112" y="316" width="84" height="84" rx="20" fill="#58E0B3"/>
+    <rect x="214" y="316" width="84" height="84" rx="20" fill="#4ACFA7"/>
+    <rect x="316" y="316" width="84" height="84" rx="20" fill="#FFA400"/>
+  </g>
+</svg>

@@ -1,0 +1,134 @@
+/* Colors, type and spacing for both modes. Every color in the app comes from here.
+
+   Who does what:
+     green   done, main buttons, the year grid
+     orange  in progress, today, warnings
+     red     missed, delete, errors
+     blue    the selected day, keyboard focus, links
+     violet  the open tab, achievements
+     plum, ink, black, white   surfaces and text */
+
+:root {
+  --green: #1d4c43;
+  --orange: #ffa400;
+  --red: #ff0100;
+  --blue: #347ccb;
+  --violet: #7e53ff;
+  --plum: #252233;
+  --night: #1a1a23;
+  --white: #fdfdfd;
+  --black: #000000;
+
+  --font: 'Onest Variable', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.625rem;
+  --text-year: 3rem;
+
+  --radius-s: 4px;
+  --radius-m: 6px;
+  --radius-l: 10px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* The navbar looks the same day and night. */
+  --nav: var(--plum);
+  --nav-ink: var(--white);
+  --nav-ink-2: #b9b6c6;
+  --nav-hover: rgb(253 253 253 / 0.09);
+
+  /* Solid fills that carry white text, in both modes. */
+  --fill-good: var(--green);
+  --fill-good-hover: #286558;
+  --fill-bad: #c40100;
+  --fill-bad-hover: #a30100;
+}
+
+:root[data-theme='night'] {
+  color-scheme: dark;
+
+  --canvas: var(--black);
+  --panel: var(--night);
+  --raised: var(--plum);
+  --field: #12121a;
+  --ink: var(--white);
+  --ink-2: #b9b6c6;
+  --ink-3: #9a96ac;
+  --line: #2f2c3e;
+  --control-line: #6a6584;
+  --hover: rgb(253 253 253 / 0.07);
+  --pressed: rgb(253 253 253 / 0.12);
+
+  --good: #58e0b3;
+  --on-good: #0b1f1a;
+  --bad-text: #ff6b66;
+  --link: #7db2ea;
+  --violet-text: #a78bff;
+
+  /* The year grid. Its first step is the brand green, which is too dark on
+     black to mark a full day (2.2:1), so it gets brighter from there. */
+  --heat-0: var(--black);
+  --heat-line: #35324a;
+  --heat-off: #1c1b26;
+  --heat-1: #1d4c43;
+  --heat-2: #1c5c4f;
+  --heat-3: #1b6c5c;
+  --heat-4: #1b7c68;
+  --heat-5: #1e8c75;
+  --heat-6: #259d81;
+  --heat-7: #2fae8d;
+  --heat-8: #3cbe9a;
+  --heat-9: #4acfa7;
+  --heat-10: #58e0b3;
+
+  --track-idle: #35324a;
+  --track-progress: #4a3411;
+  --track-bad: #4d1414;
+
+  --shadow: 0 10px 30px rgb(0 0 0 / 0.55);
+}
+
+:root[data-theme='day'] {
+  color-scheme: light;
+
+  --canvas: var(--white);
+  --panel: #f3f2f8;
+  --raised: #e9e7f2;
+  --field: #ffffff;
+  --ink: var(--night);
+  --ink-2: #4c485e;
+  --ink-3: #66627a;
+  --line: #dfdce9;
+  --control-line: #8a869d;
+  --hover: rgb(37 34 51 / 0.06);
+  --pressed: rgb(37 34 51 / 0.11);
+
+  --good: var(--green);
+  --on-good: var(--white);
+  --bad-text: #c40100;
+  --link: #2564a8;
+  --violet-text: #5f33e6;
+
+  /* By day the grid ends on the brand green. */
+  --heat-0: var(--white);
+  --heat-line: #cfcbdd;
+  --heat-off: #eceaf3;
+  --heat-1: #c6edde;
+  --heat-2: #a8ddca;
+  --heat-3: #89cdb7;
+  --heat-4: #6cbca5;
+  --heat-5: #51aa93;
+  --heat-6: #3b9882;
+  --heat-7: #2a8572;
+  --heat-8: #217262;
+  --heat-9: #1e5f52;
+  --heat-10: #1d4c43;
+
+  --track-idle: #dfdce9;
+  --track-progress: #ffe6b8;
+  --track-bad: #ffd5d4;
+
+  --shadow: 0 10px 30px rgb(37 34 51 / 0.18);
+}

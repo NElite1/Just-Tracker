@@ -1,0 +1,42 @@
+.dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.dialog h2 {
+  font-size: var(--text-lg);
+}
+
+.dialog-body {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+
+.dialog-buttons {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.dialog[open] {
+  transition:
+    opacity 160ms,
+    translate 220ms var(--ease-out);
+}

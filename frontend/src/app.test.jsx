@@ -1,0 +1,291 @@
+// The app as a user meets it: real routes and screens, data kept in memory.
+
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createHashRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toBackup } from './data/backup.js'
+import { createGoal, emptyData } from './data/model.js'
+import { createMemoryStorage } from './data/storage.js'
+import { StoreProvider } from './data/StoreProvider.jsx'
+import { addDays } from './lib/dates.js'
+import { routes } from './routes.jsx'
+
+// A Wednesday in the middle of a year. Only the calendar is fixed, timers run as usual.
+const today = '2026-06-10'
+const yesterday = addDays(today, -1)
+beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 5, 10, 12) }))
+afterEach(() => vi.useRealTimers())
+
+const water = {
+  ...createGoal({ aim: 'Drink water', period: 'day', number: 8, unit: 'glasses', startsOn: addDays(today, -7) }),
+  id: 'water',
+}
+const sugar = {
+  ...createGoal({ aim: 'No sugar', period: 'day', number: 1, startsOn: addDays(today, -7) }),
+  id: 'sugar',
+}
+const trip = {
+  ...createGoal({ aim: 'Visit grandmother', period: 'year', number: 2, startsOn: '2026-01-01' }),
+  id: 'trip',
+}
+
+async function start(data = {}, hash = '#/') {
+  window.location.hash = hash
+  const storage = createMemoryStorage({ ...emptyData(), ...data })
+  const view = render(
+    <StoreProvider storage={storage}>
+      <RouterProvider router={createHashRouter(routes)} />
+    </StoreProvider>,
+  )
+  await screen.findByRole('navigation', { name: 'Sections' })
+  return { user: userEvent.setup(), storage, ...view }
+}
+
+const section = (name) => screen.getByRole('link', { name })
+const cell = (container, day) => container.querySelector(`[data-day="${day}"]`)
+const rowOf = (aim) => within(screen.getByRole('link', { name: aim }).closest('li'))
+
+describe('from an empty app to a green day', () => {
+  it('opens on Overview, plans a goal, logs it, and colors the day', async () => {
+    const { user, storage, container } = await start()
+    expect(section('Overview')).toHaveAttribute('aria-current', 'page')
+    expect(cell(container, today)).toHaveAttribute('data-level', '0')
+
+    await user.click(screen.getByRole('link', { name: 'Plan a goal' }))
+    const aim = await screen.findByLabelText('Aim')
+    expect(aim).toHaveFocus()
+    await user.type(aim, 'Read')
+    await user.clear(screen.getByLabelText('Number'))
+    await user.type(screen.getByLabelText('Number'), '4')
+    await user.type(screen.getByLabelText(/Of what/), 'pages')
+    expect(screen.getByText('Reads as: 4 pages a day')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Add goal' }))
+    expect(storage.peek().goals).toHaveLength(1)
+    expect(aim).toHaveValue('')
+    expect(aim).toHaveFocus()
+
+    await user.click(section('Overview'))
+    const read = await waitFor(() => rowOf('Read'))
+    await user.click(read.getByRole('button', { name: 'Add 1' }))
+    expect(read.getByText('25%')).toBeInTheDocument()
+    expect(cell(container, today)).toHaveAttribute('data-level', '2')
+
+    await user.clear(read.getByRole('textbox'))
+    await user.type(read.getByRole('textbox'), '4{Enter}')
+    expect(cell(container, today)).toHaveAttribute('data-level', '10')
+    expect(Object.values(storage.peek().log[today])).toEqual([4])
+  })
+
+  it('says what is wrong with a goal and goes to the field', async () => {
+    const { user, storage } = await start({}, '#/plan')
+    await user.click(await screen.findByRole('button', { name: 'Add goal' }))
+    expect(screen.getByLabelText('Aim')).toHaveFocus()
+    expect(screen.getByLabelText('Aim')).toHaveAccessibleDescription('Write what you want to do.')
+
+    await user.type(screen.getByLabelText('Aim'), 'Read')
+    await user.clear(screen.getByLabelText('Number'))
+    await user.type(screen.getByLabelText('Number'), '0')
+    await user.click(screen.getByRole('button', { name: 'Add goal' }))
+    expect(screen.getByLabelText('Number')).toHaveAccessibleDescription('The number must be more than 0.')
+    expect(storage.peek().goals).toHaveLength(0)
+  })
+})
+
+describe('Overview', () => {
+  it('repairs a past day, and only that day', async () => {
+    const { user, storage, container } = await start({ goals: [water, sugar] })
+    await user.click(cell(container, yesterday))
+    expect(await screen.findByRole('heading', { name: 'Yesterday' })).toBeVisible()
+    expect(rowOf('No sugar').getByText('Missed')).toBeVisible()
+
+    await user.click(rowOf('No sugar').getByRole('button', { name: /Mark done/ }))
+    expect(storage.peek().log).toEqual({ [yesterday]: { sugar: 1 } })
+    expect(cell(container, yesterday)).toHaveAttribute('data-level', '5')
+    expect(cell(container, today)).toHaveAttribute('data-level', '0')
+
+    await user.click(screen.getByRole('button', { name: 'Back to today' }))
+    expect(await screen.findByRole('heading', { name: 'Today' })).toBeVisible()
+  })
+
+  it('moves through the year with the keyboard and never past today', async () => {
+    const { user, container } = await start({ goals: [water] })
+    cell(container, today).focus()
+    await user.keyboard('{ArrowDown}')
+    expect(cell(container, today)).toHaveFocus()
+    await user.keyboard('{Home}')
+    expect(cell(container, '2026-01-01')).toHaveFocus()
+    await user.keyboard('{End}{Enter}')
+    expect(cell(container, today)).toHaveFocus()
+  })
+
+  it('keeps what other days added when a total is typed', async () => {
+    const log = { [yesterday]: { trip: 1 } }
+    const { user, storage } = await start({ goals: [{ ...trip, startsOn: yesterday }], log })
+    const field = rowOf('Visit grandmother').getByRole('textbox')
+    await user.clear(field)
+    await user.type(field, '0{Enter}')
+    expect(storage.peek().log).toEqual(log)
+    expect(await screen.findByText(/Other days already add up to 1/)).toBeVisible()
+
+    await user.clear(field)
+    await user.type(field, '4{Enter}')
+    expect(storage.peek().log).toEqual({ ...log, [today]: { trip: 3 } })
+    expect(field).toHaveValue('4')
+  })
+})
+
+describe('Plan', () => {
+  it('locks the period once there is progress, and keeps past scores when the number changes', async () => {
+    const { user, storage, container } = await start(
+      { goals: [water], log: { [yesterday]: { water: 8 } } },
+      '#/plan/water',
+    )
+    expect(await screen.findByRole('radio', { name: 'Week' })).toBeDisabled()
+    await user.clear(screen.getByLabelText('Number'))
+    await user.type(screen.getByLabelText('Number'), '10')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(storage.peek().goals[0].numbers.at(-1)).toEqual({ from: today, value: 10 })
+    await user.click(section('Overview'))
+    await waitFor(() => expect(cell(container, yesterday)).toHaveAttribute('data-level', '10'))
+  })
+
+  it('stops, starts again, and deletes', async () => {
+    const { user, storage } = await start({ goals: [water], log: { [yesterday]: { water: 8 } } }, '#/plan/water')
+    await user.click(await screen.findByRole('button', { name: 'Stop this goal' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Stop goal' }))
+    expect(storage.peek().goals[0].stoppedOn).toBe(today)
+
+    await user.click(await within(screen.getByRole('main')).findByRole('link', { name: /Drink water/ }))
+    await user.click(await screen.findByRole('button', { name: 'Start again' }))
+    expect(storage.peek().goals).toHaveLength(2)
+    expect(storage.peek().goals[1]).toMatchObject({ aim: 'Drink water', startsOn: today, stoppedOn: null })
+
+    await user.click(await screen.findByRole('button', { name: 'Delete' }))
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete goal' }))
+    expect(storage.peek().goals).toHaveLength(1)
+    expect(storage.peek().log).toEqual({ [yesterday]: { water: 8 } })
+  })
+
+  it('keeps a half-written goal when Plan is opened again, and starts over when asked to', async () => {
+    const { user } = await start()
+    await user.click(screen.getByRole('link', { name: 'Plan a goal' }))
+    await user.type(await screen.findByLabelText('Aim'), 'Learn to')
+    await user.click(section('Plan'))
+    expect(screen.getByLabelText('Aim')).toHaveValue('Learn to')
+    await user.click(screen.getByRole('link', { name: 'New goal' }))
+    await waitFor(() => expect(screen.getByLabelText('Aim')).toHaveValue(''))
+    expect(screen.getByLabelText('Aim')).toHaveFocus()
+  })
+
+  it('opens a starter goal from a tracker, ready to add', async () => {
+    const { user } = await start({}, '#/trackers/family')
+    await user.click(await screen.findByRole('link', { name: /Call my parents/ }))
+    expect(await screen.findByLabelText('Aim')).toHaveValue('Call my parents')
+    expect(screen.getByRole('radio', { name: 'Week' })).toBeChecked()
+    expect(screen.getByLabelText('Number')).toHaveValue('2')
+  })
+})
+
+describe('Achievements', () => {
+  it('turns a reached goal into a story, from the message, on any page', async () => {
+    const { user, storage } = await start({ goals: [trip], log: { [today]: { trip: 1 } } })
+    await user.click(rowOf('Visit grandmother').getByRole('button', { name: 'Add 1' }))
+    expect(await screen.findByText('Goal reached: Visit grandmother')).toBeVisible()
+    await user.click(section('Achievements'))
+    expect(await screen.findByText('2 times in one year')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Write the story' }))
+    expect(await screen.findByLabelText('What did you achieve?')).toHaveValue('Visit grandmother')
+    await user.type(screen.getByRole('textbox', { name: /The story/ }), 'She taught me to bake bread.')
+    await user.click(screen.getByRole('button', { name: 'Save story' }))
+
+    expect(await screen.findByText('She taught me to bake bread.')).toBeVisible()
+    expect(screen.queryByText('2 times in one year')).not.toBeInTheDocument()
+    expect(storage.peek().stories).toHaveLength(1)
+    expect(storage.peek().stories[0]).toMatchObject({ date: today, goal: { id: 'trip' } })
+  })
+
+  it('asks before unsaved writing is lost', async () => {
+    const { user, storage } = await start({}, '#/achievements')
+    await user.click(await screen.findByRole('button', { name: 'New story' }))
+    await user.type(await screen.findByLabelText('What did you achieve?'), 'Learned to swim')
+    await user.click(section('Plan'))
+    expect(await screen.findByRole('heading', { name: 'Leave without saving the story?' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Stay here' }))
+    expect(screen.getByLabelText('What did you achieve?')).toHaveValue('Learned to swim')
+    await user.click(screen.getByRole('button', { name: 'Save story' }))
+    expect(await screen.findByRole('heading', { name: 'Learned to swim' })).toBeVisible()
+    expect(storage.peek().stories[0].title).toBe('Learned to swim')
+  })
+})
+
+describe('Profile', () => {
+  it('opens a file only after showing what it replaces', async () => {
+    const here = { ...emptyData(), profile: { ...emptyData().profile, name: 'This laptop' }, goals: [water] }
+    const there = { ...emptyData(), profile: { ...emptyData().profile, name: 'My desktop' }, goals: [sugar, trip] }
+    const { user, storage } = await start(here, '#/profile')
+    const picker = await screen.findByLabelText('Just-Tracker file')
+
+    await user.upload(picker, new File(['{"hello":1}'], 'other.json', { type: 'application/json' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('This is not a Just-Tracker file.')
+
+    await user.upload(picker, new File([toBackup(there)], 'desktop.json', { type: 'application/json' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Replace what is on this device?' }))
+    expect(dialog.getByRole('row', { name: 'Goals 1 2' })).toBeVisible()
+    expect(storage.peek().profile.name).toBe('This laptop')
+
+    await user.click(dialog.getByRole('button', { name: 'Replace with the file' }))
+    expect(await screen.findByRole('heading', { name: 'My desktop' })).toBeVisible()
+    expect(storage.peek().goals.map((goal) => goal.id)).toEqual(['sugar', 'trip'])
+  })
+})
+
+describe('around the page', () => {
+  it('hides and shows both sidebars with the keyboard, and remembers', async () => {
+    const { user } = await start({ goals: [water] })
+    const left = document.getElementById('sidebar-left')
+    const right = document.getElementById('sidebar-right')
+    expect([left.hidden, right.hidden]).toEqual([false, true])
+    await user.keyboard('{Control>}[KeyB]{/Control}')
+    await user.keyboard('{Control>}{Alt>}[KeyB]{/Alt}{/Control}')
+    expect([left.hidden, right.hidden]).toEqual([true, false])
+    expect(JSON.parse(localStorage.getItem('just-tracker-sidebar-left')).open).toBe(false)
+  })
+
+  it('switches between day and night, and remembers', async () => {
+    const { user } = await start()
+    await user.click(screen.getByRole('button', { name: /Switch to night mode/ }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'night')
+    await user.click(screen.getByRole('button', { name: /Switch to day mode/ }))
+    expect(document.documentElement).toHaveAttribute('data-theme', 'day')
+    expect(localStorage.getItem('just-tracker-theme')).toBe('"day"')
+  })
+
+  it('warns when saving fails, and never writes over data it could not read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const full = { ...createMemoryStorage(), save: () => Promise.reject(new Error('disk full')) }
+    const first = render(
+      <StoreProvider storage={full}>
+        <RouterProvider router={createHashRouter(routes)} />
+      </StoreProvider>,
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your changes are not being saved')
+    first.unmount()
+
+    const save = vi.fn()
+    render(
+      <StoreProvider storage={{ load: () => Promise.reject(new Error('blocked')), save, onChange: () => () => {} }}>
+        <RouterProvider router={createHashRouter(routes)} />
+      </StoreProvider>,
+    )
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your saved data could not be read')
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it('brings an unknown address back to Overview', async () => {
+    await start({}, '#/nothing/here')
+    expect(section('Overview')).toHaveAttribute('aria-current', 'page')
+  })
+})
