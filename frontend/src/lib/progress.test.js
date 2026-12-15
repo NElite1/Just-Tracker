@@ -3,12 +3,15 @@ import { rangeOf } from './dates.js'
 import {
   amountIn,
   appliesTo,
+  canMove,
   countDays,
+  dayAimsOn,
   dayScore,
   firstDay,
   hasProgress,
   isPast,
   isSimple,
+  missedAims,
   numberFor,
   progressOf,
   reachedGoals,
@@ -251,5 +254,61 @@ describe('small helpers', () => {
     expect(countDays(goals, log)).toEqual({ active: 2, full: 1 })
     expect(hasProgress('b', log)).toBe(true)
     expect(hasProgress('c', log)).toBe(false)
+  })
+})
+
+describe('weekday aims', () => {
+  // 14 December 2026 is a Monday.
+  const monday = goal('code', 'day', 1, { weekdays: [1] })
+  const tuesday = goal('business', 'day', 1, { weekdays: [2] })
+  const everyDay = goal('water', 'day', 8)
+  const book = goal('book', 'day', 1, { repeats: false, startsOn: '2026-12-16' })
+  const goals = [monday, tuesday, everyDay, book]
+
+  it('count only on their weekdays', () => {
+    expect(appliesTo(monday, rangeOf('day', today), {})).toBe(true)
+    expect(appliesTo(monday, rangeOf('day', '2026-12-15'), {})).toBe(false)
+    expect(appliesTo(monday, rangeOf('day', '2026-12-21'), {})).toBe(true)
+  })
+
+  it('are the aims of their days, with every-day aims and that date’s', () => {
+    const ids = (day) => dayAimsOn(day, goals, {}).map((item) => item.id)
+    expect(ids(today)).toEqual(['code', 'water'])
+    expect(ids('2026-12-15')).toEqual(['business', 'water'])
+    expect(ids('2026-12-16')).toEqual(['water', 'book'])
+    expect(dayAimsOn('2026-12-16', [monday, tuesday], {})).toEqual([])
+  })
+
+  it('score a day only where they count', () => {
+    expect(dayScore('2026-12-15', [monday, tuesday], { '2026-12-15': { business: 1 } })).toMatchObject({
+      total: 1,
+      level: 10,
+    })
+    expect(dayScore('2026-12-16', [monday, tuesday], {})).toMatchObject({ total: 0, level: 0 })
+  })
+})
+
+describe('moving a one-date aim', () => {
+  const aim = (id, startsOn, extra) => goal(id, 'day', 1, { repeats: false, startsOn, ...extra })
+
+  it('is possible once, for a one-date aim still on', () => {
+    expect(canMove(aim('book', today))).toBe(true)
+    expect(canMove(aim('book', today, { movedFrom: '2026-12-10' }))).toBe(false)
+    expect(canMove(aim('book', today, { stoppedOn: today }))).toBe(false)
+    expect(canMove(goal('water', 'day', 8))).toBe(false)
+    expect(canMove(goal('trip', 'month', 1, { repeats: false }))).toBe(false)
+  })
+
+  it('is offered for aims missed in the last week, oldest first', () => {
+    const goals = [
+      aim('done', '2026-12-12'),
+      aim('late', '2026-12-13'),
+      aim('early', '2026-12-08'),
+      aim('old', '2026-12-01'),
+      aim('moved', '2026-12-12', { movedFrom: '2026-12-11' }),
+      aim('today', today),
+    ]
+    const log = { '2026-12-12': { done: 1 } }
+    expect(missedAims(goals, log, today).map((item) => item.id)).toEqual(['early', 'late'])
   })
 })

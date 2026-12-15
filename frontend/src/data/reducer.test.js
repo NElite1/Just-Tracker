@@ -134,3 +134,62 @@ it('makes ids that are different and safe to put in an address', () => {
 it('complains about an unknown action', () => {
   expect(() => run({ type: 'nope' })).toThrow('nope')
 })
+
+describe('weekday aims', () => {
+  const code = {
+    ...createGoal({ aim: 'Code', period: 'day', number: 1, weekdays: [3, 1, 1], startsOn: '2026-12-01' }),
+    id: 'code',
+  }
+  const edit = (changes) => ({ type: 'goal/edit', id: 'code', today, fields: { ...fields, ...changes } })
+
+  it('are stored sorted, and as every day when all seven or none are picked', () => {
+    expect(code.weekdays).toEqual([1, 3])
+    expect(createGoal({ ...fields, weekdays: [0, 1, 2, 3, 4, 5, 6] }).weekdays).toBe(null)
+    expect(createGoal({ ...fields, weekdays: [] }).weekdays).toBe(null)
+    expect(createGoal({ ...fields, period: 'week', weekdays: [1] }).weekdays).toBe(null)
+  })
+
+  it('may change until something is logged, then stay', () => {
+    expect(run({ type: 'goal/add', goal: code }, edit({ weekdays: [2] })).goals[0].weekdays).toEqual([2])
+    const logged = run(
+      { type: 'goal/add', goal: code },
+      { type: 'log/add', goalId: 'code', day: '2026-12-07', by: 1 },
+      edit({ weekdays: [2] }),
+    )
+    expect(logged.goals[0].weekdays).toEqual([1, 3])
+  })
+})
+
+describe('moving a one-date aim', () => {
+  const book = {
+    ...createGoal({ aim: 'Book', period: 'day', number: 1, repeats: false, startsOn: '2026-12-12' }),
+    id: 'book',
+  }
+  const move = (to) => ({ type: 'goal/move', id: 'book', to, today })
+
+  it('moves it once, and never again', () => {
+    const once = run({ type: 'goal/add', goal: book }, move(today))
+    expect(once.goals[0]).toMatchObject({ startsOn: today, movedFrom: '2026-12-12' })
+    const twice = [move('2026-12-20')].reduce(reduce, once)
+    expect(twice.goals[0]).toMatchObject({ startsOn: today, movedFrom: '2026-12-12' })
+  })
+
+  it('never into the past, and never a goal that repeats', () => {
+    expect(run({ type: 'goal/add', goal: book }, move('2026-12-13')).goals[0].startsOn).toBe('2026-12-12')
+    const moved = run({ type: 'goal/add', goal: water }, { type: 'goal/move', id: 'water', to: today, today })
+    expect(moved.goals[0]).toEqual(water)
+  })
+
+  it('keeps the date of an aim whose day has come, even through the form', () => {
+    const edited = run(
+      { type: 'goal/add', goal: book },
+      {
+        type: 'goal/edit',
+        id: 'book',
+        today,
+        fields: { ...fields, aim: 'Read', repeats: false, startsOn: '2026-12-30' },
+      },
+    )
+    expect(edited.goals[0]).toMatchObject({ aim: 'Read', startsOn: '2026-12-12', repeats: false })
+  })
+})

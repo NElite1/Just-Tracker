@@ -188,6 +188,90 @@ describe('Plan', () => {
   })
 })
 
+describe('Days of the week and one-date aims', () => {
+  // Today, 10 June 2026, is a Wednesday.
+  const book = {
+    ...createGoal({ aim: 'Start the AI book', period: 'day', number: 1, repeats: false, startsOn: yesterday }),
+    id: 'book',
+  }
+
+  it('plans an aim for Mondays that counts only on Mondays and shows up ahead', async () => {
+    const { user, storage } = await start({ goals: [water] }, '#/plan')
+    await user.type(await screen.findByLabelText('Aim'), 'Programming')
+    await user.click(screen.getByRole('radio', { name: 'Some days' }))
+    await user.click(screen.getByRole('button', { name: 'Add goal' }))
+    expect(screen.getByRole('checkbox', { name: 'Monday' })).toHaveFocus()
+    expect(screen.getByRole('checkbox', { name: 'Monday' })).toHaveAccessibleDescription('Pick at least one day.')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Monday' }))
+    expect(screen.getByText('Reads as: every Monday')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Add goal' }))
+    expect(storage.peek().goals[1]).toMatchObject({ aim: 'Programming', repeats: true, weekdays: [1] })
+
+    await user.click(section('Overview'))
+    const today = await screen.findByRole('region', { name: 'Today' })
+    expect(within(today).queryByText('Programming')).toBeNull()
+    const ahead = screen.getByRole('region', { name: 'Coming up' })
+    expect(within(ahead).getByRole('link', { name: 'Programming' })).toBeVisible()
+    expect(within(ahead).getByText(/Monday 15 June/)).toBeVisible()
+  })
+
+  it('plans an aim for tomorrow with one tap', async () => {
+    const { user, storage } = await start({}, '#/plan')
+    await user.type(await screen.findByLabelText('Aim'), 'Start the AI book')
+    await user.click(screen.getByRole('radio', { name: 'One date' }))
+    await user.click(screen.getByRole('button', { name: 'Tomorrow' }))
+    expect(screen.getByText('Reads as: on 11 June 2026')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Add goal' }))
+    expect(storage.peek().goals[0]).toMatchObject({ repeats: false, weekdays: null, startsOn: addDays(today, 1) })
+    expect(await screen.findByRole('heading', { name: 'On a date' })).toBeVisible()
+  })
+
+  it('moves a missed aim once, and never again', async () => {
+    const { user, storage } = await start({ goals: [book] })
+    const missed = await screen.findByRole('region', { name: 'Not done on their day' })
+    await user.click(within(missed).getByRole('button', { name: 'Do “Start the AI book” today' }))
+    expect(storage.peek().goals[0]).toMatchObject({ startsOn: today, movedFrom: yesterday })
+    expect(screen.queryByRole('region', { name: 'Not done on their day' })).toBeNull()
+    expect(rowOf('Start the AI book')).toBeTruthy()
+
+    await user.click(screen.getByRole('link', { name: 'Start the AI book' }))
+    expect(await screen.findByText(/so today is the day/)).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Move to tomorrow' })).toBeNull()
+    expect(screen.getByLabelText('On')).toBeDisabled()
+  })
+
+  it('offers no fresh start for a missed aim, only the one move', async () => {
+    const { user, storage } = await start({ goals: [book] }, '#/plan/book')
+    expect(await screen.findByText(/Not done on its day/)).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'Start again' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Pick a day' }))
+    await user.click(screen.getByRole('button', { name: 'Move' }))
+    expect(storage.peek().goals[0]).toMatchObject({ startsOn: addDays(today, 1), movedFrom: yesterday })
+  })
+
+  it('shows the week as a board and adds an aim to a weekday from it', async () => {
+    const monday = {
+      ...createGoal({ aim: 'Programming', period: 'day', number: 1, weekdays: [1], startsOn: today }),
+      id: 'm',
+    }
+    const { user, storage } = await start({ goals: [water, monday] }, '#/plan')
+    await user.click(await screen.findByRole('radio', { name: 'Week board' }))
+    const board = await screen.findByRole('region', { name: 'Your week' })
+    const mondayColumn = within(board).getByRole('heading', { name: 'Monday' }).closest('li')
+    expect(within(mondayColumn).getByRole('link', { name: 'Programming' })).toBeVisible()
+    expect(within(board).getByText('Every day')).toBeVisible()
+
+    await user.click(within(board).getByRole('link', { name: 'New aim for Thursdays' }))
+    expect(await screen.findByRole('radio', { name: 'Some days' })).toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'Thursday' })).toBeChecked()
+    await user.type(screen.getByLabelText('Aim'), 'Read news')
+    await user.click(screen.getByRole('button', { name: 'Add goal' }))
+    expect(storage.peek().goals[2]).toMatchObject({ aim: 'Read news', weekdays: [4] })
+    expect(within(board).getByRole('link', { name: 'Read news' })).toBeVisible()
+  })
+})
+
 describe('Achievements', () => {
   it('turns a reached goal into a story, from the message, on any page', async () => {
     const { user, storage } = await start({ goals: [trip], log: { [today]: { trip: 1 } } })

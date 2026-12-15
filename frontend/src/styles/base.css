@@ -444,3 +444,27 @@ fieldset {
     scroll-behavior: auto !important;
   }
 }
+
+/* One aim as a small link, in the week board and in Coming up. */
+.aim-chip {
+  display: block;
+  padding: 5px 9px;
+  border-radius: var(--radius-m);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  transition: background-color 100ms;
+}
+
+.aim-chip:hover {
+  background: var(--raised);
+}
+
+.aim-chip[aria-current] {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}

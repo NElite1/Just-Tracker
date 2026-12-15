@@ -4,7 +4,7 @@
 
 import { isKey, PERIODS } from '../lib/dates.js'
 import { countDays } from '../lib/progress.js'
-import { GENDERS, VERSION, WEEK_STARTS } from './model.js'
+import { cleanWeekdays, GENDERS, VERSION, WEEK_STARTS } from './model.js'
 
 const APP = 'just-tracker'
 
@@ -100,8 +100,11 @@ function readGoal(goal) {
     goal.numbers.length > 0 &&
     goal.numbers.every((entry) => isObject(entry) && isKey(entry.from) && isAmount(entry.value)) &&
     isKey(goal.startsOn) &&
-    (goal.stoppedOn == null || isKey(goal.stoppedOn))
+    (goal.stoppedOn == null || isKey(goal.stoppedOn)) &&
+    (goal.movedFrom == null || isKey(goal.movedFrom))
   if (!ok) damaged('goals')
+  const repeats = goal.repeats !== false
+  const oneDate = goal.period === 'day' && !repeats
   return {
     id: goal.id,
     aim: goal.aim,
@@ -111,11 +114,19 @@ function readGoal(goal) {
       .sort((a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)),
     unit: isText(goal.unit) ? goal.unit : '',
     details: isText(goal.details) ? goal.details : '',
-    repeats: goal.repeats !== false,
+    repeats,
+    // Weekdays count only for a daily goal that repeats, and only when the list is sound.
+    weekdays: goal.period === 'day' && repeats && soundWeekdays(goal.weekdays) ? cleanWeekdays(goal.weekdays) : null,
     startsOn: goal.startsOn,
+    movedFrom: oneDate ? (goal.movedFrom ?? null) : null,
     stoppedOn: goal.stoppedOn ?? null,
   }
 }
+
+const soundWeekdays = (value) =>
+  Array.isArray(value) &&
+  new Set(value).size === value.length &&
+  value.every((day) => Number.isInteger(day) && day >= 0 && day <= 6)
 
 function readLog(log, goalIds) {
   const clean = {}

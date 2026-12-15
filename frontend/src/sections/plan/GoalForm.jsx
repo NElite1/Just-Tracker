@@ -1,7 +1,9 @@
-import { CircleAlert, Trash2 } from 'lucide-react'
+import { CalendarArrowUp, CircleAlert, Trash2 } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { isKey } from '../../lib/dates.js'
+import { isOneDate } from '../../data/model.js'
+import { addDays, formatDate, isKey, weekdayLong, weekdayShort, weekdaysInOrder } from '../../lib/dates.js'
+import { canMove } from '../../lib/progress.js'
 import { describeGoal, parseNumber } from '../../lib/text.js'
 import { Segmented } from '../../ui/Segmented.jsx'
 
@@ -12,27 +14,61 @@ const PERIOD_OPTIONS = [
   { value: 'year', label: 'Year' },
 ]
 
+const DAY_OPTIONS = [
+  { value: 'every', label: 'Every day' },
+  { value: 'weekdays', label: 'Some days' },
+  { value: 'date', label: 'One date' },
+]
+
 /**
  * Plans a new goal or changes an existing one. `locked` means progress has been
- * logged, so when the goal counts can no longer change.
+ * logged, so when the goal counts can no longer change. An aim set for one date
+ * is also fixed once that day has come: from then on it can only be moved, once.
  */
-export function GoalForm({ goal, number, draft, today, locked, onSave, onStop, onDelete }) {
+export function GoalForm({
+  goal,
+  number,
+  draft,
+  today,
+  weekStart,
+  closeTo = '/plan',
+  locked,
+  onSave,
+  onMove,
+  onStop,
+  onDelete,
+}) {
   const id = useId()
   const aimField = useRef(null)
   const numberField = useRef(null)
   const startField = useRef(null)
+  const daysField = useRef(null)
 
   const [aim, setAim] = useState(goal?.aim ?? draft?.aim ?? '')
   const [period, setPeriod] = useState(goal?.period ?? draft?.period ?? 'day')
   const [amount, setAmount] = useState(String(number ?? draft?.number ?? 1))
   const [unit, setUnit] = useState(goal?.unit ?? draft?.unit ?? '')
   const [details, setDetails] = useState(goal?.details ?? '')
-  const [repeats, setRepeats] = useState(goal?.repeats ?? true)
-  const [startsOn, setStartsOn] = useState(goal?.startsOn ?? today)
+  const [repeats, setRepeats] = useState(goal?.repeats ?? draft?.repeats ?? true)
+  const [someDays, setSomeDays] = useState(Boolean(goal?.weekdays ?? draft?.weekdays))
+  const [picked, setPicked] = useState(goal?.weekdays ?? draft?.weekdays ?? [])
+  const [startsOn, setStartsOn] = useState(goal?.startsOn ?? draft?.startsOn ?? today)
   const [errors, setErrors] = useState({})
   const [added, setAdded] = useState('')
 
   const value = parseNumber(amount)
+  const isDay = period === 'day'
+  const dayMode = !repeats ? 'date' : someDays ? 'weekdays' : 'every'
+  const weekdays = isDay && dayMode === 'weekdays' ? picked : null
+  const dateHasCome = Boolean(goal) && isOneDate(goal) && goal.startsOn <= today
+  const fixed = locked || dateHasCome
+
+  const pickDayMode = (mode) => {
+    setRepeats(mode !== 'date')
+    setSomeDays(mode === 'weekdays')
+  }
+  const togglePick = (weekday) =>
+    setPicked((now) => (now.includes(weekday) ? now.filter((day) => day !== weekday) : [...now, weekday]))
 
   const submit = (event) => {
     event.preventDefault()
@@ -40,23 +76,36 @@ export function GoalForm({ goal, number, draft, today, locked, onSave, onStop, o
     if (!aim.trim()) found.aim = 'Write what you want to do.'
     if (value === null) found.number = 'Write a number, for example 8 or 2.5.'
     else if (value === 0) found.number = 'The number must be more than 0.'
+    if (weekdays && weekdays.length === 0) found.days = 'Pick at least one day.'
     if (!isKey(startsOn)) found.start = 'Pick the day this goal starts.'
+    else if (!fixed && isDay && !repeats && startsOn < today) found.start = 'Pick today or a day ahead.'
     setErrors(found)
     setAdded('')
     if (found.aim) return aimField.current.focus()
     if (found.number) return numberField.current.focus()
+    if (found.days) return daysField.current.querySelector('input').focus()
     if (found.start) return startField.current.focus()
 
-    onSave({ aim: aim.trim(), period, number: value, unit: unit.trim(), details: details.trim(), repeats, startsOn })
+    onSave({
+      aim: aim.trim(),
+      period,
+      number: value,
+      unit: unit.trim(),
+      details: details.trim(),
+      repeats,
+      weekdays,
+      startsOn,
+    })
     if (goal) return
-    // Ready for the next goal right away. Only the period stays, since people
-    // plan a few goals of one kind in a row.
+    // Ready for the next goal right away. The period stays, and for daily goals
+    // which days too, since people plan a few goals of one kind in a row.
     setAdded(aim.trim())
     setAim('')
     setAmount('1')
     setUnit('')
     setDetails('')
-    setRepeats(true)
+    setPicked([])
+    if (!isDay) setRepeats(true)
     setStartsOn(today)
     aimField.current.focus()
   }
@@ -133,7 +182,7 @@ export function GoalForm({ goal, number, draft, today, locked, onSave, onStop, o
         {!errors.number && (
           <p className="field-hint" id={`${id}-number-hint`}>
             {value
-              ? `Reads as: ${describeGoal({ period, unit: unit.trim(), repeats }, value)}`
+              ? `Reads as: ${describeGoal({ period, unit: unit.trim(), repeats, weekdays, startsOn }, value)}`
               : 'How many times, pages, hours…'}
           </p>
         )}
@@ -153,10 +202,43 @@ export function GoalForm({ goal, number, draft, today, locked, onSave, onStop, o
         />
       </div>
 
+      {isDay && (
+        <Segmented
+          legend="Which days"
+          name="days"
+          options={DAY_OPTIONS}
+          value={dayMode}
+          onChange={pickDayMode}
+          disabled={fixed}
+        />
+      )}
+
+      {isDay && dayMode === 'weekdays' && (
+        <fieldset className="field" disabled={fixed} ref={daysField}>
+          <legend className="visually-hidden">Weekdays</legend>
+          <div className="segmented weekday-picks">
+            {weekdaysInOrder(weekStart).map((weekday) => (
+              <label key={weekday} title={weekdayLong(weekday)}>
+                <input
+                  type="checkbox"
+                  checked={picked.includes(weekday)}
+                  aria-label={weekdayLong(weekday)}
+                  aria-invalid={Boolean(errors.days)}
+                  aria-describedby={errors.days ? `${id}-days-error` : undefined}
+                  onChange={() => togglePick(weekday)}
+                />
+                {weekdayShort(weekday)}
+              </label>
+            ))}
+          </div>
+          <FieldError id={`${id}-days-error`} text={errors.days} />
+        </fieldset>
+      )}
+
       <div className="schedule">
         <div className="field">
           <label className="field-label" htmlFor={`${id}-start`}>
-            {repeats ? 'Starts on' : period === 'day' ? 'On' : `In the ${period} of`}
+            {repeats ? 'Starts on' : isDay ? 'On' : `In the ${period} of`}
           </label>
           <input
             ref={startField}
@@ -164,30 +246,67 @@ export function GoalForm({ goal, number, draft, today, locked, onSave, onStop, o
             className="input"
             type="date"
             value={startsOn}
-            disabled={locked}
+            min={isDay && !repeats && !fixed ? today : undefined}
+            disabled={fixed}
             aria-invalid={Boolean(errors.start)}
             aria-describedby={errors.start ? `${id}-start-error` : undefined}
             onChange={(event) => setStartsOn(event.target.value)}
           />
         </div>
-        <label className="switch">
-          <input
-            type="checkbox"
-            role="switch"
-            checked={repeats}
-            disabled={locked}
-            onChange={(event) => setRepeats(event.target.checked)}
-          />
-          {repeats ? `Repeat every ${period}` : `Only one ${period}`}
-        </label>
+        {isDay ? (
+          !repeats &&
+          !fixed && (
+            <div className="quick-dates">
+              <button type="button" className="button" onClick={() => setStartsOn(today)}>
+                Today
+              </button>
+              <button type="button" className="button" onClick={() => setStartsOn(addDays(today, 1))}>
+                Tomorrow
+              </button>
+            </div>
+          )
+        ) : (
+          <label className="switch">
+            <input
+              type="checkbox"
+              role="switch"
+              checked={repeats}
+              disabled={fixed}
+              onChange={(event) => setRepeats(event.target.checked)}
+            />
+            {repeats ? `Repeat every ${period}` : `Only one ${period}`}
+          </label>
+        )}
         <FieldError id={`${id}-start-error`} text={errors.start} />
       </div>
 
-      {locked && (
-        <p className="field-hint">
-          You have already logged progress here, so the period, start and repeat stay as they are. A new number counts
-          from this {period} on, and every {period} before keeps its score.
-        </p>
+      {dateHasCome ? (
+        <div className="move-once">
+          {canMove(goal) ? (
+            <>
+              <p className="field-hint">
+                The day of this aim has come, so its date stays. If it can’t be done today, you may move it once.
+              </p>
+              <button type="button" className="button" onClick={() => onMove(addDays(today, 1))}>
+                <CalendarArrowUp size={16} aria-hidden="true" />
+                Move to tomorrow
+              </button>
+            </>
+          ) : (
+            goal.movedFrom && (
+              <p className="field-hint">
+                Moved from {formatDate(goal.movedFrom)}. It can’t be moved again, so today is the day.
+              </p>
+            )
+          )}
+        </div>
+      ) : (
+        locked && (
+          <p className="field-hint">
+            You have already logged progress here, so the period, days and start stay as they are. A new number counts
+            from this {period} on, and every {period} before keeps its score.
+          </p>
+        )
       )}
 
       <div className="button-row goal-form-save">
@@ -195,7 +314,7 @@ export function GoalForm({ goal, number, draft, today, locked, onSave, onStop, o
           {goal ? 'Save changes' : 'Add goal'}
         </button>
         {goal && (
-          <Link className="button" to="/plan">
+          <Link className="button" to={closeTo}>
             Cancel
           </Link>
         )}

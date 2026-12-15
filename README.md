@@ -49,6 +49,10 @@ page for users is `frontend/dist/index.html`.
   gives the lightest green, so an active day is never empty.
 - **The past stays true.** A changed number counts from the current period on. Stopping a goal keeps what you did.
   Deleting a goal removes its progress too, and asks first.
+- **Daily aims pick their days**: every day, some weekdays (Programming every Monday), or one date (start a book on
+  16 December). A weekday aim counts only on its weekdays, so other days are not marked down for it.
+- **A one-date aim can be moved once.** If its day passes undone, Overview offers to do it today or on a picked day.
+  After one move it stays put.
 
 ## Where things are
 
@@ -84,7 +88,7 @@ calculated.
 
 ```jsonc
 {
-  "version": 1,
+  "version": 2,
   "profile": { "name": "", "photo": null, "gender": null, "birthdate": null, "bio": "" },
   "settings": { "weekStart": "monday" },
   "goals": [
@@ -96,7 +100,9 @@ calculated.
       "unit": "pages",
       "details": "",
       "repeats": true,                                    // false: counts for one period only
+      "weekdays": null,                                   // daily goals: [1, 3] counts on Mon and Wed, null every day
       "startsOn": "2026-12-14",
+      "movedFrom": null,                                  // a one-date aim moved once: its first date
       "stoppedOn": null
     }
   ],

@@ -37,7 +37,7 @@ describe('refuses, with a reason,', () => {
   })
 
   it('files from a newer app', () => {
-    expect(broken((file) => (file.version = 2))).toThrow(/newer/)
+    expect(broken((file) => (file.version = 3))).toThrow(/newer/)
   })
 
   it('damaged files, naming the part', () => {
@@ -46,6 +46,7 @@ describe('refuses, with a reason,', () => {
     expect(broken((file) => (file.goals[0].numbers = []))).toThrow(/goals/)
     expect(broken((file) => (file.goals[0].numbers[0].value = 0))).toThrow(/goals/)
     expect(broken((file) => (file.goals[0].startsOn = '2026-02-30'))).toThrow(/goals/)
+    expect(broken((file) => (file.goals[0].movedFrom = 'last week'))).toThrow(/goals/)
     expect(broken((file) => (file.goals[1].id = file.goals[0].id))).toThrow(/goals/)
     expect(broken((file) => (file.goals[0].id = '__proto__'))).toThrow(/goals/)
     expect(broken((file) => (file.log = []))).toThrow(/progress/)
@@ -76,5 +77,44 @@ it('drops what cannot be shown without refusing the file', () => {
 
 it('sums a document up', () => {
   expect(summarize(emptyData())).toEqual({ goals: 0, days: 0, stories: 0, photos: 0 })
-  expect(summarize(full())).toMatchObject({ goals: 14, stories: 3, photos: 2 })
+  expect(summarize(full())).toMatchObject({ goals: 19, stories: 3, photos: 2 })
+})
+
+describe('weekdays and moved dates', () => {
+  const goalOf = (file, id) => file.data.goals.find((goal) => goal.id === id)
+
+  it('keeps them', () => {
+    const opened = broken((file) => {
+      file.goals.find((goal) => goal.id === 'dentist').movedFrom = '2026-12-10'
+    })()
+    expect(goalOf(opened, 'business').weekdays).toEqual([2])
+    expect(goalOf(opened, 'weekend').weekdays).toEqual([0, 6])
+    expect(goalOf(opened, 'dentist').movedFrom).toBe('2026-12-10')
+  })
+
+  it('drops weekdays that make no sense, and a move on a goal that repeats', () => {
+    const opened = broken((file) => {
+      const byId = (id) => file.goals.find((goal) => goal.id === id)
+      byId('business').weekdays = [2, 8]
+      byId('social').weekdays = [3, 3]
+      byId('gym').weekdays = [1]
+      byId('water').movedFrom = '2026-12-10'
+    })()
+    expect(goalOf(opened, 'business').weekdays).toBe(null)
+    expect(goalOf(opened, 'social').weekdays).toBe(null)
+    expect(goalOf(opened, 'gym').weekdays).toBe(null)
+    expect(goalOf(opened, 'water').movedFrom).toBe(null)
+  })
+
+  it('opens a version 1 file, which has neither', () => {
+    const opened = broken((file) => {
+      file.version = 1
+      for (const goal of file.goals) {
+        delete goal.weekdays
+        delete goal.movedFrom
+      }
+    })()
+    expect(opened.data.version).toBe(2)
+    expect(goalOf(opened, 'water')).toMatchObject({ weekdays: null, movedFrom: null })
+  })
 })

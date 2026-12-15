@@ -60,93 +60,14 @@
   grid-column: 1 / -1;
 }
 
-/* When the form has to scroll, saving stays within reach. */
-.goal-form-save {
-  position: sticky;
-  bottom: 0;
-  margin: -6px -24px;
-  padding: 12px 24px;
-  background: var(--panel);
+/* Seven narrow choices: tighter than the period ones above them. */
+.weekday-picks label {
+  padding-inline: 2px;
 }
 
-.goal-form-end {
+.quick-dates {
   display: flex;
-  justify-content: space-between;
-  margin: -6px -10px -4px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-
-.past-goal-facts {
-  color: var(--ink-2);
-  font-size: var(--text-sm);
-}
-
-.plan-list {
-  display: grid;
-  gap: 32px;
-  max-width: 760px;
-}
-
-.plan-list h2 {
-  margin-bottom: 6px;
-  font-size: var(--text-lg);
-}
-
-.plan-empty {
-  color: var(--ink-3);
-}
-
-.plan-item {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-inline: -12px;
-  padding: 10px 12px;
-  border-radius: var(--radius-m);
-  color: var(--ink);
-  text-decoration: none;
-  transition: background-color 100ms;
-}
-
-.plan-item:hover {
-  background: var(--hover);
-}
-
-.plan-item[aria-current] {
-  /* An empty circle would vanish on the darker row. */
-  --track-idle: color-mix(in srgb, var(--control-line) 45%, transparent);
-
-  background: var(--pressed);
-}
-
-.plan-item-text {
-  display: grid;
-  min-width: 0;
-}
-
-.plan-item-aim {
-  overflow-wrap: anywhere;
-  font-weight: 500;
-  line-height: 1.35;
-}
-
-.plan-item-asks,
-.plan-item-details {
-  color: var(--ink-2);
-  font-size: var(--text-sm);
-  line-height: 1.45;
-}
-
-.plan-item-details {
-  overflow: hidden;
-  color: var(--ink-3);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.plan-item[aria-current] .plan-item-details {
-  color: var(--ink-2);
+  gap: 8px;
 }
 
 /* ---- Folders in the sidebar ---- */
@@ -163,4 +84,137 @@
   margin-left: 15px;
   padding-left: 8px;
   border-left: 1px solid var(--line);
+}
+
+/* ---- List or week ---- */
+
+.plan-view .field {
+  max-width: 260px;
+}
+
+.plan-view .segmented-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.plan-list:has(.plan-view) {
+  gap: 24px;
+}
+
+/* ---- The week board ---- */
+
+.week-board {
+  display: grid;
+  gap: 14px;
+}
+
+.week-board h2 {
+  margin-bottom: 0;
+}
+
+.week-every {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+
+.week-every-label {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+.week-every ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Narrow: one row a day. Wide: seven columns. */
+.week-days {
+  display: grid;
+  gap: 6px;
+}
+
+.week-day {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+
+.week-day[data-today] {
+  border-color: var(--orange);
+}
+
+.week-day h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding-top: 5px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.week-day-short {
+  display: none;
+}
+
+.week-day-today {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.week-day ul {
+  display: grid;
+  gap: 4px;
+}
+
+.week-day-add {
+  grid-column: 3;
+}
+
+@container page (min-width: 1180px) {
+  .week-days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+
+  .week-day {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    min-height: 220px;
+    padding: 10px 8px;
+  }
+
+  .week-day h3 {
+    padding: 0 4px 4px;
+  }
+
+  /* Still read out in full: only its look gives way to the short name. */
+  .week-day-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .week-day-short {
+    display: inline;
+  }
+
+  .week-day-add {
+    grid-row: 3;
+    grid-column: 1;
+    justify-self: center;
+  }
 }
