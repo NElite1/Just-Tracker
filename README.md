@@ -3,9 +3,31 @@
 A personal life tracker that works like a dashboard. You plan goals for a day, a week, a month or a year, log what you
 did, and watch the year turn green. Everything stays on your own device and works without internet.
 
-This is the first version: a web app for desktop browsers, with no server.
+It is a web app with no server and no account, and it installs like a phone or computer app.
 
-## Open it
+## Install it
+
+Open **https://nelite1.github.io/Just-Tracker/** and install it from there:
+
+- **Android, Chrome or Edge on a computer:** tap **Install** at the top of the app, or Install in the browser's menu.
+- **iPhone and iPad:** tap Share in Safari, then **Add to Home Screen**. The app shows the same steps under Install.
+
+Installed, it opens from its own icon, works without internet, and a long press on the icon jumps to Today, Plan or
+the Week board. A new device starts with a welcome screen: start fresh, or open your file to bring everything back.
+
+**Your data and your file.** Everything is kept in the app on your device and stays after it is closed. Profile > Your
+data file saves all of it as one JSON file, your own copy to keep or move to another device:
+
+- On a phone, Save file opens the share sheet where the phone allows it (save to Files, a cloud drive, or send it to
+  yourself), otherwise it downloads.
+- In Chrome or Edge on a computer, **Link a file** keeps one file up to date with every change.
+- If no file was saved for 7 days, Overview reminds you.
+- The installed app opens a Just-Tracker file from the computer's files, and on Android a file shared to it.
+
+Data on an iPhone is safest when the app is added to the Home Screen: Safari may clear websites that were not used for a
+while, but not installed apps.
+
+## Run it yourself
 
 **The quick way.** Double-click `frontend/dist/index.html`. If the `dist` folder is missing, build it first (see below).
 
@@ -23,8 +45,8 @@ window and opens offline, even when `npm start` is not running.
 **With example data.** Add `?demo` to the address, such as <http://localhost:4173/?demo>. Nothing you do there is saved.
 
 > **Choose one way and stay with it.** A browser keeps data separately for every address, so the double-clicked file,
-> `localhost:4173` and `localhost:5173` each have their own goals. To move between them, use Profile > Share: save the
-> file in one, open it in the other.
+> `localhost:4173` and `localhost:5173` each have their own goals. To move between them, use Profile > Your data file:
+> save the file in one, open it in the other.
 
 ## Work on it
 
@@ -66,8 +88,8 @@ frontend/
     routes.jsx           which address opens which section
     styles/              colors, type, buttons and fields for both modes
     lib/                 dates, progress, text, photos (no screens in here)
-    data/                the data, every change to it, saving, the Share file, the demo
-    shell/               navbar, both sidebars, settings, logo
+    data/                the data, every change to it, saving, your data file, the linked file, the demo
+    shell/               navbar, both sidebars, settings, logo, welcome, installing, updates
     ui/                  parts used by several sections: circle, dialog, message
     sections/            overview, plan, trackers, achievements, profile
 ```
@@ -76,15 +98,18 @@ Each section keeps its page, its left sidebar and its styles together. Tests sit
 `src/app.test.jsx` uses the whole app the way a person does.
 
 **Your logo.** The name is the logo for now. Replace it in `src/shell/Logo.jsx`, and the icons in `public/`
-(`icon.svg`, `icon-192.png`, `icon-512.png`, and `icon-maskable-512.png` with some empty space around the drawing).
+(`icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` with some empty space around the drawing,
+`apple-touch-icon.png` at 180 px with no rounded corners, and the `shortcut-*.png` icons at 96 px).
+
+**Putting it online.** Each push to `main` runs `.github/workflows/deploy.yml`: lint, tests, build, then GitHub Pages.
 
 **Adding a server later.** Only `src/data/storage.js` knows where data is kept. Give `StoreProvider` another object with
 the same `load`, `save` and `onChange`, and the rest of the app stays as it is.
 
 ## The data
 
-One JSON document, the same in the browser and in the file made by Profile > Share. Percentages are never stored, only
-calculated.
+One JSON document, the same in the browser and in the file made by Profile > Your data file. Percentages are never
+stored, only calculated.
 
 ```jsonc
 {
@@ -118,4 +143,4 @@ calculated.
 
 - The trackers for finance, nutrition, sport, education and family. Their pages offer goals to start from.
 - Sharing by QR code. A web page can't receive data over Bluetooth, so this comes with the phone app.
-- A phone layout, and the Python server.
+- The Python server and accounts.

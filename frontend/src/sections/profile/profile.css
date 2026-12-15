@@ -113,37 +113,55 @@
   color: var(--ink-2);
 }
 
-.compare {
-  border-collapse: collapse;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.compare th,
-.compare td {
-  padding: 7px 0 7px 24px;
-  border-bottom: 1px solid var(--line);
-  font-weight: 400;
-  text-align: right;
-}
-
-.compare th[scope='row'] {
-  padding-left: 0;
-  color: var(--ink-2);
-  text-align: left;
-}
-
-.compare thead th {
+.share-status {
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  list-style: none;
   color: var(--ink-2);
   font-size: var(--text-sm);
 }
 
-.text-button {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--link);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
+.share-status li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.share-status svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.linked-file {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  width: min(100%, 66ch);
+  margin-top: 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+
+.linked-file h3 {
+  font-size: var(--text-md);
+}
+
+.linked-file p:not(.field-error) {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+/* A phone: the photo above the name, not beside it. */
+@container page (max-width: 520px) {
+  .about-view {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .about-view .photo {
+    width: 112px;
+    height: 112px;
+  }
 }

@@ -1,0 +1,77 @@
+/* The first screen on a new device: one column in the middle, nothing around it. */
+
+.welcome {
+  height: 100%;
+  overflow: auto;
+  outline: none;
+  background: var(--canvas);
+  padding: max(48px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
+}
+
+.welcome-inner {
+  display: grid;
+  gap: 16px;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+.welcome .logo {
+  color: var(--violet-text);
+  font-size: var(--text-lg);
+}
+
+.welcome h1 {
+  font-size: var(--text-xl);
+  letter-spacing: -0.02em;
+}
+
+.welcome-lead {
+  color: var(--ink-2);
+}
+
+.welcome-card {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+}
+
+.welcome-card h2 {
+  font-size: var(--text-md);
+}
+
+.welcome-card p {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.welcome-card .input {
+  width: 100%;
+}
+
+.welcome-card .button {
+  margin-top: 4px;
+}
+
+.welcome-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.welcome-note svg {
+  flex: none;
+}
+
+.welcome-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

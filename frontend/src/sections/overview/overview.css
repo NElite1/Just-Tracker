@@ -274,3 +274,44 @@
 .coming-day .aim-chip[data-once] {
   box-shadow: inset 3px 0 0 var(--orange);
 }
+
+.save-reminder {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 32px;
+  padding: 16px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--panel);
+}
+
+.save-reminder + .missed {
+  margin-top: 16px;
+}
+
+.save-reminder + .board {
+  margin-top: 28px;
+}
+
+.save-reminder h2 {
+  font-size: var(--text-md);
+}
+
+.save-reminder p {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+@container page (max-width: 520px) {
+  .goal-group[data-period='day'] {
+    padding-inline: 14px;
+  }
+
+  .missed,
+  .save-reminder {
+    padding-inline: 16px;
+  }
+}

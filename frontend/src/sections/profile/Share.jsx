@@ -1,62 +1,44 @@
-import { CircleAlert, FileDown, FolderOpen } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { BackupError, backupName, readBackup, summarize, toBackup } from '../../data/backup.js'
+import { CircleAlert, FileDown, FolderOpen, Link2, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { summarize } from '../../data/backup.js'
+import { saveBackup, useLastSaved } from '../../data/backupFile.js'
+import {
+  allowLinkedFile,
+  canLinkFile,
+  linkFile,
+  unlinkFile,
+  useLinkedFile,
+} from '../../data/linkedFile.js'
 import { useStore } from '../../data/useStore.js'
-import { formatNumber, plural } from '../../lib/text.js'
-import { ConfirmDialog } from '../../ui/ConfirmDialog.jsx'
-import { useToast } from '../../ui/useToast.js'
-
-const ROWS = [
-  ['goals', 'Goals'],
-  ['days', 'Active days'],
-  ['stories', 'Stories'],
-  ['photos', 'Photos'],
-]
+import { plural } from '../../lib/text.js'
+import { InstallButton } from '../../shell/InstallButton.jsx'
+import { isEmptyData, useOpenFile } from './OpenFile.jsx'
 
 const moment = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' })
 
-/** Moves everything to another device as one JSON file, and opens such a file. */
+/** Your data as one JSON file: save it, keep it up to date, move it to another device. */
 export function Share({ onOpened }) {
-  const { data, dispatch, today } = useStore()
-  const toast = useToast()
+  const { data, today, demo } = useStore()
   const picker = useRef(null)
-  const [found, setFound] = useState(null)
-  const [error, setError] = useState(null)
+  const { openFile, error, dialog } = useOpenFile(onOpened)
+  const { saved } = useLastSaved()
   const here = summarize(data)
-  const isEmpty = !here.goals && !here.stories && !data.profile.name
-
-  const saveFile = () => {
-    const url = URL.createObjectURL(new Blob([toBackup(data)], { type: 'application/json' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = backupName(today)
-    link.click()
-    // The download has its own copy by then.
-    setTimeout(() => URL.revokeObjectURL(url), 10_000)
-  }
-
-  const openFile = async (file) => {
-    if (!file) return
-    setError(null)
-    try {
-      setFound(readBackup(await file.text()))
-    } catch (problem) {
-      if (!(problem instanceof BackupError)) console.error(problem)
-      setError(problem instanceof BackupError ? problem.message : 'This file could not be opened.')
-    }
-  }
-
-  const there = found && summarize(found.data)
+  const isEmpty = isEmptyData(data)
 
   return (
     <section id="share" className="share" aria-labelledby="share-title">
-      <h2 id="share-title">Share with your other devices</h2>
+      <h2 id="share-title">Your data file</h2>
       <p>
-        Your data lives only on this device. To move or copy it, save it as one file, send the file any way you like
-        (Bluetooth, USB, a message to yourself), and open it in Just-Tracker on the other device.
+        Your data lives in this app, on this device, and stays after you close it. Save it as one file to keep your own
+        copy, or to move to another device: send the file any way you like and open it in Just-Tracker there.
       </p>
       <div className="button-row">
-        <button type="button" className="button button-main" onClick={saveFile} disabled={isEmpty}>
+        <button
+          type="button"
+          className="button button-main"
+          onClick={() => saveBackup(data, today)}
+          disabled={isEmpty}
+        >
           <FileDown size={16} aria-hidden="true" />
           Save file
         </button>
@@ -75,6 +57,12 @@ export function Share({ onOpened }) {
               plural(here.photos, 'photo'),
             ].join(', ')} and your profile. Anyone who has it can read it.`}
       </p>
+      {!demo && (
+        <ul className="share-status">
+          <li>Last saved to a file: {saved ? moment.format(new Date(saved)) : 'never on this device'}</li>
+          <KeptStatus />
+        </ul>
+      )}
       {error && (
         <p className="field-error" role="alert">
           <CircleAlert size={15} aria-hidden="true" />
@@ -92,52 +80,83 @@ export function Share({ onOpened }) {
           event.target.value = ''
         }}
       />
-
-      <ConfirmDialog
-        open={Boolean(found)}
-        title="Replace what is on this device?"
-        action="Replace with the file"
-        danger={!isEmpty}
-        onCancel={() => setFound(null)}
-        onConfirm={() => {
-          dispatch({ type: 'replace', data: found.data })
-          setFound(null)
-          onOpened()
-          toast({ text: `File opened: ${plural(there.goals, 'goal')}, ${plural(there.days, 'active day')}.` })
-        }}
-      >
-        {there && (
-          <>
-            <table className="compare">
-              <thead>
-                <tr>
-                  <td />
-                  <th scope="col">This device</th>
-                  <th scope="col">The file</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ROWS.map(([key, name]) => (
-                  <tr key={key}>
-                    <th scope="row">{name}</th>
-                    <td>{formatNumber(here[key])}</td>
-                    <td>{formatNumber(there[key])}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {found.savedAt && <p>The file was saved on {moment.format(found.savedAt)}.</p>}
-            {!isEmpty && (
-              <p>
-                Everything on this device is replaced, not mixed.{' '}
-                <button type="button" className="text-button" onClick={saveFile}>
-                  Save this device first
-                </button>
-              </p>
-            )}
-          </>
-        )}
-      </ConfirmDialog>
+      {!demo && canLinkFile() && <LinkedFile />}
+      {dialog}
     </section>
+  )
+}
+
+/** Whether the browser promised to keep the data, as far as it says. */
+function KeptStatus() {
+  const [kept, setKept] = useState(null)
+  useEffect(() => {
+    navigator.storage?.persisted?.().then(setKept, () => {})
+  }, [])
+  if (kept === null) return null
+  return kept ? (
+    <li>
+      <ShieldCheck size={15} aria-hidden="true" />
+      Kept on this device, also after closing.
+    </li>
+  ) : (
+    <li>
+      <TriangleAlert size={15} aria-hidden="true" />
+      <span>
+        Kept after closing, but the browser may clear it when space runs low. Installing the app keeps it safer.{' '}
+        <InstallButton className="text-button" label="Install" />
+      </span>
+    </li>
+  )
+}
+
+/** Computers only: one file that every change is written to. */
+function LinkedFile() {
+  const { data, today } = useStore()
+  const { status, name } = useLinkedFile()
+  const [problem, setProblem] = useState(null)
+
+  const run = (action) => async () => {
+    setProblem(null)
+    try {
+      await action()
+    } catch (error) {
+      console.warn(error)
+      setProblem('That file could not be written. Pick another place.')
+    }
+  }
+
+  return (
+    <div className="linked-file" role="group" aria-labelledby="linked-title">
+      <h3 id="linked-title">Keep a file up to date</h3>
+      {status === 'none' && (
+        <>
+          <p>Pick a file once, and every change is saved to it by itself. Handy in a folder that is backed up.</p>
+          <button type="button" className="button" onClick={run(() => linkFile(data, today))}>
+            <Link2 size={16} aria-hidden="true" />
+            Link a file…
+          </button>
+        </>
+      )}
+      {status === 'on' && <p>Every change is saved to {name}.</p>}
+      {status === 'paused' && (
+        <>
+          <p>Saving to {name} is paused. The browser asks again after a restart.</p>
+          <button type="button" className="button button-main" onClick={run(() => allowLinkedFile(data))}>
+            Allow
+          </button>
+        </>
+      )}
+      {status === 'failed' && <p className="field-error">{name} could not be written. Link a file again.</p>}
+      {status !== 'none' && (
+        <button type="button" className="text-button" onClick={unlinkFile}>
+          Stop saving to {name}
+        </button>
+      )}
+      {problem && (
+        <p className="field-error" role="alert">
+          {problem}
+        </p>
+      )}
+    </div>
   )
 }

@@ -1,6 +1,6 @@
 // The app as a user meets it: real routes and screens, data kept in memory.
 
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createHashRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
@@ -11,6 +11,7 @@ import { createMemoryStorage } from './data/storage.js'
 import { StoreProvider } from './data/StoreProvider.jsx'
 import { addDays } from './lib/dates.js'
 import { routes } from './routes.jsx'
+import { markUpdateReady, resetUpdate } from './shell/update.js'
 
 // A Wednesday in the middle of a year. Only the calendar is fixed, timers run as usual.
 const today = '2026-06-10'
@@ -31,15 +32,17 @@ const trip = {
   id: 'trip',
 }
 
-async function start(data = {}, hash = '#/') {
+// Welcome is skipped as if met before, unless a test is about it.
+async function start(data = {}, hash = '#/', { welcome = false } = {}) {
   window.location.hash = hash
+  if (!welcome) localStorage.setItem('just-tracker-welcome-done', 'true')
   const storage = createMemoryStorage({ ...emptyData(), ...data })
   const view = render(
     <StoreProvider storage={storage}>
       <RouterProvider router={createHashRouter(routes)} />
     </StoreProvider>,
   )
-  await screen.findByRole('navigation', { name: 'Sections' })
+  await screen.findByRole(welcome ? 'heading' : 'navigation', { name: welcome ? 'Welcome' : 'Sections' })
   return { user: userEvent.setup(), storage, ...view }
 }
 
@@ -326,7 +329,83 @@ describe('Profile', () => {
   })
 })
 
+describe('Welcome, on a new device', () => {
+  it('starts fresh with a name and goes to Plan', async () => {
+    const { user, storage } = await start({}, '#/', { welcome: true })
+    expect(screen.queryByRole('navigation', { name: 'Sections' })).not.toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Your name'), 'Ann')
+    await user.click(screen.getByRole('button', { name: 'Start fresh' }))
+    expect(await screen.findByRole('navigation', { name: 'Sections' })).toBeVisible()
+    expect(section('Plan')).toHaveAttribute('aria-current', 'page')
+    expect(storage.peek().profile.name).toBe('Ann')
+    expect(localStorage.getItem('just-tracker-welcome-done')).toBe('true')
+  })
+
+  it('brings everything back from a file', async () => {
+    const there = { ...emptyData(), profile: { ...emptyData().profile, name: 'My phone' }, goals: [water, sugar] }
+    const { user, storage } = await start({}, '#/', { welcome: true })
+
+    await user.upload(
+      screen.getByLabelText('Just-Tracker file'),
+      new File([toBackup(there)], 'phone.json', { type: 'application/json' }),
+    )
+    const dialog = within(await screen.findByRole('dialog', { name: 'Replace what is on this device?' }))
+    await user.click(dialog.getByRole('button', { name: 'Replace with the file' }))
+    expect(await screen.findByRole('navigation', { name: 'Sections' })).toBeVisible()
+    expect(storage.peek().goals.map((goal) => goal.id)).toEqual(['water', 'sugar'])
+  })
+
+  it('is not shown where there is data already, or in the demo', async () => {
+    const open = (data, demo) =>
+      render(
+        <StoreProvider storage={createMemoryStorage({ ...emptyData(), ...data })} demo={demo}>
+          <RouterProvider router={createHashRouter(routes)} />
+        </StoreProvider>,
+      )
+    const withData = open({ goals: [water] }, false)
+    expect(await screen.findByRole('navigation', { name: 'Sections' })).toBeVisible()
+    withData.unmount()
+    open({}, true)
+    expect(await screen.findByRole('navigation', { name: 'Sections' })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Welcome' })).not.toBeInTheDocument()
+    expect(localStorage.getItem('just-tracker-welcome-done')).toBeNull()
+  })
+})
+
+describe('your data file', () => {
+  it('reminds to save a file after a week, and Later quiets it', async () => {
+    const { user } = await start({ goals: [water] })
+    const reminder = () => screen.queryByRole('region', { name: 'Keep a copy of your data' })
+    expect(reminder()).toBeVisible()
+    await user.click(within(reminder()).getByRole('button', { name: 'Later' }))
+    expect(reminder()).not.toBeInTheDocument()
+  })
+
+  it('remembers when the file was saved, and the reminder goes', async () => {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    URL.createObjectURL = vi.fn(() => 'blob:file')
+    URL.revokeObjectURL = vi.fn()
+    const { user } = await start({ goals: [water] }, '#/profile')
+    expect(screen.getByText(/never on this device/)).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Save file' }))
+    expect(screen.getByText(/Last saved to a file: 10 June 2026/)).toBeVisible()
+    await user.click(section('Overview'))
+    expect(screen.queryByRole('region', { name: 'Keep a copy of your data' })).not.toBeInTheDocument()
+  })
+})
+
 describe('around the page', () => {
+  it('offers a new version without forcing it', async () => {
+    await start()
+    expect(screen.queryByText(/A new version/)).not.toBeInTheDocument()
+    act(() => markUpdateReady())
+    expect(screen.getByText(/A new version of Just-Tracker is ready/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeVisible()
+    resetUpdate()
+  })
+
   it('hides and shows both sidebars with the keyboard, and remembers', async () => {
     const { user } = await start({ goals: [water] })
     const left = document.getElementById('sidebar-left')

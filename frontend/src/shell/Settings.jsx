@@ -5,6 +5,8 @@ import { emptyData } from '../data/model.js'
 import { useStore } from '../data/useStore.js'
 import { ConfirmDialog } from '../ui/ConfirmDialog.jsx'
 import { Segmented } from '../ui/Segmented.jsx'
+import { InstallButton } from './InstallButton.jsx'
+import { useInstallState } from './install.js'
 import { useTheme } from './useTheme.js'
 
 const THEMES = [
@@ -28,6 +30,7 @@ const SHORTCUTS = [
 export function Settings() {
   const { data, dispatch } = useStore()
   const { choice, setTheme } = useTheme()
+  const install = useInstallState()
   const [confirming, setConfirming] = useState(false)
   const isEmpty = !data.goals.length && !data.stories.length && !data.profile.name
 
@@ -37,7 +40,7 @@ export function Settings() {
 
       <section className="settings-group">
         <Segmented legend="Mode" name="theme" options={THEMES} value={choice} onChange={setTheme} />
-        <p className="field-hint">Auto follows your computer.</p>
+        <p className="field-hint">Auto follows your device.</p>
       </section>
 
       <section className="settings-group">
@@ -50,7 +53,19 @@ export function Settings() {
         />
       </section>
 
-      <section className="settings-group">
+      {install !== 'none' && (
+        <section className="settings-group">
+          <h3 className="settings-heading">Get the app</h3>
+          <p className="field-hint">
+            {install === 'installed'
+              ? 'Just-Tracker is installed. It opens from its own icon and works without internet.'
+              : 'Install Just-Tracker to open it from its own icon, full screen and without internet.'}
+          </p>
+          <InstallButton />
+        </section>
+      )}
+
+      <section className="settings-group settings-shortcuts">
         <h3 className="settings-heading">Shortcuts</h3>
         <dl className="shortcuts">
           {SHORTCUTS.map(([name, keys]) => (
@@ -69,7 +84,8 @@ export function Settings() {
       <section className="settings-group">
         <h3 className="settings-heading">Your data</h3>
         <p className="field-hint">
-          Everything stays on this device. Save a copy or move to another device from <Link to="/profile">Profile</Link>
+          Everything stays on this device. Save your own file or move to another device from{' '}
+          <Link to="/profile">Profile</Link>
           .
         </p>
         <button type="button" className="button button-danger" disabled={isEmpty} onClick={() => setConfirming(true)}>

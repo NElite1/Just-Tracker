@@ -1,0 +1,36 @@
+import { FileDown } from 'lucide-react'
+import { reminderDue, saveBackup, snoozeReminder, useLastSaved } from '../../data/backupFile.js'
+import { useStore } from '../../data/useStore.js'
+import { plural } from '../../lib/text.js'
+
+/**
+ * A quiet note when the user's own file is a week old, or was never saved.
+ * The data in the app is safe, but a phone can be lost: the file is the copy
+ * that survives that.
+ */
+export function SaveReminder() {
+  const { data, today, demo } = useStore()
+  const { saved, snoozed } = useLastSaved()
+  const due = !demo && reminderDue({ data, saved, snoozed })
+  if (!due) return null
+
+  return (
+    <section className="save-reminder" aria-labelledby="save-reminder-title">
+      <div>
+        <h2 id="save-reminder-title">
+          {due.never ? 'Keep a copy of your data' : `Last saved to a file ${plural(due.days, 'day')} ago`}
+        </h2>
+        <p>Save a file you keep, in case this device is lost or cleared.</p>
+      </div>
+      <div className="button-row">
+        <button type="button" className="button button-main" onClick={() => saveBackup(data, today)}>
+          <FileDown size={16} aria-hidden="true" />
+          Save now
+        </button>
+        <button type="button" className="button button-quiet" onClick={() => snoozeReminder()}>
+          Later
+        </button>
+      </div>
+    </section>
+  )
+}

@@ -11,6 +11,11 @@ import { createBrowserStorage, createMemoryStorage } from './data/storage.js'
 import { StoreProvider } from './data/StoreProvider.jsx'
 import { todayKey } from './lib/dates.js'
 import { routes } from './routes.jsx'
+import { listenForInstall } from './shell/install.js'
+import { markUpdateReady } from './shell/update.js'
+
+// Before anything else: the browser says only once that the app can be installed.
+listenForInstall()
 
 const demo = new URLSearchParams(window.location.search).has('demo')
 const storage = demo ? createMemoryStorage(createDemoData(todayKey())) : createBrowserStorage()
@@ -30,8 +35,10 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator && window.location.prot
   const isUpdate = Boolean(serviceWorker.controller)
   serviceWorker.addEventListener('controllerchange', () => {
     // A new version has just arrived. Show it now if nothing was touched yet,
-    // otherwise it waits for the next start.
-    if (isUpdate && !navigator.userActivation?.hasBeenActive) window.location.reload()
+    // otherwise say so, and the user reloads when it suits them.
+    if (!isUpdate) return
+    if (navigator.userActivation?.hasBeenActive) markUpdateReady()
+    else window.location.reload()
   })
   window.addEventListener('load', () => {
     serviceWorker.register('./sw.js').catch((error) => console.warn('Offline use is not available', error))
