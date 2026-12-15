@@ -177,3 +177,100 @@
   margin: 10px 0 22px;
   color: var(--ink-2);
 }
+
+/* ---- One-date aims that were not done ---- */
+
+.missed {
+  display: grid;
+  gap: 10px;
+  margin-top: 32px;
+  padding: 18px 22px;
+  border: 1px solid var(--orange);
+  border-radius: var(--radius-l);
+}
+
+.missed + .board {
+  margin-top: 28px;
+}
+
+.missed h2 {
+  font-size: var(--text-md);
+}
+
+.missed-note {
+  margin-top: -6px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.missed ul {
+  display: grid;
+  gap: 12px;
+}
+
+.missed-aim {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.missed-aim p {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.missed-aim p span {
+  color: var(--ink-3);
+  font-size: var(--text-sm);
+}
+
+/* ---- The week ahead ---- */
+
+.coming-up {
+  margin-top: 40px;
+}
+
+.coming-up h2 {
+  margin-bottom: 12px;
+  font-size: var(--text-lg);
+}
+
+.coming-up > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.coming-day {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+
+.coming-day h3 {
+  display: grid;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.coming-day h3 span {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.coming-day ul {
+  display: grid;
+  gap: 4px;
+}
+
+/* Set for this one date: marked apart from the weekly routine. */
+.coming-day .aim-chip[data-once] {
+  box-shadow: inset 3px 0 0 var(--orange);
+}

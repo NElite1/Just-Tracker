@@ -1,5 +1,6 @@
 import { rangeOf } from '../lib/dates.js'
-import { hasProgress, numberFor } from '../lib/progress.js'
+import { canMove, hasProgress, numberFor } from '../lib/progress.js'
+import { cleanWeekdays, isOneDate } from './model.js'
 
 /** Every change to the data goes through here. Pure: old data in, new data out. */
 export function reduce(data, action) {
@@ -20,6 +21,17 @@ export function reduce(data, action) {
       return {
         ...data,
         goals: data.goals.map((goal) => (goal.id === action.id ? { ...goal, stoppedOn: action.today } : goal)),
+      }
+
+    // A one-date goal may be moved to another day once, and never into the past.
+    case 'goal/move':
+      return {
+        ...data,
+        goals: data.goals.map((goal) =>
+          goal.id === action.id && canMove(goal) && action.to >= action.today
+            ? { ...goal, startsOn: action.to, movedFrom: goal.startsOn }
+            : goal,
+        ),
       }
 
     case 'goal/delete': {
@@ -68,6 +80,8 @@ export function reduce(data, action) {
   }
 }
 
+const isOneDateStarted = (goal, today) => isOneDate(goal) && goal.startsOn <= today
+
 function editGoal(goal, { fields, today }, data) {
   const { aim, unit, details, number } = fields
   const next = { ...goal, aim, unit, details }
@@ -75,7 +89,12 @@ function editGoal(goal, { fields, today }, data) {
   // Nothing logged yet: the goal is still a draft and every field may change.
   if (!hasProgress(goal.id, data.log)) {
     const { period, repeats, startsOn } = fields
-    return { ...next, period, repeats, startsOn, numbers: [{ from: startsOn, value: number }] }
+    // The date of a one-date goal is fixed once that day has come. After that
+    // it can only be moved, and only once.
+    const fixedDate = isOneDateStarted(goal, today)
+    const weekdays = period === 'day' && repeats ? cleanWeekdays(fields.weekdays) : null
+    if (fixedDate) return { ...next, numbers: [{ from: goal.startsOn, value: number }] }
+    return { ...next, period, repeats, weekdays, startsOn, numbers: [{ from: startsOn, value: number }] }
   }
 
   // Otherwise a new number counts from the current period on, so past periods

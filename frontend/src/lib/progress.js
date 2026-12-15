@@ -2,10 +2,10 @@
 // log each time it is needed; no percentage is ever stored.
 //
 // A goal:  { id, aim, period, numbers: [{ from, value }], unit, details,
-//            repeats, startsOn, stoppedOn }
+//            repeats, weekdays, startsOn, movedFrom, stoppedOn }
 // The log: { "2026-12-14": { [goalId]: amount } }
 
-import { rangeOf } from './dates.js'
+import { addDays, fromKey, rangeOf } from './dates.js'
 
 // Amounts may have decimals, and 0.1 + 0.2 must still count as 0.3.
 const tidy = (value) => Math.round(value * 1000) / 1000
@@ -39,6 +39,7 @@ export function amountIn(goalId, range, log) {
 export function appliesTo(goal, range, log) {
   if (goal.startsOn > range.end) return false
   if (!goal.repeats && goal.startsOn < range.start) return false
+  if (goal.weekdays && !goal.weekdays.includes(fromKey(range.start).getDay())) return false
   if (!goal.stoppedOn || range.end < goal.stoppedOn) return true
   return range.start <= goal.stoppedOn && amountIn(goal.id, range, log) >= numberFor(goal, range)
 }
@@ -165,4 +166,28 @@ export function countDays(goals, log) {
     if (level === 10) full += 1
   }
   return { active, full }
+}
+
+/** The daily goals that count on one day: every-day ones, that weekday's, and that date's. */
+export function dayAimsOn(day, goals, log) {
+  const range = { start: day, end: day }
+  return goals.filter((goal) => goal.period === 'day' && appliesTo(goal, range, log))
+}
+
+/** A one-date goal not yet moved and not stopped. */
+export const canMove = (goal) => goal.period === 'day' && !goal.repeats && !goal.movedFrom && !goal.stoppedOn
+
+/**
+ * One-date goals from the last `days` days that were not reached and may still
+ * be moved, oldest first.
+ */
+export function missedAims(goals, log, today, days = 7) {
+  const from = addDays(today, -days)
+  return goals
+    .filter((goal) => canMove(goal) && goal.startsOn < today && goal.startsOn >= from)
+    .filter((goal) => {
+      const range = { start: goal.startsOn, end: goal.startsOn }
+      return amountIn(goal.id, range, log) < numberFor(goal, range)
+    })
+    .sort((a, b) => (a.startsOn < b.startsOn ? -1 : a.startsOn > b.startsOn ? 1 : 0))
 }

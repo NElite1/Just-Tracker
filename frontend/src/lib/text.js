@@ -1,3 +1,5 @@
+import { formatDate, weekdayLong, weekdayShort, weekdaysInOrder } from './dates.js'
+
 const numbers = new Intl.NumberFormat('en-US', { maximumFractionDigits: 3 })
 
 export const formatNumber = (value) => numbers.format(value)
@@ -17,10 +19,30 @@ export function parseNumber(text) {
 
 export const plural = (count, one, many = `${one}s`) => `${formatNumber(count)} ${count === 1 ? one : many}`
 
-/** What a goal asks for: "8 glasses a day", "once a week", "12 books, one time". */
+/**
+ * What a goal asks for: "8 glasses a day", "once a week", "12 books, one time",
+ * "every Monday", "2 hours every Mon and Wed", "20 pages on 16 December 2026".
+ */
 export function describeGoal(goal, number) {
   const simple = number === 1 && !goal.unit
-  if (!goal.repeats) return simple ? 'one time' : `${formatNumber(number)}${goal.unit ? ` ${goal.unit}` : ''}, one time`
-  if (simple) return `once a ${goal.period}`
-  return `${formatNumber(number)}${goal.unit ? ` ${goal.unit}` : ''} a ${goal.period}`
+  const amount = simple ? '' : `${formatNumber(number)}${goal.unit ? ` ${goal.unit}` : ''}`
+  const join = (when) => (amount ? `${amount} ${when}` : when)
+
+  if (!goal.repeats) {
+    if (goal.period === 'day' && goal.startsOn) return join(`on ${formatDate(goal.startsOn)}`)
+    return amount ? `${amount}, one time` : 'one time'
+  }
+  if (goal.period === 'day' && goal.weekdays?.length) return join(`every ${describeWeekdays(goal.weekdays)}`)
+  return amount ? `${amount} a ${goal.period}` : `once a ${goal.period}`
+}
+
+/** "Monday", "Mon and Wed", "Mon, Wed and Fri", "weekday", "weekend". Always Monday first. */
+export function describeWeekdays(weekdays) {
+  const days = weekdaysInOrder('monday').filter((day) => weekdays.includes(day))
+  const key = days.join()
+  if (key === '1,2,3,4,5') return 'weekday'
+  if (key === '6,0') return 'weekend'
+  if (days.length === 1) return weekdayLong(days[0])
+  const names = days.map(weekdayShort)
+  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 }

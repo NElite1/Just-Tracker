@@ -15,10 +15,13 @@ it('groups goals by period and moves finished ones to the end', () => {
     goal('year', 'year', '2026-02-01'),
     goal('ahead', 'day', '2026-12-20'),
     goal('stopped', 'week', '2026-01-01', { repeats: true, stoppedOn: '2026-12-10' }),
+    goal('today', 'day', today),
+    goal('monday', 'day', '2026-12-01', { repeats: true, weekdays: [1] }),
   ]
   const seen = groupGoals(goals, today, 'monday').map(({ name, goals: list }) => [name, list.map((item) => item.id)])
   expect(seen).toEqual([
-    ['Daily', ['ahead']],
+    ['On a date', ['today', 'ahead']],
+    ['Daily', ['monday']],
     ['Yearly', ['year']],
     ['Past', ['over', 'stopped']],
   ])

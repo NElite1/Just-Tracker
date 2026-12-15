@@ -75,12 +75,24 @@ const monthAndYear = formatter({ month: 'long', year: 'numeric' })
 const longMonth = formatter({ month: 'long' })
 const shortMonth = formatter({ month: 'short' })
 const shortWeekday = formatter({ weekday: 'short' })
+const longWeekday = formatter({ weekday: 'long' })
 
 export const formatFullDay = (key) => fullDay.format(fromKey(key))
 export const formatDate = (key) => plainDay.format(fromKey(key))
 export const formatMonth = (key) => monthAndYear.format(fromKey(key))
 export const monthName = (month) => shortMonth.format(new Date(2026, month, 1)).slice(0, 3)
 export const weekdayName = (key) => shortWeekday.format(fromKey(key))
+
+// Weekdays as numbers, the way Date.getDay counts them: 0 is Sunday. 4 January
+// 2026 was a Sunday, so day n after it has weekday n.
+const sampleOf = (weekday) => new Date(2026, 0, 4 + weekday)
+export const weekdayLong = (weekday) => longWeekday.format(sampleOf(weekday))
+export const weekdayShort = (weekday) => shortWeekday.format(sampleOf(weekday))
+export const weekdayOf = (key) => fromKey(key).getDay()
+
+/** The seven weekdays in the order the user's week runs. */
+export const weekdaysInOrder = (weekStart = 'monday') =>
+  weekStart === 'sunday' ? [0, 1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 0]
 
 /** Leaves the year out while it is the current one. */
 export function formatDay(key, today) {

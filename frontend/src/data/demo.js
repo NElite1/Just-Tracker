@@ -28,7 +28,9 @@ export function createDemoData(today) {
     unit,
     details: '',
     repeats: true,
+    weekdays: null,
     startsOn: start,
+    movedFrom: null,
     stoppedOn: null,
     ...extra,
   })
@@ -51,6 +53,11 @@ export function createDemoData(today) {
     goal('run', 'Run', 'year', 500, 'km', { details: 'Slow is fine' }),
     goal('projects', 'Finish projects', 'year', 4, 'projects'),
     goal('trip', 'Take my parents on a trip', 'month', 1, '', { repeats: false, startsOn: monthsBack(today, 4) }),
+    goal('business', 'Business plan', 'day', 1, 'hour', { weekdays: [2], startsOn: monthsBack(today, 3) }),
+    goal('social', 'Post on social media', 'day', 1, '', { weekdays: [3], startsOn: monthsBack(today, 3) }),
+    goal('weekend', 'Long walk in nature', 'day', 1, '', { weekdays: [0, 6], startsOn: monthsBack(today, 3) }),
+    goal('book', 'Start the AI-coding book', 'day', 1, '', { repeats: false, startsOn: addDays(today, 1) }),
+    goal('dentist', 'Book the dentist', 'day', 1, '', { repeats: false, startsOn: addDays(today, -2) }),
   ]
 
   const dice = createDice(24)
@@ -75,7 +82,7 @@ export function createDemoData(today) {
 
     if (energy > 0.12) {
       for (const item of daily) {
-        if (item.startsOn > day) continue
+        if (item.startsOn > day || !item.repeats || (item.weekdays && !item.weekdays.includes(weekday))) continue
         const roll = dice()
         const { value } = item.numbers[0]
         if (roll < energy) add(day, item.id, value)

@@ -1,0 +1,105 @@
+.move-once {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.move-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+
+.move-date .input {
+  width: 168px;
+}
+
+/* When the form has to scroll, saving stays within reach. */
+.goal-form-save {
+  position: sticky;
+  bottom: 0;
+  margin: -6px -24px;
+  padding: 12px 24px;
+  background: var(--panel);
+}
+
+.goal-form-end {
+  display: flex;
+  justify-content: space-between;
+  margin: -6px -10px -4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.past-goal-facts {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.plan-list {
+  display: grid;
+  gap: 32px;
+  max-width: 760px;
+}
+
+.plan-list h2 {
+  margin-bottom: 6px;
+  font-size: var(--text-lg);
+}
+
+.plan-empty {
+  color: var(--ink-3);
+}
+
+.plan-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-inline: -12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 100ms;
+}
+
+.plan-item:hover {
+  background: var(--hover);
+}
+
+.plan-item[aria-current] {
+  /* An empty circle would vanish on the darker row. */
+  --track-idle: color-mix(in srgb, var(--control-line) 45%, transparent);
+
+  background: var(--pressed);
+}
+
+.plan-item-text {
+  display: grid;
+  min-width: 0;
+}
+
+.plan-item-aim {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.plan-item-asks,
+.plan-item-details {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.plan-item-details {
+  overflow: hidden;
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plan-item[aria-current] .plan-item-details {
+  color: var(--ink-2);
+}
