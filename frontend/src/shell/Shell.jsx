@@ -1,12 +1,18 @@
-import { TriangleAlert } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { RefreshCw, TriangleAlert } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useMatches } from 'react-router'
 import { useStore } from '../data/useStore.js'
+import { isEmptyData } from '../sections/profile/OpenFile.jsx'
 import { ToastProvider } from '../ui/ToastProvider.jsx'
+import { AutoSave } from './AutoSave.jsx'
+import { FileInbox } from './FileInbox.jsx'
 import { Navbar } from './Navbar.jsx'
+import { readPreference, writePreference } from './preferences.js'
 import { Settings } from './Settings.jsx'
 import { Sidebar } from './Sidebar.jsx'
 import { useSidebar } from './useSidebar.js'
+import { useUpdateReady } from './update.js'
+import { Welcome } from './Welcome.jsx'
 import './shell.css'
 
 // In a narrow window an open sidebar covers the page, so there it starts hidden.
@@ -20,7 +26,16 @@ const PROBLEMS = {
 
 /** Everything around the page: navbar on top, a sidebar on each side. */
 export function Shell() {
-  const { problem } = useStore()
+  const { data, demo, problem } = useStore()
+  const updateReady = useUpdateReady()
+  const [welcomed, setWelcomed] = useState(() => readPreference('welcome-done', false))
+  // A device with nothing on it starts with Welcome. Not when its data can't be
+  // read or saved: then the warning about that must be seen first.
+  const needsWelcome = !demo && !welcomed && !problem && isEmptyData(data)
+  const finishWelcome = () => {
+    writePreference('welcome-done', true)
+    setWelcomed(true)
+  }
   const { pathname } = useLocation()
   const section = useMatches().findLast((match) => match.handle)?.handle
   const left = useSidebar('left', LEFT)
@@ -41,16 +56,29 @@ export function Shell() {
 
   const sectionPath = pathname.split('/')[1]
   useEffect(() => {
+    if (!main.current) return
     main.current.scrollTop = 0
     // So Page Down and Tab work on the new page right away. A page that has
     // already put the cursor in a field keeps it.
     if (!main.current.contains(document.activeElement)) main.current.focus({ preventScroll: true })
-  }, [sectionPath])
+  }, [sectionPath, needsWelcome])
 
   const { Nav, title } = section
+  if (needsWelcome) {
+    return (
+      <ToastProvider>
+        <title>Welcome | Just-Tracker</title>
+        <Welcome onDone={finishWelcome} />
+        <FileInbox onOpened={finishWelcome} />
+      </ToastProvider>
+    )
+  }
+
   return (
     <ToastProvider>
       <title>{`${title} | Just-Tracker`}</title>
+      <FileInbox onOpened={finishWelcome} />
+      <AutoSave />
       <div className="shell">
         <a
           className="skip-link"
@@ -69,10 +97,30 @@ export function Shell() {
             {PROBLEMS[problem]}
           </p>
         )}
+        {updateReady && (
+          <p className="update-ready" role="status">
+            <RefreshCw size={16} aria-hidden="true" />
+            A new version of Just-Tracker is ready.
+            <button type="button" className="button" onClick={() => window.location.reload()}>
+              Reload
+            </button>
+          </p>
+        )}
         <div className="shell-body">
           <Sidebar side="left" label={`${title} sidebar`} state={left}>
             <Nav />
           </Sidebar>
+          {(left.open || right.open) && (
+            // In a narrow window the sidebars lie over the page: a tap beside one closes it.
+            <div
+              className="sidebar-backdrop"
+              aria-hidden="true"
+              onClick={() => {
+                if (left.open) left.close()
+                if (right.open) right.close()
+              }}
+            />
+          )}
           <main ref={main} id="main" className="shell-main" tabIndex={-1}>
             <Outlet />
           </main>

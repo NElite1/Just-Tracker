@@ -1,4 +1,4 @@
-// The file made by Profile > Share. It is the whole document plus a marker and
+// The file made by Profile > Your data file. It is the whole document plus a marker and
 // a date. A file is checked completely before anything on the device changes:
 // it either opens in full or is refused with a reason.
 

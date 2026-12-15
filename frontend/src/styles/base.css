@@ -432,6 +432,17 @@ fieldset {
   color: var(--ink-2);
 }
 
+/* A button that reads like a link, inside a sentence. */
+.text-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -467,4 +478,11 @@ fieldset {
 .aim-chip[aria-current] {
   outline: 2px solid var(--ink);
   outline-offset: -2px;
+}
+
+/* A phone: the page gives its width to the content. */
+@media (max-width: 640px) {
+  .page {
+    padding: 20px 16px 40px;
+  }
 }

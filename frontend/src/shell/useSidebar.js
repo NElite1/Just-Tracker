@@ -12,8 +12,10 @@ const clamp = (width) => Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.round(widt
 export function useSidebar(side, defaults) {
   const [state, setState] = useState(() => {
     const kept = readPreference(`sidebar-${side}`, null)
+    // In a narrow window a sidebar covers the page, so there it always starts closed.
+    const narrow = window.innerWidth <= 900
     return {
-      open: typeof kept?.open === 'boolean' ? kept.open : defaults.open,
+      open: !narrow && typeof kept?.open === 'boolean' ? kept.open : narrow ? false : defaults.open,
       width: Number.isFinite(kept?.width) ? clamp(kept.width) : defaults.width,
     }
   })

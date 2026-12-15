@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 import { useStore } from '../data/useStore.js'
+import { InstallButton } from './InstallButton.jsx'
 import { Logo } from './Logo.jsx'
 import { useTheme } from './useTheme.js'
 
@@ -51,15 +52,16 @@ export function Navbar({ left, right }) {
         {SECTIONS.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} end={to === '/'} className="tab">
             <Icon size={16} aria-hidden="true" />
-            {label}
+            <span className="tab-label">{label}</span>
           </NavLink>
         ))}
       </nav>
 
       <div className="navbar-end">
+        <InstallButton className="navbar-install" label="Install" />
         {demo && (
           <p className="demo-badge">
-            Demo, nothing is saved
+            Demo<span className="demo-badge-more">, nothing is saved</span>
             <a href={window.location.pathname}>Leave</a>
           </p>
         )}

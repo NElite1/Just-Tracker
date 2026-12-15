@@ -40,3 +40,49 @@
     opacity 160ms,
     translate 220ms var(--ease-out);
 }
+
+/* "This device" next to "The file", when a file is opened. */
+.compare {
+  border-collapse: collapse;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.compare th,
+.compare td {
+  padding: 7px 0 7px 24px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+  text-align: right;
+}
+
+.compare th[scope='row'] {
+  padding-left: 0;
+  color: var(--ink-2);
+  text-align: left;
+}
+
+.compare thead th {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+/* Steps with an icon each, such as how to add the app on an iPhone. */
+.install-steps {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+}
+
+.install-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.install-steps svg {
+  flex: none;
+  color: var(--violet-text);
+}

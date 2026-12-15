@@ -1,5 +1,5 @@
 // The shape of everything the app keeps. One JSON document, the same on disk,
-// in memory and in the file made by Profile > Share. README.md describes it.
+// in memory and in the file made by Profile > Your data file. README.md describes it.
 
 // 2 added `weekdays` and `movedFrom` to goals. A version 1 document reads as
 // version 2 with both left empty.

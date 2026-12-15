@@ -87,6 +87,19 @@
   grid-template-columns: repeat(var(--weeks), var(--cell));
 }
 
+/* A phone: smaller cells and gaps, so half a year still fits across. */
+@container page (max-width: 520px) {
+  .year-grid {
+    --gap: 2px;
+    --cell: clamp(6px, round(down, (100cqi - 100px) / 29, 1px), 9px);
+  }
+
+  .weekdays {
+    width: 26px;
+    font-size: 0.625rem;
+  }
+}
+
 @container page (min-width: 870px) {
   .year-grid {
     --gap: 2px;

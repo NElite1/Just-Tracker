@@ -36,8 +36,11 @@ export default defineConfig({
         // window of the app has been closed.
         skipWaiting: true,
         clientsClaim: true,
+        // Receives a file shared to the installed app (Android).
+        importScripts: ['share-target.js'],
       },
       manifest: {
+        id: './',
         name: 'Just-Tracker',
         short_name: 'Just-Tracker',
         description: 'Goals for every day, week, month and year, kept on your own device.',
@@ -51,6 +54,26 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
+        // A long press on the app's icon.
+        shortcuts: [
+          { name: 'Today', url: './#/', icons: [{ src: 'shortcut-today.png', sizes: '96x96', type: 'image/png' }] },
+          { name: 'Plan', url: './#/plan', icons: [{ src: 'shortcut-plan.png', sizes: '96x96', type: 'image/png' }] },
+          {
+            name: 'Week board',
+            url: './#/plan?view=week',
+            icons: [{ src: 'shortcut-week.png', sizes: '96x96', type: 'image/png' }],
+          },
+        ],
+        // The installed app opens Just-Tracker files: from the computer's files,
+        // or shared to it from the Files app on Android.
+        file_handlers: [{ action: './', accept: { 'application/json': ['.json'] } }],
+        launch_handler: { client_mode: 'focus-existing' },
+        share_target: {
+          action: './share-target',
+          method: 'POST',
+          enctype: 'multipart/form-data',
+          params: { files: [{ name: 'file', accept: ['application/json', '.json'] }] },
+        },
       },
     }),
     openFromDisk(),
