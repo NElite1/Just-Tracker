@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { Bell, Check } from 'lucide-react'
 import { Link } from 'react-router'
 import { isSimple, stepFor, toPercent } from '../../lib/progress.js'
 import { describeGoal, formatNumber } from '../../lib/text.js'
@@ -38,6 +38,13 @@ export function GoalRow({ goal, amount, number, share, state, dayAmount, large, 
         </Link>
         <p className="goal-asks">
           {state === 'missed' && <span className="goal-missed">Missed</span>}
+          {goal.remindAt && (
+            <span className="goal-time">
+              <Bell size={13} aria-hidden="true" />
+              <span className="visually-hidden">Reminder at </span>
+              {goal.remindAt}
+            </span>
+          )}
           {describeGoal(goal, number)}
           <span className="visually-hidden">{`, ${percent}%, ${STATES[state]}`}</span>
         </p>

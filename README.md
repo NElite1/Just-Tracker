@@ -28,6 +28,46 @@ data file saves all of it as one JSON file, your own copy to keep or move to ano
 Data on an iPhone is safest when the app is added to the Home Screen: Safari may clear websites that were not used for a
 while, but not installed apps.
 
+## Reminders
+
+The bell at the top opens Reminders. They work in the **installed app**, after you turn on "Notify on this device". Each
+device decides for itself, so a phone can ring while a laptop stays quiet. The times are part of your data and the same
+on all synced devices.
+
+- **Goals with a time:** give a daily goal a time in Plan, such as "Be at work" at 10:00.
+- **My own reminders:** any text, time and weekdays, such as "Start workout" at 23:00.
+- **From the app:** an evening check (on, 21:00), a morning plan and a week review (both off until you turn them on).
+
+A goal that is already done doesn't ring, and the evening check stays silent when everything is done.
+
+**The Today notification** keeps today's goals in your notifications, updated without a sound:
+
+```
+3 of 6 done today
+▸ Drink water 5/8
+10:00 Be at work
+23:00 Workout
+[ +1 ]   [ Next ▸ ]
+```
+
+The first button logs the marked goal, Next marks another one, and a tap opens the goals with large buttons. Swiped
+away, it comes back the next day or with the next check. The app's icon shows how many of today's goals are open, where
+the device allows it: a number on Windows, Mac and iPhone, a dot on Android.
+
+**When they ring.** There is no server that could wake the app, so it has to be running:
+
+|                                         | Reminders at their time             | Buttons on the Today notification |
+| --------------------------------------- | ----------------------------------- | --------------------------------- |
+| Computer: open or minimized             | Yes                                 | Yes                               |
+| Computer: window closed                 | No                                  | While the browser itself runs     |
+| Phone: on the screen                    | Yes                                 | Yes                               |
+| Phone: left, still in recents           | Only until the phone pauses the app | Yes                               |
+| Phone: closed, or removed from recents  | No                                  | Yes                               |
+
+Chrome and Edge wake an installed app now and then, at times they choose, and it catches up on an evening check then.
+
+An iPhone needs the app on the Home Screen and may show notifications without buttons. A tap then opens the goals.
+
 ## Sync two devices
 
 Profile > My devices brings a phone and a laptop to the same progress. Connect both to one Wi-Fi or hotspot and open
@@ -109,18 +149,20 @@ frontend/
   public/                app icons
   src/
     main.jsx             starts the app
+    sw.js                the service worker: offline use, files shared to the app, presses on notifications
     routes.jsx           which address opens which section
     styles/              colors, type, buttons and fields for both modes
     lib/                 dates, progress, text, photos (no screens in here)
     data/                the data, every change to it, saving, mixing two devices, your data file, the demo
+    reminders/           what reminds when, what it says, and what the buttons on a notification do
     sync/                connecting two devices by code or QR, what they say to each other, the sync dialog
     shell/               navbar, both sidebars, settings, logo, welcome, installing, updates
     ui/                  parts used by several sections: circle, dialog, message
-    sections/            overview, plan, trackers, achievements, profile
+    sections/            overview, plan, trackers, achievements, profile, reminders, check
 ```
 
 Each section keeps its page, its left sidebar and its styles together. Tests sit beside what they test, and
-`src/app.test.jsx` uses the whole app the way a person does.
+`src/app.test.jsx` and `src/reminders.test.jsx` use the whole app the way a person does.
 
 **Your logo.** The name is the logo for now. Replace it in `src/shell/Logo.jsx`, and the icons in `public/`
 (`icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` with some empty space around the drawing,
@@ -129,18 +171,19 @@ Each section keeps its page, its left sidebar and its styles together. Tests sit
 **Putting it online.** Each push to `main` runs `.github/workflows/deploy.yml`: lint, tests, build, then GitHub Pages.
 
 **Adding a server later.** Only `src/data/storage.js` knows where data is kept. Give `StoreProvider` another object with
-the same `load`, `save` and `onChange`, and the rest of the app stays as it is.
+the same `load`, `save`, `isBehind` and `onChange`, and the rest of the app stays as it is.
 
 ## The data
 
 One JSON document, the same in the browser and in the file made by Profile > Your data file. Percentages are never
-stored, only calculated. The list of synced devices and the copy for undo are kept apart and never in the file.
+stored, only calculated. The list of synced devices, the copy for undo and whether a device notifies are kept apart and
+never in the file.
 
 ```jsonc
 {
-  "version": 3,
+  "version": 4,
   "profile": { "name": "", "photo": null, "gender": null, "birthdate": null, "bio": "" },
-  "settings": { "weekStart": "monday" },
+  "settings": { "weekStart": "monday", "evening": "21:00", "morning": null, "week": null }, // null: no such reminder
   "goals": [
     {
       "id": "g1",
@@ -151,6 +194,7 @@ stored, only calculated. The list of synced devices and the copy for undo are ke
       "details": "",
       "repeats": true,                                    // false: counts for one period only
       "weekdays": null,                                   // daily goals: [1, 3] counts on Mon and Wed, null every day
+      "remindAt": "21:30",                                // daily goals: a time of day, or null
       "startsOn": "2026-12-14",
       "movedFrom": null,                                  // a one-date aim moved once: its first date
       "stoppedOn": null
@@ -160,20 +204,26 @@ stored, only calculated. The list of synced devices and the copy for undo are ke
   "stories": [
     { "id": "s1", "date": "2026-12-14", "title": "", "text": "", "photoIds": ["p1"], "goal": null }
   ],
+  "reminders": [                                          // the user's own, not goals
+    { "id": "r1", "text": "Start workout", "at": "23:00", "weekdays": null }
+  ],
   "photos": { "p1": "data:image/webp;base64,..." },
   "changed": {                                            // when things last changed, in ms, for mixing two devices
     "goals": { "g1": 1797530217000 },
     "stories": {},
+    "reminders": {},
     "log": { "2026-12-14": { "g1": 1797530217000 } },     // a time without an amount: it was taken back
     "profile": { "name": 1797530217000 },
     "settings": {},
-    "deleted": {}                                         // goals and stories that are gone, so they stay gone
+    "deleted": {}                                         // goals, stories and reminders that are gone, so they stay gone
   }
 }
 ```
 
 ## Not built yet
 
+- Reminders while the app is closed. Next: an Android app around this same one, where the phone itself keeps the times.
+- Reminders in the browser version. For now only the installed app has them.
 - The trackers for finance, nutrition, sport, education and family. Their pages offer goals to start from.
 - Syncing by itself in the background, or when the devices are not on the same network.
 - The Python server and accounts.

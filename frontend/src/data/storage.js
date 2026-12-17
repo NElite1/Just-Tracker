@@ -1,9 +1,9 @@
 // Where the data lives. This file is the only one that knows: to move to the
 // Python backend or a native app, give StoreProvider another object with the
-// same load / save / onChange.
+// same load / save / isBehind / onChange.
 
-import { createStore, entries, setMany } from 'idb-keyval'
-import { emptyData, VERSION } from './model.js'
+import { createStore, entries, get, setMany } from 'idb-keyval'
+import { createId, emptyData, upgrade, VERSION } from './model.js'
 
 const NAME = 'just-tracker'
 
@@ -12,35 +12,40 @@ export function createBrowserStorage() {
   const store = createStore(NAME, 'data')
   const channel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(NAME)
   let saved = {}
+  // A new random id with every save, from any window or the service worker.
+  // It is not part of the data.
+  let revision
 
   return {
     async load() {
-      const found = Object.fromEntries(await entries(store))
+      const { revision: current, ...found } = Object.fromEntries(await entries(store))
       if (found.version > VERSION) throw new Error('Saved by a newer version of Just-Tracker')
-      // What an older version saved is read as this one: parts it didn't have start empty.
-      const data = { ...emptyData(), ...found, version: VERSION }
-      // The version that is really stored, so the first save writes a newer one.
-      saved = { ...data, version: found.version }
-      return data
+      revision = current
+      // What is really stored, parts that were never saved as empty. The first
+      // save then writes what `upgrade` changed, together with the new version.
+      const { version } = found
+      saved = { ...emptyData(), ...found, version }
+      return version < VERSION ? upgrade(saved) : { ...saved, version: VERSION }
     },
 
     /** Writes only the parts that changed, so a tap on "+" does not rewrite every photo. */
     async save(data) {
       const changed = Object.keys(data).filter((part) => data[part] !== saved[part])
       if (!changed.length) return
-      const before = saved
+      const before = { saved, revision }
       saved = data
+      revision = createId()
       try {
-        await setMany(
-          changed.map((part) => [part, data[part]]),
-          store,
-        )
+        await setMany([...changed.map((part) => [part, data[part]]), ['revision', revision]], store)
       } catch (error) {
-        saved = before
+        ;({ saved, revision } = before)
         throw error
       }
       channel?.postMessage('saved')
     },
+
+    /** Whether someone else has saved since the last load or save here. */
+    isBehind: async () => (await get('revision', store)) !== revision,
 
     /** Calls back when another open tab has saved. */
     onChange(callback) {
@@ -59,6 +64,7 @@ export function createMemoryStorage(initial = emptyData()) {
     save: async (next) => {
       data = next
     },
+    isBehind: async () => false,
     onChange: () => () => {},
     peek: () => data,
   }

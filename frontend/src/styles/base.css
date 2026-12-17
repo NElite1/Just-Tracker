@@ -286,6 +286,18 @@ a {
   opacity: 0.6;
 }
 
+.input-time {
+  width: auto;
+  min-width: 112px;
+}
+
+.time-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 textarea.input {
   min-height: 84px;
   resize: vertical;
@@ -349,6 +361,11 @@ fieldset {
 
 .segmented:has(:disabled) {
   opacity: 0.6;
+}
+
+/* Seven narrow choices. */
+.weekday-picks label {
+  padding-inline: 2px;
 }
 
 .segmented input {

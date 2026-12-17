@@ -1,0 +1,106 @@
+.reminders {
+  max-width: 760px;
+}
+
+.reminders > section {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  margin-top: 40px;
+  scroll-margin-top: 24px;
+}
+
+.reminders > h1 + section {
+  margin-top: 24px;
+}
+
+.reminders h2 {
+  font-size: var(--text-lg);
+}
+
+.reminders > section > p {
+  max-width: 66ch;
+  color: var(--ink-2);
+}
+
+.reminder-list {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+
+.reminder-list > li {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  min-height: 64px;
+  padding: 12px 16px;
+}
+
+.reminder-list > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.reminder-list > li > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reminder-list p {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.reminder-list .switch {
+  font-size: var(--text-md);
+}
+
+/* Under the name, not under the switch. */
+.reminder-list .switch + p {
+  margin-top: 2px;
+  padding-left: 46px;
+}
+
+.reminder-time {
+  flex: none;
+  min-width: 52px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.reminder-text {
+  font-weight: 500;
+}
+
+.reminder-new,
+.reminder-form {
+  width: 100%;
+}
+
+.reminder-new {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+}
+
+.reminder-form {
+  display: grid;
+  gap: 16px;
+}
+
+.reminder-what {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.reminder-form > .field {
+  max-width: 420px;
+}
+
+.reminder-delete {
+  margin-left: auto;
+}

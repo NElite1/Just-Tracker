@@ -32,9 +32,17 @@ export function StoreProvider({ storage, demo = false, children }) {
     }
     load()
     const stopListening = storage.onChange(load)
+    // A phone may pause the app while it is away. A button on a notification can
+    // log something meanwhile, and the news of it may not have come through.
+    const lookAgain = async () => {
+      if (document.visibilityState !== 'visible' || !mayWrite.current) return
+      if (await storage.isBehind().catch(() => false)) load()
+    }
+    document.addEventListener('visibilitychange', lookAgain)
     return () => {
       mounted = false
       stopListening()
+      document.removeEventListener('visibilitychange', lookAgain)
     }
   }, [storage, dispatch])
 

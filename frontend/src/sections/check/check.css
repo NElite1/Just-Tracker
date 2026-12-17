@@ -1,0 +1,33 @@
+.check {
+  max-width: 760px;
+}
+
+.check-groups {
+  display: grid;
+  gap: 32px;
+  margin: 24px 0 32px;
+}
+
+/* In reach of a thumb, and hard to miss. */
+.check .goal-row {
+  padding: 14px 0;
+}
+
+.check .goal-aim {
+  font-size: 1.0625rem;
+}
+
+.check .goal-check {
+  min-height: 48px;
+  padding-inline: 18px;
+  font-size: var(--text-md);
+}
+
+.check .stepper .icon-button {
+  width: 44px;
+  height: 44px;
+}
+
+.check .stepper-input {
+  min-height: 44px;
+}

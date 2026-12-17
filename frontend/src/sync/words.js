@@ -1,7 +1,7 @@
 import { plural } from '../lib/text.js'
 
 /** What a sync changed here, as a list: ["12 logs", "1 new goal", "2 new stories"]. */
-export function describeResult({ logs, goals, stories, profile }) {
+export function describeResult({ logs, goals, stories, reminders, profile }) {
   const kinds = [
     ['added', 'new'],
     ['edited', 'changed'],
@@ -13,6 +13,9 @@ export function describeResult({ logs, goals, stories, profile }) {
   }
   for (const [key, word] of kinds) {
     if (stories[key]) parts.push(plural(stories[key], `${word} story`, `${word} stories`))
+  }
+  for (const [key, word] of kinds) {
+    if (reminders[key]) parts.push(plural(reminders[key], `${word} reminder`))
   }
   if (profile) parts.push('Your profile')
   return parts

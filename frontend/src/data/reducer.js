@@ -84,6 +84,20 @@ export function reduce(data, action) {
       }
     }
 
+    case 'reminder/save': {
+      const { reminder } = action
+      const known = data.reminders.some((item) => item.id === reminder.id)
+      return {
+        ...data,
+        reminders: known
+          ? data.reminders.map((item) => (item.id === reminder.id ? reminder : item))
+          : [...data.reminders, reminder],
+      }
+    }
+
+    case 'reminder/delete':
+      return { ...data, reminders: data.reminders.filter((item) => item.id !== action.id) }
+
     case 'profile/save':
       return { ...data, profile: { ...data.profile, ...action.profile } }
 
@@ -99,7 +113,9 @@ const isOneDateStarted = (goal, today) => isOneDate(goal) && goal.startsOn <= to
 
 function editGoal(goal, { fields, today }, data) {
   const { aim, unit, details, number } = fields
-  const next = { ...goal, aim, unit, details }
+  // A reminder doesn't touch any score, so it may change at any time.
+  const remindAt = fields.period === 'day' ? (fields.remindAt ?? null) : null
+  const next = { ...goal, aim, unit, details, remindAt }
 
   // Nothing logged yet: the goal is still a draft and every field may change.
   if (!hasProgress(goal.id, data.log)) {

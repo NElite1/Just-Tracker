@@ -9,6 +9,10 @@ const full = () => {
   data.profile.photo = photo
   data.profile.gender = 'female'
   data.settings.weekStart = 'sunday'
+  data.settings.morning = '07:30'
+  data.settings.evening = null
+  data.goals[0].remindAt = '10:00'
+  data.reminders = [{ id: 'r1', text: 'Start workout', at: '23:00', weekdays: [1, 3] }]
   data.photos = { p1: photo }
   data.stories[0].photoIds = ['p1']
   return data
@@ -53,6 +57,9 @@ describe('refuses, with a reason,', () => {
     expect(broken((file) => (file.log['2026-99-99'] = {}))).toThrow(/progress/)
     expect(broken((file) => (file.log['2026-12-14'].water = 'many'))).toThrow(/progress/)
     expect(broken((file) => (file.stories[0].date = 'yesterday'))).toThrow(/stories/)
+    expect(broken((file) => (file.reminders[0].at = '25:00'))).toThrow(/reminders/)
+    expect(broken((file) => (file.reminders[0].text = ' '))).toThrow(/reminders/)
+    expect(broken((file) => file.reminders.push(file.reminders[0]))).toThrow(/reminders/)
   })
 
   it('pictures that point to a website', () => {
@@ -73,6 +80,34 @@ it('drops what cannot be shown without refusing the file', () => {
   expect(opened.stories[0].photoIds).toEqual(['p1'])
   expect(opened.profile).toMatchObject({ photo: null, gender: null })
   expect(opened.extra).toBeUndefined()
+})
+
+it('reads times that make no sense as none, or as the usual ones', () => {
+  const { data } = broken((file) => {
+    file.goals[0].remindAt = '9:5'
+    file.goals.find((goal) => goal.id === 'gym').remindAt = '10:00'
+    file.settings.evening = 'late'
+    file.settings.morning = '24:00'
+    file.reminders[0].weekdays = [9]
+  })()
+  expect(data.goals.every((goal) => goal.remindAt === null)).toBe(true)
+  expect(data.settings).toEqual({ ...emptyData().settings, weekStart: 'sunday' })
+  expect(data.reminders[0].weekdays).toBe(null)
+})
+
+it('opens a version 3 file, from before reminders', () => {
+  const { data } = broken((file) => {
+    file.version = 3
+    delete file.reminders
+    file.settings = { weekStart: 'sunday' }
+    for (const goal of file.goals) delete goal.remindAt
+    delete file.changed.reminders
+  })()
+  expect(data.version).toBe(4)
+  expect(data.reminders).toEqual([])
+  expect(data.settings).toEqual({ weekStart: 'sunday', evening: '21:00', morning: null, week: null })
+  expect(data.goals[0].remindAt).toBe(null)
+  expect(data.changed).toEqual(emptyData().changed)
 })
 
 it('sums a document up', () => {
@@ -114,7 +149,7 @@ describe('weekdays and moved dates', () => {
         delete goal.movedFrom
       }
     })()
-    expect(opened.data.version).toBe(3)
+    expect(opened.data.version).toBe(4)
     expect(goalOf(opened, 'water')).toMatchObject({ weekdays: null, movedFrom: null })
   })
 })

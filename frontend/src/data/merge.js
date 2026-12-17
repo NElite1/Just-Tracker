@@ -18,6 +18,7 @@ export function mergeData(mine, theirs) {
   const deleted = mergeTimes(a.deleted, b.deleted)
   const goals = mergeItems(mine.goals, theirs.goals, a.goals, b.goals, deleted)
   const stories = mergeItems(mine.stories, theirs.stories, a.stories, b.stories, deleted)
+  const reminders = mergeItems(mine.reminders, theirs.reminders, a.reminders, b.reminders, deleted)
   const goalIds = new Set(goals.map((goal) => goal.id))
   const log = mergeLog(mine.log, theirs.log, a.log, b.log, goalIds)
 
@@ -31,10 +32,12 @@ export function mergeData(mine, theirs) {
     goals,
     log: log.entries,
     stories,
+    reminders,
     photos: mergePhotos(mine.photos, theirs.photos, stories),
     changed: {
       goals: onlyIn(goals, mergeTimes(a.goals, b.goals)),
       stories: onlyIn(stories, mergeTimes(a.stories, b.stories)),
+      reminders: onlyIn(reminders, mergeTimes(a.reminders, b.reminders)),
       log: log.times,
       profile: mergeTimes(a.profile, b.profile),
       settings: mergeTimes(a.settings, b.settings),
@@ -67,6 +70,7 @@ export function describeMerge(before, after) {
     logs,
     goals: count('goals'),
     stories: count('stories'),
+    reminders: count('reminders'),
     profile: canonical(before.profile) !== canonical(after.profile),
   }
 }

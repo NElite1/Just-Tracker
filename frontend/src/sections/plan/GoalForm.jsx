@@ -1,11 +1,14 @@
-import { CalendarArrowUp, CircleAlert, Trash2 } from 'lucide-react'
+import { CalendarArrowUp, Trash2, X } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { isOneDate } from '../../data/model.js'
-import { addDays, formatDate, isKey, weekdayLong, weekdayShort, weekdaysInOrder } from '../../lib/dates.js'
+import { addDays, formatDate, isKey } from '../../lib/dates.js'
 import { canMove } from '../../lib/progress.js'
 import { describeGoal, parseNumber } from '../../lib/text.js'
+import { useDevice } from '../../reminders/useDevice.js'
+import { FieldError } from '../../ui/FieldError.jsx'
 import { Segmented } from '../../ui/Segmented.jsx'
+import { WeekdayPicks } from '../../ui/WeekdayPicks.jsx'
 
 const PERIOD_OPTIONS = [
   { value: 'day', label: 'Day' },
@@ -53,6 +56,8 @@ export function GoalForm({
   const [someDays, setSomeDays] = useState(Boolean(goal?.weekdays ?? draft?.weekdays))
   const [picked, setPicked] = useState(goal?.weekdays ?? draft?.weekdays ?? [])
   const [startsOn, setStartsOn] = useState(goal?.startsOn ?? draft?.startsOn ?? today)
+  const [remindAt, setRemindAt] = useState(goal?.remindAt ?? '')
+  const notifies = useDevice()?.on
   const [errors, setErrors] = useState({})
   const [added, setAdded] = useState('')
 
@@ -67,8 +72,6 @@ export function GoalForm({
     setRepeats(mode !== 'date')
     setSomeDays(mode === 'weekdays')
   }
-  const togglePick = (weekday) =>
-    setPicked((now) => (now.includes(weekday) ? now.filter((day) => day !== weekday) : [...now, weekday]))
 
   const submit = (event) => {
     event.preventDefault()
@@ -94,6 +97,7 @@ export function GoalForm({
       details: details.trim(),
       repeats,
       weekdays,
+      remindAt: isDay && remindAt ? remindAt : null,
       startsOn,
     })
     if (goal) return
@@ -105,6 +109,7 @@ export function GoalForm({
     setUnit('')
     setDetails('')
     setPicked([])
+    setRemindAt('')
     if (!isDay) setRepeats(true)
     setStartsOn(today)
     aimField.current.focus()
@@ -214,25 +219,17 @@ export function GoalForm({
       )}
 
       {isDay && dayMode === 'weekdays' && (
-        <fieldset className="field" disabled={fixed} ref={daysField}>
-          <legend className="visually-hidden">Weekdays</legend>
-          <div className="segmented weekday-picks">
-            {weekdaysInOrder(weekStart).map((weekday) => (
-              <label key={weekday} title={weekdayLong(weekday)}>
-                <input
-                  type="checkbox"
-                  checked={picked.includes(weekday)}
-                  aria-label={weekdayLong(weekday)}
-                  aria-invalid={Boolean(errors.days)}
-                  aria-describedby={errors.days ? `${id}-days-error` : undefined}
-                  onChange={() => togglePick(weekday)}
-                />
-                {weekdayShort(weekday)}
-              </label>
-            ))}
-          </div>
+        <div className="field">
+          <WeekdayPicks
+            ref={daysField}
+            picked={picked}
+            onChange={setPicked}
+            weekStart={weekStart}
+            disabled={fixed}
+            errorId={errors.days && `${id}-days-error`}
+          />
           <FieldError id={`${id}-days-error`} text={errors.days} />
-        </fieldset>
+        </div>
       )}
 
       <div className="schedule">
@@ -279,6 +276,40 @@ export function GoalForm({
         )}
         <FieldError id={`${id}-start-error`} text={errors.start} />
       </div>
+
+      {isDay && (
+        <div className="field">
+          <label className="field-label" htmlFor={`${id}-remind`}>
+            Remind me at <span className="optional">(optional)</span>
+          </label>
+          <div className="time-row">
+            <input
+              id={`${id}-remind`}
+              className="input input-time"
+              type="time"
+              value={remindAt}
+              aria-describedby={remindAt ? `${id}-remind-hint` : undefined}
+              onChange={(event) => setRemindAt(event.target.value)}
+            />
+            {remindAt && (
+              <button type="button" className="button button-quiet" onClick={() => setRemindAt('')}>
+                <X size={16} aria-hidden="true" />
+                No reminder
+              </button>
+            )}
+          </div>
+          {remindAt && (
+            <p className="field-hint" id={`${id}-remind-hint`}>
+              Not when the goal is already done by then.{' '}
+              {!notifies && (
+                <>
+                  Turn on notifications in <Link to="/reminders">Reminders</Link> first.
+                </>
+              )}
+            </p>
+          )}
+        </div>
+      )}
 
       {dateHasCome ? (
         <div className="move-once">
@@ -335,15 +366,5 @@ export function GoalForm({
         </div>
       )}
     </form>
-  )
-}
-
-function FieldError({ id, text }) {
-  if (!text) return null
-  return (
-    <p className="field-error" id={id}>
-      <CircleAlert size={15} aria-hidden="true" />
-      {text}
-    </p>
   )
 }

@@ -1,6 +1,8 @@
 // Notes down when each thing changed, by comparing the data before and after
 // an action. The actions themselves don't need to know about it.
 
+import { LISTS } from './model.js'
+
 /** A new time is later than the one before it, even when the clock was set back. */
 const later = (time = 0, at) => Math.max(at, time + 1)
 
@@ -9,7 +11,7 @@ export function stampChanges(before, after, at) {
   const changed = { ...after.changed }
   const deleted = { ...changed.deleted }
 
-  for (const part of ['goals', 'stories']) {
+  for (const part of LISTS) {
     if (before[part] === after[part]) continue
     changed[part] = stampItems(before[part], after[part], changed[part], deleted, at)
   }

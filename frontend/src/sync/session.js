@@ -209,8 +209,10 @@ function askForName(mine, { other, names: { here, there }, tellName, hearName })
   }
 }
 
-const changedAnything = ({ logs, goals, stories, profile }) =>
-  logs > 0 || profile || [goals, stories].some(({ added, edited, deleted }) => added + edited + deleted > 0)
+const changedAnything = ({ logs, goals, stories, reminders, profile }) =>
+  logs > 0 ||
+  profile ||
+  [goals, stories, reminders].some(({ added, edited, deleted }) => added + edited + deleted > 0)
 
 async function meet(mine, place) {
   await closing

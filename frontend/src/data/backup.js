@@ -2,9 +2,9 @@
 // a date. A file is checked completely before anything on the device changes:
 // it either opens in full or is refused with a reason.
 
-import { isKey, PERIODS } from '../lib/dates.js'
+import { isKey, isTime, PERIODS } from '../lib/dates.js'
 import { countDays } from '../lib/progress.js'
-import { cleanWeekdays, emptyData, GENDERS, VERSION, WEEK_STARTS } from './model.js'
+import { APP_TIMES, cleanWeekdays, emptyData, GENDERS, VERSION, WEEK_STARTS } from './model.js'
 
 const APP = 'just-tracker'
 
@@ -47,20 +47,23 @@ export function readBackup(text, known = {}) {
   const storyIds = new Set(stories.map((story) => story.id))
   if (storyIds.size !== stories.length) damaged('stories')
 
+  const reminders = list(file.reminders ?? [], 'reminders').map(readReminder)
+  const reminderIds = new Set(reminders.map((reminder) => reminder.id))
+  if (reminderIds.size !== reminders.length) damaged('reminders')
+
   const savedAt = new Date(file.savedAt)
   return {
     savedAt: Number.isNaN(savedAt.getTime()) ? null : savedAt,
     data: {
       version: VERSION,
       profile: readProfile(object(file.profile, 'profile')),
-      settings: {
-        weekStart: WEEK_STARTS.includes(file.settings?.weekStart) ? file.settings.weekStart : 'monday',
-      },
+      settings: readSettings(isObject(file.settings) ? file.settings : {}),
       goals,
       log: readLog(object(file.log, 'progress'), goalIds),
       stories,
+      reminders,
       photos,
-      changed: readChanged(file.changed, goalIds, storyIds),
+      changed: readChanged(file.changed, { goals: goalIds, stories: storyIds, reminders: reminderIds }),
     },
   }
 }
@@ -126,6 +129,7 @@ function readGoal(goal) {
     repeats,
     // Weekdays count only for a daily goal that repeats, and only when the list is sound.
     weekdays: goal.period === 'day' && repeats && soundWeekdays(goal.weekdays) ? cleanWeekdays(goal.weekdays) : null,
+    remindAt: goal.period === 'day' && isTime(goal.remindAt) ? goal.remindAt : null,
     startsOn: goal.startsOn,
     movedFrom: oneDate ? (goal.movedFrom ?? null) : null,
     stoppedOn: goal.stoppedOn ?? null,
@@ -171,6 +175,28 @@ function readStory(story, photos) {
   }
 }
 
+function readReminder(reminder) {
+  const ok =
+    isObject(reminder) &&
+    isId(reminder.id) &&
+    isText(reminder.text) &&
+    reminder.text.trim() !== '' &&
+    isTime(reminder.at)
+  if (!ok) damaged('reminders')
+  const weekdays = soundWeekdays(reminder.weekdays) ? cleanWeekdays(reminder.weekdays) : null
+  return { id: reminder.id, text: reminder.text, at: reminder.at, weekdays }
+}
+
+/** A time that is missing or makes no sense is the usual one. null stays: the user turned it off. */
+function readSettings(settings) {
+  const usual = emptyData().settings
+  const time = (value, fallback) => (value === null || isTime(value) ? value : fallback)
+  return {
+    weekStart: WEEK_STARTS.includes(settings.weekStart) ? settings.weekStart : usual.weekStart,
+    ...Object.fromEntries(APP_TIMES.map((name) => [name, time(settings[name], usual[name])])),
+  }
+}
+
 function readProfile(profile) {
   return {
     name: isText(profile.name) ? profile.name : '',
@@ -182,7 +208,7 @@ function readProfile(profile) {
 }
 
 /** Times that make no sense are left out: the thing then counts as old, and nothing is lost. */
-function readChanged(changed, goalIds, storyIds) {
+function readChanged(changed, ids) {
   const times = (value, keep) =>
     Object.fromEntries(
       Object.entries(isObject(value) ? value : {}).filter(
@@ -192,15 +218,16 @@ function readChanged(changed, goalIds, storyIds) {
   const empty = emptyData()
   const log = {}
   for (const [day, entries] of Object.entries(isObject(changed?.log) ? changed.log : {})) {
-    const sound = times(entries, (id) => goalIds.has(id))
+    const sound = times(entries, (id) => ids.goals.has(id))
     if (isKey(day) && Object.keys(sound).length) log[day] = sound
   }
   return {
-    goals: times(changed?.goals, (id) => goalIds.has(id)),
-    stories: times(changed?.stories, (id) => storyIds.has(id)),
+    goals: times(changed?.goals, (id) => ids.goals.has(id)),
+    stories: times(changed?.stories, (id) => ids.stories.has(id)),
+    reminders: times(changed?.reminders, (id) => ids.reminders.has(id)),
     log,
     profile: times(changed?.profile, (field) => Object.hasOwn(empty.profile, field)),
     settings: times(changed?.settings, (field) => Object.hasOwn(empty.settings, field)),
-    deleted: times(changed?.deleted, (id) => isId(id) && !goalIds.has(id) && !storyIds.has(id)),
+    deleted: times(changed?.deleted, (id) => isId(id) && !Object.values(ids).some((known) => known.has(id))),
   }
 }
