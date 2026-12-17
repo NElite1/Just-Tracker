@@ -25,6 +25,16 @@ export function isKey(value) {
 
 export const todayKey = () => toKey(new Date())
 
+/** A time of day as it is stored: "09:05", always 24 hours. */
+export const isTime = (value) => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
+
+/** The moment a time of day comes on one date. An hour that the clock skips that day comes right after it. */
+export function momentOf(key, time) {
+  const [year, month, day] = parts(key)
+  const [hours, minutes] = time.split(':').map(Number)
+  return new Date(year, month - 1, day, hours, minutes)
+}
+
 export function addDays(key, count) {
   const [year, month, day] = parts(key)
   return toKey(new Date(year, month - 1, day + count))

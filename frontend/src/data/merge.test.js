@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readBackup, toBackup } from './backup.js'
 import { createDemoData } from './demo.js'
 import { describeMerge, mergeData } from './merge.js'
-import { createGoal, emptyChanged, emptyData } from './model.js'
+import { createGoal, createReminder, emptyChanged, emptyData } from './model.js'
 import { update } from './reducer.js'
 
 const today = '2026-12-14'
@@ -97,6 +97,26 @@ describe('mixing two devices', () => {
     expect(mix(laptop, phone).profile).toMatchObject({ name: 'Anna', photo: photo('AAAA'), bio: 'Hi' })
   })
 
+  it('mixes reminders like goals, and each time by itself', () => {
+    const save = (id, text, at) => ({ type: 'reminder/save', reminder: createReminder({ id, text, at }) })
+    const shared = after(base, [12, save('gym', 'Start workout', '23:00')], [13, save('tea', 'Tea', '16:00')])
+    const laptop = after(shared, [20, save('gym', 'Start workout', '22:00')], [
+      21,
+      { type: 'settings/set', settings: { evening: null } },
+    ])
+    const phone = after(
+      shared,
+      [22, { type: 'reminder/delete', id: 'tea' }],
+      [23, save('gym', 'Workout', '22:30')],
+      [24, { type: 'settings/set', settings: { morning: '07:00' } }],
+    )
+    const both = mix(laptop, phone)
+    expect(both.reminders).toEqual([{ id: 'gym', text: 'Workout', at: '22:30', weekdays: null }])
+    expect(both.settings).toMatchObject({ evening: null, morning: '07:00' })
+    expect(both.changed.deleted).toEqual({ tea: 22 })
+    expect(describeMerge(laptop, both).reminders).toEqual({ added: 0, edited: 1, deleted: 1 })
+  })
+
   it('leaves two different names where they are, and mixes the rest', () => {
     const named = (name, at) => after(base, [at, { type: 'profile/save', profile: { name } }])
     const [ann, bob] = [named('Ann', 20), after(named('Bob', 30), [31, log('water', 6)])]
@@ -161,6 +181,7 @@ it('says what a sync changed', () => {
     logs: 2,
     goals: { added: 1, edited: 0, deleted: 0 },
     stories: { added: 1, edited: 0, deleted: 0 },
+    reminders: { added: 0, edited: 0, deleted: 0 },
     profile: false,
   })
   expect(describeMerge(phone, mergeData(phone, base)).logs).toBe(0)

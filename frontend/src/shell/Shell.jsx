@@ -9,6 +9,7 @@ import { AutoSave } from './AutoSave.jsx'
 import { FileInbox } from './FileInbox.jsx'
 import { Navbar } from './Navbar.jsx'
 import { readPreference, writePreference } from './preferences.js'
+import { Ringer } from './Ringer.jsx'
 import { Settings } from './Settings.jsx'
 import { Sidebar } from './Sidebar.jsx'
 import { useSidebar } from './useSidebar.js'
@@ -83,6 +84,7 @@ export function Shell() {
       <SyncDialog key="sync" onFilled={finishWelcome} />
       <FileInbox onOpened={finishWelcome} />
       <AutoSave />
+      <Ringer />
       <div className="shell">
         <a
           className="skip-link"

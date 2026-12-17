@@ -16,7 +16,8 @@ const ROWS = [
 const moment = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' })
 
 /** Nothing worth keeping on this device yet. */
-export const isEmptyData = (data) => !data.goals.length && !data.stories.length && !data.profile.name
+export const isEmptyData = (data) =>
+  !data.goals.length && !data.stories.length && !data.reminders.length && !data.profile.name
 
 /**
  * Opening a Just-Tracker file, from a file picker, the Files app or a share.

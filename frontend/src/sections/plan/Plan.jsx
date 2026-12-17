@@ -59,6 +59,7 @@ export function Plan() {
     const parts = groupKey === 'past' && isOneDate(item) ? [] : [describeGoal(item, numberNow(item))]
     if (groupKey === 'past') parts.push(describeEnd(item, data.log, today, weekStart))
     else if (item.startsOn > today && !isOneDate(item)) parts.push(`from ${formatDate(item.startsOn)}`)
+    if (item.remindAt && groupKey !== 'past') parts.push(`at ${item.remindAt}`)
     if (item.movedFrom) parts.push(`moved from ${formatDate(item.movedFrom)}`)
     return parts.join(', ')
   }
@@ -70,8 +71,9 @@ export function Plan() {
   }
 
   const startAgain = () => {
-    const { aim, period, unit, details, repeats, weekdays } = goal
-    const made = add({ aim, period, unit, details, repeats, weekdays, number: numberNow(goal), startsOn: today })
+    const { aim, period, unit, details, repeats, weekdays, remindAt } = goal
+    const number = numberNow(goal)
+    const made = add({ aim, period, unit, details, repeats, weekdays, remindAt, number, startsOn: today })
     navigate(listLink(`/plan/${made.id}`))
   }
 

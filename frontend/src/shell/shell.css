@@ -52,7 +52,8 @@
   color: var(--nav-ink-2);
 }
 
-.navbar .icon-button:hover {
+.navbar .icon-button:hover,
+.navbar .icon-button[aria-current] {
   background: var(--nav-hover);
   color: var(--nav-ink);
 }

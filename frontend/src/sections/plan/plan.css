@@ -60,11 +60,6 @@
   grid-column: 1 / -1;
 }
 
-/* Seven narrow choices: tighter than the period ones above them. */
-.weekday-picks label {
-  padding-inline: 2px;
-}
-
 .quick-dates {
   display: flex;
   gap: 8px;

@@ -29,6 +29,7 @@ export function createDemoData(today) {
     details: '',
     repeats: true,
     weekdays: null,
+    remindAt: null,
     startsOn: start,
     movedFrom: null,
     stoppedOn: null,

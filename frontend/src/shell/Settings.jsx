@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { forgetEverything } from '../data/devices.js'
 import { emptyData } from '../data/model.js'
 import { useStore } from '../data/useStore.js'
+import { isEmptyData } from '../sections/profile/OpenFile.jsx'
 import { ConfirmDialog } from '../ui/ConfirmDialog.jsx'
 import { Segmented } from '../ui/Segmented.jsx'
 import { InstallButton } from './InstallButton.jsx'
@@ -33,7 +34,7 @@ export function Settings() {
   const { choice, setTheme } = useTheme()
   const install = useInstallState()
   const [confirming, setConfirming] = useState(false)
-  const isEmpty = !data.goals.length && !data.stories.length && !data.profile.name
+  const isEmpty = isEmptyData(data)
 
   return (
     <>
@@ -107,7 +108,7 @@ export function Settings() {
         }}
       >
         <p>
-          All goals, progress, stories, photos, your profile and the list of synced devices will be removed from this
+          All goals, progress, reminders, stories, photos, your profile and the list of synced devices will be removed from this
           device. This can’t be undone. If you may want them back, save a copy in Profile first. Your other devices keep
           what they have.
         </p>

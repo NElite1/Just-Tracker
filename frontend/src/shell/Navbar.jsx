@@ -1,4 +1,5 @@
 import {
+  Bell,
   ChartNoAxesColumn,
   LayoutGrid,
   Moon,
@@ -65,6 +66,9 @@ export function Navbar({ left, right }) {
             <a href={window.location.pathname}>Leave</a>
           </p>
         )}
+        <NavLink to="/reminders" className="icon-button" aria-label="Reminders" title="Reminders">
+          <Bell size={18} />
+        </NavLink>
         <button
           type="button"
           className="icon-button"

@@ -144,6 +144,20 @@
   white-space: nowrap;
 }
 
+.goal-time {
+  margin-right: 8px;
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.goal-time svg {
+  display: inline;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
 .goal-missed {
   margin-right: 8px;
   color: var(--bad-text);

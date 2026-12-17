@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useOpenFile } from '../sections/profile/OpenFile.jsx'
 import { useToast } from '../ui/useToast.js'
 
-// Where public/share-target.js leaves a file shared to the app.
+// Where src/sw.js leaves a file shared to the app.
 const SHARED = 'just-tracker-shared'
 
 /**

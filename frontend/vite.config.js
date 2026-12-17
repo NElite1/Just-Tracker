@@ -30,14 +30,13 @@ export default defineConfig({
       // main.jsx registers the service worker, and only where one can run.
       injectRegister: false,
       includeManifestIcons: false, // the patterns below already find them
-      workbox: {
+      // Our own service worker, as it also answers presses on notifications.
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.js',
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        // A new version takes over at once instead of waiting until every
-        // window of the app has been closed.
-        skipWaiting: true,
-        clientsClaim: true,
-        // Receives a file shared to the installed app (Android).
-        importScripts: ['share-target.js'],
+        rollupFormat: 'iife', // a classic script, so it runs in every browser
       },
       manifest: {
         id: './',
