@@ -1,12 +1,27 @@
 import { rangeOf } from '../lib/dates.js'
 import { canMove, hasProgress, numberFor } from '../lib/progress.js'
+import { stampChanges } from './changes.js'
+import { mergeData } from './merge.js'
 import { cleanWeekdays, isOneDate } from './model.js'
+
+// These bring the times of their changes with them.
+const STAMPED = ['replace', 'sync/merge']
+
+/** One change, and a note of when it was made (`action.at`), for mixing with another device later. */
+export function update(data, action) {
+  const next = reduce(data, action)
+  return STAMPED.includes(action.type) ? next : stampChanges(data, next, action.at)
+}
 
 /** Every change to the data goes through here. Pure: old data in, new data out. */
 export function reduce(data, action) {
   switch (action.type) {
     case 'replace':
       return action.data
+
+    // Mixed with what is here now, so a tap made during a sync is kept.
+    case 'sync/merge':
+      return mergeData(data, action.theirs)
 
     case 'goal/add':
       return { ...data, goals: [...data.goals, action.goal] }

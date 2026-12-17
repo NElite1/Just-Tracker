@@ -1,8 +1,9 @@
-import { CircleAlert, FolderOpen, Sparkles, WifiOff } from 'lucide-react'
+import { CircleAlert, FolderOpen, MonitorSmartphone, Sparkles, WifiOff } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useStore } from '../data/useStore.js'
 import { useOpenFile } from '../sections/profile/OpenFile.jsx'
+import { canSync, openSync } from '../sync/session.js'
 import { InstallButton } from './InstallButton.jsx'
 import { Logo } from './Logo.jsx'
 import './welcome.css'
@@ -58,11 +59,19 @@ export function Welcome({ onDone }) {
 
         <section className="welcome-card" aria-labelledby="welcome-back">
           <h2 id="welcome-back">Already use Just-Tracker?</h2>
-          <p>Open the file you saved on your other device, in Profile, and everything comes back here.</p>
-          <button type="button" className="button" onClick={() => picker.current.click()}>
-            <FolderOpen size={16} aria-hidden="true" />
-            Open my file
-          </button>
+          <p>Copy everything from your other device over the same Wi-Fi, or open the file you saved there in Profile.</p>
+          <div className="button-row">
+            {canSync() && (
+              <button type="button" className="button" onClick={() => openSync()}>
+                <MonitorSmartphone size={16} aria-hidden="true" />
+                Copy from my other device
+              </button>
+            )}
+            <button type="button" className="button" onClick={() => picker.current.click()}>
+              <FolderOpen size={16} aria-hidden="true" />
+              Open my file
+            </button>
+          </div>
           {error && (
             <p className="field-error" role="alert">
               <CircleAlert size={15} aria-hidden="true" />

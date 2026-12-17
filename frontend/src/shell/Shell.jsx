@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useMatches } from 'react-router'
 import { useStore } from '../data/useStore.js'
 import { isEmptyData } from '../sections/profile/OpenFile.jsx'
+import { SyncDialog } from '../sync/SyncDialog.jsx'
 import { ToastProvider } from '../ui/ToastProvider.jsx'
 import { AutoSave } from './AutoSave.jsx'
 import { FileInbox } from './FileInbox.jsx'
@@ -68,6 +69,8 @@ export function Shell() {
     return (
       <ToastProvider>
         <title>Welcome | Just-Tracker</title>
+        {/* Same place and key as below: a sync that fills this device goes on when Welcome gives way to the app. */}
+        <SyncDialog key="sync" onFilled={finishWelcome} />
         <Welcome onDone={finishWelcome} />
         <FileInbox onOpened={finishWelcome} />
       </ToastProvider>
@@ -77,6 +80,7 @@ export function Shell() {
   return (
     <ToastProvider>
       <title>{`${title} | Just-Tracker`}</title>
+      <SyncDialog key="sync" onFilled={finishWelcome} />
       <FileInbox onOpened={finishWelcome} />
       <AutoSave />
       <div className="shell">

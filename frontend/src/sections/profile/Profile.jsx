@@ -2,6 +2,7 @@ import { Pencil, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useStore } from '../../data/useStore.js'
 import { ageOn, formatDate } from '../../lib/dates.js'
+import { Devices } from './Devices.jsx'
 import { ProfileForm } from './ProfileForm.jsx'
 import { Share } from './Share.jsx'
 import './profile.css'
@@ -65,6 +66,7 @@ export function Profile() {
         )}
       </section>
 
+      <Devices />
       {/* An opened file brings its own profile, so a form with the old one closes. */}
       <Share onOpened={() => setEditing(false)} />
     </div>

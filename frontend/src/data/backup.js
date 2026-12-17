@@ -4,7 +4,7 @@
 
 import { isKey, PERIODS } from '../lib/dates.js'
 import { countDays } from '../lib/progress.js'
-import { cleanWeekdays, GENDERS, VERSION, WEEK_STARTS } from './model.js'
+import { cleanWeekdays, emptyData, GENDERS, VERSION, WEEK_STARTS } from './model.js'
 
 const APP = 'just-tracker'
 
@@ -16,7 +16,11 @@ export function toBackup(data, savedAt = new Date()) {
   return JSON.stringify({ app: APP, savedAt: savedAt.toISOString(), ...data }, null, 2)
 }
 
-export function readBackup(text) {
+/**
+ * `known`: photos already on this device. A synced device leaves those out of
+ * what it sends, and the stories still find them here.
+ */
+export function readBackup(text, known = {}) {
   let file
   try {
     file = JSON.parse(text)
@@ -33,11 +37,15 @@ export function readBackup(text) {
   const goalIds = new Set(goals.map((goal) => goal.id))
   if (goalIds.size !== goals.length) damaged('goals')
 
-  const photos = {}
+  const photos = { ...known }
   for (const [id, photo] of Object.entries(object(file.photos, 'photos'))) {
     if (!isId(id) || !isPhoto(photo)) damaged('photos')
     photos[id] = photo
   }
+
+  const stories = list(file.stories, 'stories').map((story) => readStory(story, photos))
+  const storyIds = new Set(stories.map((story) => story.id))
+  if (storyIds.size !== stories.length) damaged('stories')
 
   const savedAt = new Date(file.savedAt)
   return {
@@ -50,8 +58,9 @@ export function readBackup(text) {
       },
       goals,
       log: readLog(object(file.log, 'progress'), goalIds),
-      stories: list(file.stories, 'stories').map((story) => readStory(story, photos)),
+      stories,
       photos,
+      changed: readChanged(file.changed, goalIds, storyIds),
     },
   }
 }
@@ -169,5 +178,29 @@ function readProfile(profile) {
     gender: GENDERS.includes(profile.gender) ? profile.gender : null,
     birthdate: isKey(profile.birthdate) ? profile.birthdate : null,
     bio: isText(profile.bio) ? profile.bio : '',
+  }
+}
+
+/** Times that make no sense are left out: the thing then counts as old, and nothing is lost. */
+function readChanged(changed, goalIds, storyIds) {
+  const times = (value, keep) =>
+    Object.fromEntries(
+      Object.entries(isObject(value) ? value : {}).filter(
+        ([key, time]) => keep(key) && Number.isSafeInteger(time) && time > 0,
+      ),
+    )
+  const empty = emptyData()
+  const log = {}
+  for (const [day, entries] of Object.entries(isObject(changed?.log) ? changed.log : {})) {
+    const sound = times(entries, (id) => goalIds.has(id))
+    if (isKey(day) && Object.keys(sound).length) log[day] = sound
+  }
+  return {
+    goals: times(changed?.goals, (id) => goalIds.has(id)),
+    stories: times(changed?.stories, (id) => storyIds.has(id)),
+    log,
+    profile: times(changed?.profile, (field) => Object.hasOwn(empty.profile, field)),
+    settings: times(changed?.settings, (field) => Object.hasOwn(empty.settings, field)),
+    deleted: times(changed?.deleted, (id) => isId(id) && !goalIds.has(id) && !storyIds.has(id)),
   }
 }

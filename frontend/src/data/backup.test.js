@@ -37,7 +37,7 @@ describe('refuses, with a reason,', () => {
   })
 
   it('files from a newer app', () => {
-    expect(broken((file) => (file.version = 3))).toThrow(/newer/)
+    expect(broken((file) => (file.version = 99))).toThrow(/newer/)
   })
 
   it('damaged files, naming the part', () => {
@@ -114,7 +114,7 @@ describe('weekdays and moved dates', () => {
         delete goal.movedFrom
       }
     })()
-    expect(opened.data.version).toBe(2)
+    expect(opened.data.version).toBe(3)
     expect(goalOf(opened, 'water')).toMatchObject({ weekdays: null, movedFrom: null })
   })
 })

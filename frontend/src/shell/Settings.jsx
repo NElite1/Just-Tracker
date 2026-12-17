@@ -1,6 +1,7 @@
 import { Monitor, Moon, Sun, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { forgetEverything } from '../data/devices.js'
 import { emptyData } from '../data/model.js'
 import { useStore } from '../data/useStore.js'
 import { ConfirmDialog } from '../ui/ConfirmDialog.jsx'
@@ -28,7 +29,7 @@ const SHORTCUTS = [
 ]
 
 export function Settings() {
-  const { data, dispatch } = useStore()
+  const { data, dispatch, demo } = useStore()
   const { choice, setTheme } = useTheme()
   const install = useInstallState()
   const [confirming, setConfirming] = useState(false)
@@ -84,7 +85,7 @@ export function Settings() {
       <section className="settings-group">
         <h3 className="settings-heading">Your data</h3>
         <p className="field-hint">
-          Everything stays on this device. Save your own file or move to another device from{' '}
+          Everything stays on your devices. Save your own file or sync another device from{' '}
           <Link to="/profile">Profile</Link>
           .
         </p>
@@ -101,12 +102,14 @@ export function Settings() {
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           dispatch({ type: 'replace', data: emptyData() })
+          if (!demo) forgetEverything()
           setConfirming(false)
         }}
       >
         <p>
-          All goals, progress, stories, photos and your profile will be removed from this device. This can’t be undone.
-          If you may want them back, save a copy in Profile first.
+          All goals, progress, stories, photos, your profile and the list of synced devices will be removed from this
+          device. This can’t be undone. If you may want them back, save a copy in Profile first. Your other devices keep
+          what they have.
         </p>
       </ConfirmDialog>
     </>

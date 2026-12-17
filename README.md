@@ -1,7 +1,7 @@
 # Just-Tracker
 
 A personal life tracker that works like a dashboard. You plan goals for a day, a week, a month or a year, log what you
-did, and watch the year turn green. Everything stays on your own device and works without internet.
+did, and watch the year turn green. Everything stays on your own devices and works without internet.
 
 It is a web app with no server and no account, and it installs like a phone or computer app.
 
@@ -13,7 +13,8 @@ Open **https://nelite1.github.io/Just-Tracker/** and install it from there:
 - **iPhone and iPad:** tap Share in Safari, then **Add to Home Screen**. The app shows the same steps under Install.
 
 Installed, it opens from its own icon, works without internet, and a long press on the icon jumps to Today, Plan or
-the Week board. A new device starts with a welcome screen: start fresh, or open your file to bring everything back.
+the Week board. A new device starts with a welcome screen: start fresh, copy everything from your other device, or open
+your file.
 
 **Your data and your file.** Everything is kept in the app on your device and stays after it is closed. Profile > Your
 data file saves all of it as one JSON file, your own copy to keep or move to another device:
@@ -26,6 +27,29 @@ data file saves all of it as one JSON file, your own copy to keep or move to ano
 
 Data on an iPhone is safest when the app is added to the Home Screen: Safari may clear websites that were not used for a
 while, but not installed apps.
+
+## Sync two devices
+
+Profile > My devices brings a phone and a laptop to the same progress. Connect both to one Wi-Fi or hotspot and open
+Just-Tracker on both.
+
+- **With a code:** one device shows 8 letters and numbers, you type them on the other. This needs a few KB of internet,
+  only so the devices can find each other.
+- **With QR codes:** works without any internet. Each device scans the other once, so both need a camera.
+- **The next time** press Sync on both, no code needed. Overview reminds you when a device was not synced for 7 days.
+
+Both devices end up with everything from both. If the same thing was changed on both, the later change wins, and what
+was deleted stays deleted. Undo last sync takes it back on this device for 7 days.
+
+**Two people don't mix by accident.** The first time two devices meet, both ask before anything is copied. If the names
+in the two profiles differ, both show a warning instead, also later on. After such a sync the app asks whether to use one
+name on both or keep the two. Undoing a first sync also forgets the other device.
+
+**What others can see.** Your data goes straight from one device to the other, encrypted, and never through a server.
+With a code, public [Nostr](https://nostr.com) relays pass on an encrypted hello. They see your internet address, but
+not the code, your name or your data. With QR codes nothing leaves your network.
+
+**If it doesn't connect:** some guest and office networks keep devices apart. Use a phone's hotspot, or QR codes.
 
 ## Run it yourself
 
@@ -88,7 +112,8 @@ frontend/
     routes.jsx           which address opens which section
     styles/              colors, type, buttons and fields for both modes
     lib/                 dates, progress, text, photos (no screens in here)
-    data/                the data, every change to it, saving, your data file, the linked file, the demo
+    data/                the data, every change to it, saving, mixing two devices, your data file, the demo
+    sync/                connecting two devices by code or QR, what they say to each other, the sync dialog
     shell/               navbar, both sidebars, settings, logo, welcome, installing, updates
     ui/                  parts used by several sections: circle, dialog, message
     sections/            overview, plan, trackers, achievements, profile
@@ -109,11 +134,11 @@ the same `load`, `save` and `onChange`, and the rest of the app stays as it is.
 ## The data
 
 One JSON document, the same in the browser and in the file made by Profile > Your data file. Percentages are never
-stored, only calculated.
+stored, only calculated. The list of synced devices and the copy for undo are kept apart and never in the file.
 
 ```jsonc
 {
-  "version": 2,
+  "version": 3,
   "profile": { "name": "", "photo": null, "gender": null, "birthdate": null, "bio": "" },
   "settings": { "weekStart": "monday" },
   "goals": [
@@ -135,12 +160,20 @@ stored, only calculated.
   "stories": [
     { "id": "s1", "date": "2026-12-14", "title": "", "text": "", "photoIds": ["p1"], "goal": null }
   ],
-  "photos": { "p1": "data:image/webp;base64,..." }
+  "photos": { "p1": "data:image/webp;base64,..." },
+  "changed": {                                            // when things last changed, in ms, for mixing two devices
+    "goals": { "g1": 1797530217000 },
+    "stories": {},
+    "log": { "2026-12-14": { "g1": 1797530217000 } },     // a time without an amount: it was taken back
+    "profile": { "name": 1797530217000 },
+    "settings": {},
+    "deleted": {}                                         // goals and stories that are gone, so they stay gone
+  }
 }
 ```
 
 ## Not built yet
 
 - The trackers for finance, nutrition, sport, education and family. Their pages offer goals to start from.
-- Sharing by QR code. A web page can't receive data over Bluetooth, so this comes with the phone app.
+- Syncing by itself in the background, or when the devices are not on the same network.
 - The Python server and accounts.

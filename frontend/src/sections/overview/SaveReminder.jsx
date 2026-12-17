@@ -1,5 +1,6 @@
 import { FileDown } from 'lucide-react'
 import { reminderDue, saveBackup, snoozeReminder, useLastSaved } from '../../data/backupFile.js'
+import { syncDue, useDevices } from '../../data/devices.js'
 import { useStore } from '../../data/useStore.js'
 import { plural } from '../../lib/text.js'
 
@@ -11,7 +12,9 @@ import { plural } from '../../lib/text.js'
 export function SaveReminder() {
   const { data, today, demo } = useStore()
   const { saved, snoozed } = useLastSaved()
-  const due = !demo && reminderDue({ data, saved, snoozed })
+  // One reminder at a time: syncing first, as it also makes a second copy.
+  const syncFirst = syncDue(useDevices())
+  const due = !demo && !syncFirst && reminderDue({ data, saved, snoozed })
   if (!due) return null
 
   return (
