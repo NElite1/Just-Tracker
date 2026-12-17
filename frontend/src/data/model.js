@@ -2,11 +2,19 @@
 // in memory and in the file made by Profile > Your data file. README.md describes it.
 
 // 2 added `weekdays` and `movedFrom` to goals. A version 1 document reads as
-// version 2 with both left empty.
-export const VERSION = 2
+// version 2 with both left empty. 3 added `changed`, which lets two devices be mixed.
+export const VERSION = 3
 
 export const GENDERS = ['male', 'female']
 export const WEEK_STARTS = ['monday', 'sunday']
+
+/**
+ * When each thing last changed on any device, in milliseconds. Goals and stories
+ * by id, progress by day and goal, profile and settings by field. `deleted` holds
+ * the goals and stories that are gone, so another device doesn't bring them back.
+ * Things from before version 3 have no time here.
+ */
+export const emptyChanged = () => ({ goals: {}, stories: {}, log: {}, profile: {}, settings: {}, deleted: {} })
 
 export const emptyData = () => ({
   version: VERSION,
@@ -16,6 +24,7 @@ export const emptyData = () => ({
   log: {},
   stories: [],
   photos: {},
+  changed: emptyChanged(),
 })
 
 /** Short random id. Not crypto.randomUUID, which is missing on plain http pages. */

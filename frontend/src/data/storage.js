@@ -17,8 +17,9 @@ export function createBrowserStorage() {
     async load() {
       const found = Object.fromEntries(await entries(store))
       if (found.version > VERSION) throw new Error('Saved by a newer version of Just-Tracker')
-      const data = { ...emptyData(), ...found }
-      // `version` is left out until it is really stored, so the first save writes it.
+      // What an older version saved is read as this one: parts it didn't have start empty.
+      const data = { ...emptyData(), ...found, version: VERSION }
+      // The version that is really stored, so the first save writes a newer one.
       saved = { ...data, version: found.version }
       return data
     },

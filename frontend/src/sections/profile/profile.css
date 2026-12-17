@@ -3,6 +3,7 @@
 }
 
 .about,
+.devices,
 .share {
   scroll-margin-top: 24px;
 }
@@ -92,6 +93,7 @@
   width: 220px;
 }
 
+.devices,
 .share {
   display: grid;
   justify-items: start;
@@ -101,14 +103,17 @@
   border-top: 1px solid var(--line);
 }
 
+.devices h2,
 .share h2 {
   font-size: var(--text-lg);
 }
 
+.devices > p,
 .share > p {
   max-width: 66ch;
 }
 
+.devices > p:not(.field-hint),
 .share > p:not(.field-hint, .field-error) {
   color: var(--ink-2);
 }
@@ -153,9 +158,49 @@
   font-size: var(--text-sm);
 }
 
+.device-list {
+  width: min(100%, 66ch);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  list-style: none;
+}
+
+.device-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+}
+
+.device-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.device-list li > div:first-child {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.device-list p {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.device-name {
+  width: min(100%, 320px);
+}
+
 /* A phone: the photo above the name, not beside it. */
 @container page (max-width: 520px) {
   .about-view {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .profile-form {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }

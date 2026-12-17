@@ -1,12 +1,13 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { emptyData } from './model.js'
-import { reduce } from './reducer.js'
+import { update } from './reducer.js'
 import { StoreContext } from './useStore.js'
 import { useToday } from './useToday.js'
 
 /** Loads the data once, hands it to the app, and saves every change. */
 export function StoreProvider({ storage, demo = false, children }) {
-  const [data, dispatch] = useReducer(reduce, null)
+  const [data, change] = useReducer(update, null)
+  const dispatch = useCallback((action) => change({ ...action, at: Date.now() }), [])
   const [problem, setProblem] = useState(null)
   const today = useToday()
   const mayWrite = useRef(false)
@@ -35,7 +36,7 @@ export function StoreProvider({ storage, demo = false, children }) {
       mounted = false
       stopListening()
     }
-  }, [storage])
+  }, [storage, dispatch])
 
   useEffect(() => {
     if (!data || !mayWrite.current) return
@@ -55,7 +56,7 @@ export function StoreProvider({ storage, demo = false, children }) {
     navigator.storage?.persisted?.().then((kept) => kept || navigator.storage.persist())
   }, [hasGoals, demo])
 
-  const value = useMemo(() => ({ data, dispatch, today, problem, demo }), [data, today, problem, demo])
+  const value = useMemo(() => ({ data, dispatch, today, problem, demo }), [data, dispatch, today, problem, demo])
   if (!data) return null
   return <StoreContext value={value}>{children}</StoreContext>
 }

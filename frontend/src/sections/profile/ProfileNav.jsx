@@ -2,7 +2,8 @@ import { scrollToId } from '../../ui/scrollToId.js'
 
 const PARTS = [
   ['about-me', 'About me'],
-  ['share', 'Share'],
+  ['devices', 'My devices'],
+  ['share', 'Your data file'],
 ]
 
 export function ProfileNav() {

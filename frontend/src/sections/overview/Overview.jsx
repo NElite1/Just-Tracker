@@ -6,6 +6,7 @@ import { ComingUp } from './ComingUp.jsx'
 import { GoalGroup } from './GoalGroup.jsx'
 import { MissedAims } from './MissedAims.jsx'
 import { SaveReminder } from './SaveReminder.jsx'
+import { SyncReminder } from './SyncReminder.jsx'
 import { useOverview } from './useOverview.js'
 import { YearGrid } from './YearGrid.jsx'
 import './overview.css'
@@ -35,6 +36,7 @@ export function Overview() {
         <FirstSteps />
       ) : (
         <>
+          {day === today && <SyncReminder />}
           {day === today && <SaveReminder />}
           {day === today && <MissedAims />}
           {day !== today && (

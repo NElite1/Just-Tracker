@@ -6,12 +6,21 @@ import { createHashRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toBackup } from './data/backup.js'
+import { forgetEverything, loadDevices, rememberDevice } from './data/devices.js'
+import { describeMerge, mergeData } from './data/merge.js'
 import { createGoal, emptyData } from './data/model.js'
 import { createMemoryStorage } from './data/storage.js'
 import { StoreProvider } from './data/StoreProvider.jsx'
 import { addDays } from './lib/dates.js'
 import { routes } from './routes.jsx'
 import { markUpdateReady, resetUpdate } from './shell/update.js'
+import { openCodeLink } from './sync/codeLink.js'
+import { exchange } from './sync/exchange.js'
+import { closeSync } from './sync/session.js'
+import { createLinkPair } from './sync/testLink.js'
+
+// The network is the one thing replaced here: a second device answers at once.
+vi.mock('./sync/codeLink.js', () => ({ openCodeLink: vi.fn() }))
 
 // A Wednesday in the middle of a year. Only the calendar is fixed, timers run as usual.
 const today = '2026-06-10'
@@ -393,6 +402,209 @@ describe('your data file', () => {
     expect(screen.getByText(/Last saved to a file: 10 June 2026/)).toBeVisible()
     await user.click(section('Overview'))
     expect(screen.queryByRole('region', { name: 'Keep a copy of your data' })).not.toBeInTheDocument()
+  })
+})
+
+describe('syncing two devices', () => {
+  const me = { id: 'phone1', name: 'My phone' }
+  const secret = 'ab'.repeat(32)
+  beforeEach(async () => {
+    vi.stubGlobal('RTCPeerConnection', class {})
+    closeSync()
+    await forgetEverything()
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  /** Another device that says yes to everything. Its data ends up in `data`. */
+  function phoneWith(data, known) {
+    const phone = { data: { ...emptyData(), ...data }, links: null, done: null }
+    openCodeLink.mockImplementation(async () => {
+      const links = createLinkPair()
+      phone.links = links
+      phone.done = exchange(links[1], {
+        me,
+        getData: () => phone.data,
+        findDevice: () => known,
+        confirm: async () => true,
+        apply: async (theirs) => {
+          const before = phone.data
+          phone.data = mergeData(before, theirs)
+          return describeMerge(before, phone.data)
+        },
+      })
+      phone.done.catch(() => {})
+      return links[0]
+    })
+    return phone
+  }
+  const dialog = () => within(screen.getByRole('dialog', { name: 'Sync devices' }))
+  const ids = (data) => data.goals.map((goal) => goal.id).sort()
+
+  it('mixes both with a typed code, says what came, and can undo it', async () => {
+    const phone = phoneWith({ goals: [sugar, trip], log: { [today]: { sugar: 1 } } })
+    const { user, storage } = await start({ goals: [water], log: { [today]: { water: 3 } } }, '#/profile')
+    await user.click(await screen.findByRole('button', { name: 'Sync a device' }))
+    await user.click(dialog().getByRole('button', { name: /^Enter a code/ }))
+
+    const field = dialog().getByLabelText('The code on your other device')
+    expect(field).toHaveFocus()
+    await user.type(field, 'k7-qf!')
+    expect(field).toHaveValue('K7QF')
+    await user.click(dialog().getByRole('button', { name: 'Connect' }))
+    expect(dialog().getByRole('alert')).toHaveTextContent('8 letters and numbers')
+    await user.type(field, '3m9x{Enter}')
+
+    expect(await dialog().findByRole('heading', { name: 'Mix with My phone?' })).toBeVisible()
+    expect(dialog().getByRole('row', { name: 'Goals 1 2' })).toBeVisible()
+    expect(ids(storage.peek())).toEqual(['water'])
+    await user.click(dialog().getByRole('button', { name: 'Mix both' }))
+
+    expect(await dialog().findByRole('heading', { name: 'Both devices are the same now' })).toBeVisible()
+    expect(dialog().getAllByRole('listitem').map((item) => item.textContent)).toEqual(['1 log', '2 new goals'])
+    expect(ids(storage.peek())).toEqual(['sugar', 'trip', 'water'])
+    expect(storage.peek().log[today]).toEqual({ water: 3, sugar: 1 })
+    await waitFor(() => expect(phone.data).toEqual(storage.peek()))
+
+    await user.click(dialog().getByRole('button', { name: 'Done' }))
+    expect(screen.getByText('My phone', { selector: 'b' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Undo last sync' }))
+    await user.click(screen.getByRole('button', { name: 'Undo the sync' }))
+    await waitFor(() => expect(ids(storage.peek())).toEqual(['water']))
+    expect(screen.queryByRole('button', { name: 'Undo last sync' })).not.toBeInTheDocument()
+  })
+
+  it('changes nothing when the user says no', async () => {
+    const phone = phoneWith({ goals: [sugar] })
+    const { user, storage } = await start({ goals: [water] }, '#/profile')
+    await user.click(await screen.findByRole('button', { name: 'Sync a device' }))
+    await user.click(dialog().getByRole('button', { name: /^Show a code/ }))
+    await user.click(await dialog().findByRole('button', { name: 'No' }))
+    expect(screen.queryByRole('dialog', { name: 'Sync devices' })).not.toBeInTheDocument()
+    expect(ids(storage.peek())).toEqual(['water'])
+    expect(ids(phone.data)).toEqual(['sugar'])
+  })
+
+  describe('with two different names', () => {
+    const named = (name, goals) => ({ goals, profile: { ...emptyData().profile, name } })
+    const connect = async (user) => {
+      await user.click(await screen.findByRole('button', { name: /^Sync (a|another) device$/ }))
+      await user.click(dialog().getByRole('button', { name: /^Show a code/ }))
+    }
+    const mix = async (user) => {
+      await connect(user)
+      await user.click(await dialog().findByRole('button', { name: 'Both are mine' }))
+      await dialog().findByRole('heading', { name: 'Use one name on both?' })
+    }
+
+    it('warns first, and stopping copies nothing', async () => {
+      const phone = phoneWith(named('Bob', [sugar]))
+      const { user, storage } = await start(named('Ann', [water]), '#/profile')
+      await connect(user)
+      expect(await dialog().findByRole('heading', { name: 'Are both devices yours?' })).toBeVisible()
+      expect(dialog().getByRole('alert')).toHaveTextContent('The names are different: Ann here and Bob on My phone.')
+      await user.click(dialog().getByRole('button', { name: 'Stop' }))
+      await expect(phone.done).rejects.toThrow(/stopped/)
+      expect(ids(storage.peek())).toEqual(['water'])
+      expect(ids(phone.data)).toEqual(['sugar'])
+    })
+
+    it('asks after the sync, and one answer changes both devices', async () => {
+      const phone = phoneWith(named('Bob', [sugar]))
+      const { user, storage } = await start(named('Ann', [water]), '#/profile')
+      await mix(user)
+      expect(storage.peek().profile.name).toBe('Ann')
+      const told = (await phone.done).hearName()
+      await user.click(dialog().getByRole('button', { name: 'Bob' }))
+      expect(await dialog().findByText('Both devices say Bob now.')).toHaveFocus()
+      expect(storage.peek().profile.name).toBe('Bob')
+      expect(await told).toBe('Bob')
+    })
+
+    it('takes the answer from the other device, also after the dialog was closed here', async () => {
+      const phone = phoneWith(named('Bob', [sugar]))
+      const { user, storage } = await start(named('Ann', [water]), '#/profile')
+      await mix(user)
+      await user.click(dialog().getByRole('button', { name: 'Done' }))
+      await (await phone.done).tellName('Bob')
+      await waitFor(() => expect(storage.peek().profile.name).toBe('Bob'))
+    })
+
+    it('says so when the other device can no longer be changed', async () => {
+      const phone = phoneWith(named('Bob', [sugar]))
+      const { user } = await start(named('Ann', [water]), '#/profile')
+      await mix(user)
+      act(() => phone.links.cut())
+      await user.click(dialog().getByRole('button', { name: 'Ann' }))
+      expect(await dialog().findByText(/My phone was already closed/)).toBeVisible()
+    })
+
+    it('keeps both names when asked to, and does not ask again', async () => {
+      phoneWith(named('Bob', [sugar]))
+      const { user, storage } = await start(named('Ann', [water]), '#/profile')
+      await mix(user)
+      await user.click(dialog().getByRole('button', { name: 'Keep both names' }))
+      expect(await dialog().findByText('The names stay: Ann here, Bob on My phone.')).toBeVisible()
+      await user.click(dialog().getByRole('button', { name: 'Done' }))
+
+      await user.click(screen.getByRole('button', { name: 'Sync with My phone' }))
+      expect(await dialog().findByRole('heading', { name: 'Both devices are the same now' })).toBeVisible()
+      expect(dialog().queryByRole('heading', { name: 'Use one name on both?' })).not.toBeInTheDocument()
+      expect(storage.peek().profile.name).toBe('Ann')
+    })
+
+    it('forgets the other device when the first sync is undone, and no longer listens to it', async () => {
+      const phone = phoneWith(named('Bob', [sugar]))
+      const { user, storage } = await start(named('Ann', [water]), '#/profile')
+      await mix(user)
+      await user.click(dialog().getByRole('button', { name: 'Undo' }))
+      await waitFor(() => expect(ids(storage.peek())).toEqual(['water']))
+      expect(screen.queryByRole('button', { name: 'Sync with My phone' })).not.toBeInTheDocument()
+      await expect((await phone.done).tellName('Bob')).rejects.toThrow()
+      expect(storage.peek().profile.name).toBe('Ann')
+    })
+  })
+
+  it('fills a new device from Welcome', async () => {
+    const profile = { ...emptyData().profile, name: 'Ann' }
+    phoneWith({ goals: [water, sugar], profile })
+    const { user, storage } = await start({}, '#/', { welcome: true })
+    await user.click(screen.getByRole('button', { name: 'Copy from my other device' }))
+    await user.click(dialog().getByRole('button', { name: /^Show a code/ }))
+    await user.click(await dialog().findByRole('button', { name: 'Mix both' }))
+
+    // The dialog stays while the app takes the place of Welcome behind it.
+    expect(await dialog().findByRole('heading', { name: 'Both devices are the same now' })).toBeVisible()
+    await user.click(dialog().getByRole('button', { name: 'Done' }))
+    expect(await screen.findByRole('navigation', { name: 'Sections' })).toBeVisible()
+    expect(storage.peek().profile.name).toBe('Ann')
+  })
+
+  it('reminds only after a first sync and a week, and syncs without a code', async () => {
+    const reminder = (days) => screen.queryByRole('region', { name: `Last synced with My phone ${days} days ago` })
+    const syncedAgo = async (days) => {
+      await rememberDevice({ ...me, secret }, new Date(Date.now() - days * 86_400_000))
+      await loadDevices()
+    }
+    const { user, storage } = await start({ goals: [water] })
+    expect(screen.queryByRole('button', { name: 'Sync now' })).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Keep a copy of your data' })).toBeVisible()
+
+    await act(() => syncedAgo(6))
+    expect(reminder(6)).not.toBeInTheDocument()
+    await act(() => syncedAgo(8))
+    expect(reminder(8)).toBeVisible()
+    expect(screen.queryByRole('region', { name: 'Keep a copy of your data' })).not.toBeInTheDocument()
+
+    phoneWith({ goals: [sugar] }, { secret })
+    await user.click(screen.getByRole('button', { name: 'Sync now' }))
+    expect(await dialog().findByRole('heading', { name: 'Both devices are the same now' })).toBeVisible()
+    expect(ids(storage.peek())).toEqual(['sugar', 'water'])
+    await user.click(dialog().getByRole('button', { name: 'Done' }))
+    expect(reminder(8)).not.toBeInTheDocument()
+
+    await act(() => syncedAgo(8))
+    await user.click(within(reminder(8)).getByRole('button', { name: 'Later' }))
+    expect(reminder(8)).not.toBeInTheDocument()
   })
 })
 
