@@ -1,14 +1,19 @@
 import { Plus } from 'lucide-react'
+import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useStore } from '../../data/useStore.js'
-import { datesOfRange, nameOfRange } from '../../lib/dates.js'
-import { dayScore } from '../../lib/progress.js'
+import { datesOfRange, nameOfRange, placeIn } from '../../lib/dates.js'
+import { dayScore, isBehind } from '../../lib/progress.js'
 import { formatNumber } from '../../lib/text.js'
+import { NowLabel } from '../../ui/Lane.jsx'
 import { useToast } from '../../ui/useToast.js'
 import { GoalRow } from './GoalRow.jsx'
 
-/** All goals of one period around the picked day: today's, this week's, and so on. */
-export function GoalGroup({ period, day, range, rows, done }) {
+/**
+ * All goals of one period around the picked day: today's, this week's, and so
+ * on. `children` go between the title and the goals.
+ */
+export function GoalGroup({ period, day, range, rows, done, children }) {
   const { data, dispatch, today } = useStore()
   const toast = useToast()
   const navigate = useNavigate()
@@ -19,6 +24,7 @@ export function GoalGroup({ period, day, range, rows, done }) {
   const title = nameOfRange(period, range, today)
   // "This week" needs its dates beside it. "Week of 7 December" does not.
   const dates = current || isDay ? datesOfRange(period, range) : title
+  const place = placeIn(range, today)
 
   const celebrate = (goal) =>
     toast({
@@ -57,54 +63,70 @@ export function GoalGroup({ period, day, range, rows, done }) {
   }
 
   const score = isDay && rows.length ? dayScore(day, goals, log) : null
+  const lanes = useFullDay(day, score?.level === 10)
 
   return (
     <section
-      className="goal-group"
+      className="goal-group panel"
       data-period={period}
       id={`goals-${period}`}
       aria-labelledby={`goals-${period}-title`}
     >
       <header className="goal-group-head">
-        <div>
+        {!isDay && <span className="period-mark" aria-hidden="true" />}
+        <div className="goal-group-name">
           <h2 id={`goals-${period}-title`}>{title}</h2>
-          {!title.includes(dates) && <p className="goal-group-dates">{dates}</p>}
+          {!title.includes(dates) && (
+            <p className="goal-group-dates">
+              {dates}
+              {place && `, day ${place.day} of ${place.days}`}
+            </p>
+          )}
         </div>
         {rows.length > 0 && (
-          <p className="goal-group-count">
-            {done} of {rows.length}
+          <p className="goal-group-count" data-full={score?.level === 10 || undefined}>
             {score && <strong>{score.percent}%</strong>}
+            <span>
+              {done} of {rows.length}
+            </span>
           </p>
         )}
         {current && (
           <Link
-            className="button button-quiet"
+            className={isDay ? 'button' : 'icon-button'}
             to="/plan"
             state={{ draft: { period } }}
             aria-label={`Plan a goal for the ${period}`}
+            title={isDay ? undefined : `Plan a goal for the ${period}`}
           >
-            <Plus size={16} aria-hidden="true" />
-            Plan
+            <Plus size={isDay ? 16 : 18} aria-hidden="true" />
+            {isDay && 'Plan'}
           </Link>
         )}
       </header>
 
+      {children}
+
       {rows.length ? (
-        <ul>
-          {rows.map((row) => {
-            const dayAmount = log[day]?.[row.goal.id] ?? 0
-            return (
-              <GoalRow
-                key={row.goal.id}
-                {...row}
-                dayAmount={dayAmount}
-                large={isDay}
-                onStep={onStep(row)}
-                onTotal={onTotal(row, dayAmount)}
-              />
-            )
-          })}
-        </ul>
+        <div className="lanes">
+          {place && <NowLabel now={place.share} />}
+          <ul ref={lanes}>
+            {rows.map((row) => {
+              const dayAmount = log[day]?.[row.goal.id] ?? 0
+              return (
+                <GoalRow
+                  key={row.goal.id}
+                  {...row}
+                  now={place?.share}
+                  behind={isBehind(row.share, place)}
+                  dayAmount={dayAmount}
+                  onStep={onStep(row)}
+                  onTotal={onTotal(row, dayAmount)}
+                />
+              )
+            })}
+          </ul>
+        </div>
       ) : (
         <p className="goal-group-empty">
           {current ? `No goals for ${isDay ? 'today' : `this ${period}`} yet.` : 'Nothing was planned then.'}
@@ -112,4 +134,24 @@ export function GoalGroup({ period, day, range, rows, done }) {
       )}
     </section>
   )
+}
+
+/** The moment the last goal of a day is done, a light runs down its lanes once. */
+function useFullDay(day, full) {
+  const list = useRef(null)
+  const before = useRef({ day, full })
+  useEffect(() => {
+    const last = before.current
+    before.current = { day, full }
+    if (!full || last.full || last.day !== day) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    list.current?.querySelectorAll('.lane-fill').forEach((fill, index) => {
+      fill.animate?.([{ filter: 'brightness(1)' }, { filter: 'brightness(1.7)' }, { filter: 'brightness(1)' }], {
+        duration: 620,
+        delay: 260 + index * 55,
+        easing: 'ease-out',
+      })
+    })
+  }, [day, full])
+  return list
 }

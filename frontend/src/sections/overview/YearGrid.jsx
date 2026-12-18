@@ -2,14 +2,11 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addDays, formatFullDay, formatMonth, monthGrid, monthName, weekdayName } from '../../lib/dates.js'
 import { dayScore } from '../../lib/progress.js'
+import { formatNumber, plural } from '../../lib/text.js'
+import { describeScore } from './describeScore.js'
 import './year-grid.css'
 
 const MOVES = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }
-
-const describe = (score) => {
-  if (score.total) return `${score.percent}%, ${score.done} of ${score.total} daily goals done`
-  return score.others.length ? `Worked on ${score.others.join(', ')}` : 'No daily goals'
-}
 
 /**
  * The whole year, one cell per day, greener the more of that day's goals are
@@ -98,13 +95,16 @@ export function YearGrid({
   }
 
   const score = tip && scores.get(tip.day)
+  const levels = [...scores.values()].map(({ level }) => level)
+  const active = levels.filter((level) => level > 0).length
+  const full = levels.filter((level) => level === 10).length
 
   return (
-    <section aria-labelledby="year-number">
+    <section className="year panel" aria-labelledby="year-number">
       <header className="year-head">
-        <h1 id="year-number" className="year-number">
+        <h2 id="year-number" className="year-number">
           {year}
-        </h1>
+        </h2>
         <div className="year-steps">
           <button
             type="button"
@@ -125,6 +125,12 @@ export function YearGrid({
             <ChevronRight size={20} />
           </button>
         </div>
+        {active > 0 && (
+          <p className="year-sum">
+            <b>{plural(active, 'active day')}</b>
+            {full > 0 && <span>, {formatNumber(full)} with every goal done</span>}
+          </p>
+        )}
         <p className="year-scale">
           <span>0%</span>
           {[0, 1, 4, 7, 10].map((level) => (
@@ -178,7 +184,7 @@ export function YearGrid({
                         data-off={ahead || !first || key < first || undefined}
                         disabled={ahead}
                         tabIndex={key === tabStop ? 0 : -1}
-                        aria-label={ahead ? formatFullDay(key) : `${formatFullDay(key)}, ${describe(found)}`}
+                        aria-label={ahead ? formatFullDay(key) : `${formatFullDay(key)}, ${describeScore(found)}`}
                         aria-current={key === today ? 'date' : undefined}
                         aria-pressed={ahead ? undefined : key === day}
                         style={{ gridColumn: column, gridRow: row }}
@@ -194,7 +200,7 @@ export function YearGrid({
         {tip && (
           <div className="year-tip" style={{ left: tip.x, top: tip.y }} aria-hidden="true">
             <strong>{formatFullDay(tip.day)}</strong>
-            {score && <span>{describe(score)}</span>}
+            {score && <span>{describeScore(score)}</span>}
             {score?.total > 0 && score.others.length > 0 && <span>Also: {score.others.join(', ')}</span>}
           </div>
         )}

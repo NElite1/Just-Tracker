@@ -134,7 +134,7 @@ function Way({ Icon, title, text, onClick }) {
 function Choose() {
   return (
     <Page title="Sync two devices" buttons={<Cancel />}>
-      <p>Connect both to the same Wi-Fi or hotspot, and open Just-Tracker on both.</p>
+      <p>Connect both to the same <span className="keep">Wi-Fi</span> or hotspot, and open Just-Tracker on both.</p>
       <div className="sync-ways">
         <Way Icon={MonitorSmartphone} title="Show a code" text="Then type it on the other device." onClick={showCode} />
         <Way Icon={Keyboard} title="Enter a code" text="The other device is showing one." onClick={enterCode} />
@@ -284,7 +284,7 @@ function ChooseQr() {
       }
     >
       <p>
-        Connect both devices to the same Wi-Fi or hotspot. It doesn’t need internet. Each device scans the other once,
+        Connect both devices to the same <span className="keep">Wi-Fi</span> or hotspot. It doesn’t need internet. Each device scans the other once,
         so both will ask for the camera.
       </p>
       <div className="sync-ways">

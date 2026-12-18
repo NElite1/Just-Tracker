@@ -26,11 +26,19 @@ export function groupGoals(goals, today, weekStart) {
   return groups.filter((group) => group.goals.length > 0)
 }
 
-/** How a past goal ended: "stopped on 14 December 2026", "reached, November 2026". */
+/** The period to show for a goal: the current one, or its own if that is ahead or behind. */
+export const rangeNow = (goal, today, weekStart) =>
+  rangeOf(goal.period, !goal.repeats || goal.startsOn > today ? goal.startsOn : today, weekStart)
+
+/** How far a past goal came in its own period. Null for a stopped one: it was neither reached nor missed. */
+export const endOf = (goal, log, today, weekStart) =>
+  goal.stoppedOn ? null : progressOf(goal, rangeOf(goal.period, goal.startsOn, weekStart), log, today)
+
+/** The same in words: "stopped on 14 December 2026", "reached, November 2026". */
 export function describeEnd(goal, log, today, weekStart) {
   if (goal.stoppedOn) return `stopped on ${formatDate(goal.stoppedOn)}`
   const range = rangeOf(goal.period, goal.startsOn, weekStart)
-  const result = progressOf(goal, range, log, today).state === 'done' ? 'reached' : 'missed'
+  const result = endOf(goal, log, today, weekStart).state === 'done' ? 'reached' : 'missed'
   const when = goal.period === 'day' ? formatDate(range.start) : nameOfRange(goal.period, range, today)
   return `${result}, ${when.replace('Week of', 'week of')}`
 }

@@ -55,6 +55,13 @@ export function progressOf(goal, range, log, today) {
   return { amount, number, share, state }
 }
 
+/**
+ * Whether a goal has come less far than its week, month or year. Today still
+ * has time left, so only the days before it count: nobody is late on a Monday.
+ * `place` comes from placeIn.
+ */
+export const isBehind = (share, place) => Boolean(place) && share < (place.day - 1) / place.days
+
 /** How much one tap adds: 1, or a round amount for goals in the thousands, such as steps. */
 export function stepFor(number) {
   return number > 1000 ? 10 ** (Math.floor(Math.log10(number)) - 1) : 1

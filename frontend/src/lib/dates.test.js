@@ -6,7 +6,9 @@ import {
   fromKey,
   isKey,
   monthGrid,
+  monthLong,
   nameOfRange,
+  placeIn,
   rangeOf,
   toKey,
   todayKey,
@@ -120,6 +122,26 @@ describe('words', () => {
     expect(dates('week', '2026-12-30')).toBe('28 December to 3 January')
     expect(dates('month', today)).toBe('December')
     expect(dates('year', today)).toBe('2026')
+  })
+
+  it('says how far into a running period today is, its last day included', () => {
+    const place = (period, day) => placeIn(rangeOf(period, day), today)
+    expect(place('week', today)).toEqual({ day: 1, days: 7, share: 1 / 7 })
+    expect(place('month', today)).toEqual({ day: 14, days: 31, share: 14 / 31 })
+    expect(placeIn(rangeOf('week', '2026-12-20'), '2026-12-20').share).toBe(1)
+    // The clock change in March makes one day an hour shorter.
+    expect(placeIn(rangeOf('year', '2026-12-31'), '2026-12-31')).toEqual({ day: 365, days: 365, share: 1 })
+  })
+
+  it('has no place in a single day, or in a period that is over or still ahead', () => {
+    expect(placeIn(rangeOf('day', today), today)).toBe(null)
+    expect(placeIn(rangeOf('week', '2026-12-01'), today)).toBe(null)
+    expect(placeIn(rangeOf('month', '2027-01-01'), today)).toBe(null)
+  })
+
+  it('names a month from a day or from its own key', () => {
+    expect(monthLong('2026-12-14')).toBe('December')
+    expect(monthLong('2026-02')).toBe('February')
   })
 
   it('counts age by birthday', () => {

@@ -47,7 +47,7 @@ export function OwnReminders() {
   )
 
   return (
-    <section id="own-reminders" aria-labelledby="own-reminders-title">
+    <section id="own-reminders" className="panel" aria-labelledby="own-reminders-title">
       <h2 id="own-reminders-title">My own reminders</h2>
       {reminders.length > 0 && (
         <ul className="reminder-list">

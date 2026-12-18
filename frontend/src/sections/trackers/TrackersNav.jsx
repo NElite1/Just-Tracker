@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router'
 import { TRACKERS } from './trackers.js'
+import './trackers.css'
 
 export function TrackersNav() {
   return (
@@ -8,8 +9,8 @@ export function TrackersNav() {
       <ul className="sidebar-list">
         {TRACKERS.map(({ id, name, Icon }) => (
           <li key={id}>
-            <NavLink className="sidebar-item" to={`/trackers/${id}`}>
-              <Icon size={16} aria-hidden="true" />
+            <NavLink className="sidebar-item area-item" data-area={id} to={`/trackers/${id}`}>
+              <Icon size={17} aria-hidden="true" />
               <span className="sidebar-item-name">{name}</span>
             </NavLink>
           </li>

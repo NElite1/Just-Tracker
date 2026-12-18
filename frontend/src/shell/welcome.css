@@ -1,47 +1,99 @@
-/* The first screen on a new device: one column in the middle, nothing around it. */
+/* The first screen on a new device: what this is on one side, how to start on the other. */
 
 .welcome {
   height: 100%;
   overflow: auto;
   outline: none;
   background: var(--canvas);
-  padding: max(48px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom));
 }
 
 .welcome-inner {
   display: grid;
-  gap: 16px;
-  max-width: 28rem;
-  margin: 0 auto;
+  grid-template-rows: auto 1fr;
+  min-height: 100%;
+}
+
+/* The same plum as the bar the app opens with. */
+.welcome-head {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: max(24px, env(safe-area-inset-top)) 22px 28px;
+  background: var(--nav);
+  color: var(--nav-ink);
 }
 
 .welcome .logo {
-  color: var(--violet-text);
-  font-size: var(--text-lg);
+  font-size: 1.25rem;
 }
 
 .welcome h1 {
-  font-size: var(--text-xl);
-  letter-spacing: -0.02em;
+  margin-top: 4px;
+  font-size: 2.25rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
 }
 
 .welcome-lead {
-  color: var(--ink-2);
+  max-width: 30ch;
+  color: var(--nav-ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+
+.year-art {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  gap: 3px;
+  max-width: 620px;
+  margin-top: 6px;
+}
+
+.year-art span {
+  aspect-ratio: 1;
+  border-radius: 22%;
+  background: var(--art, #3b2f66);
+  animation: year-art 700ms var(--ease-out) var(--delay) backwards;
+}
+
+/* One wave from January on, as if the year went by. */
+@keyframes year-art {
+  from {
+    background: #3b2f66;
+    scale: 0.6;
+  }
+}
+
+.year-art [data-level='1'] { --art: #234a4e; }
+.year-art [data-level='2'] { --art: #20574f; }
+.year-art [data-level='3'] { --art: #1f6652; }
+.year-art [data-level='4'] { --art: #22785c; }
+.year-art [data-level='5'] { --art: #298b6a; }
+.year-art [data-level='6'] { --art: #309e79; }
+.year-art [data-level='7'] { --art: #38b288; }
+.year-art [data-level='8'] { --art: #41c697; }
+.year-art [data-level='9'] { --art: #49dba6; }
+.year-art [data-level='10'] { --art: #66f4b9; }
+
+.welcome-ways {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 16px 12px max(28px, env(safe-area-inset-bottom));
 }
 
 .welcome-card {
   display: grid;
   justify-items: start;
   gap: 10px;
-  margin-top: 8px;
-  padding: 20px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  background: var(--panel);
 }
 
 .welcome-card h2 {
-  font-size: var(--text-md);
+  font-size: var(--text-lg);
 }
 
 .welcome-card p {
@@ -60,8 +112,9 @@
 .welcome-note {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 10px;
+  margin-top: 4px;
+  padding-inline: 10px;
   color: var(--ink-2);
   font-size: var(--text-sm);
 }
@@ -74,4 +127,46 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+@media (min-width: 900px) {
+  .welcome-inner {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+
+  .welcome-head {
+    grid-template-rows: auto 1fr auto auto;
+    gap: 20px;
+    padding: 40px clamp(40px, 5vw, 88px) 56px;
+  }
+
+  /* The picture stands on the words, and both on the bottom edge. */
+  .year-art {
+    align-self: end;
+    gap: 5px;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 16px;
+  }
+
+  .welcome h1 {
+    margin: 0;
+    font-size: 3.5rem;
+  }
+
+  .welcome-lead {
+    max-width: 34ch;
+    font-size: 1.375rem;
+  }
+
+  .welcome-ways {
+    align-content: center;
+    gap: 16px;
+    padding: 40px 32px;
+  }
+
+  .welcome-card {
+    padding: 26px 28px;
+  }
 }

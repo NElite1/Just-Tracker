@@ -5,6 +5,7 @@ import { useStore } from '../data/useStore.js'
 import { isEmptyData } from '../sections/profile/OpenFile.jsx'
 import { SyncDialog } from '../sync/SyncDialog.jsx'
 import { ToastProvider } from '../ui/ToastProvider.jsx'
+import { NARROW } from '../ui/useMedia.js'
 import { AutoSave } from './AutoSave.jsx'
 import { FileInbox } from './FileInbox.jsx'
 import { Navbar } from './Navbar.jsx'
@@ -65,6 +66,13 @@ export function Shell() {
     if (!main.current.contains(document.activeElement)) main.current.focus({ preventScroll: true })
   }, [sectionPath, needsWelcome])
 
+  // In a narrow window the sidebar lies over the page it just led to.
+  const uncoverPage = () => {
+    if (!window.matchMedia(NARROW).matches) return
+    left.close()
+    main.current?.focus({ preventScroll: true })
+  }
+
   const { Nav, title } = section
   if (needsWelcome) {
     return (
@@ -113,7 +121,7 @@ export function Shell() {
           </p>
         )}
         <div className="shell-body">
-          <Sidebar side="left" label={`${title} sidebar`} state={left}>
+          <Sidebar side="left" label={`${title} sidebar`} state={left} onPick={uncoverPage}>
             <Nav />
           </Sidebar>
           {(left.open || right.open) && (

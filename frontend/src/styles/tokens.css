@@ -1,134 +1,211 @@
 /* Colors, type and spacing for both modes. Every color in the app comes from here.
 
-   Who does what:
-     green   done, main buttons, the year grid
-     orange  in progress, today, warnings
-     red     missed, delete, errors
-     blue    the selected day, keyboard focus, links
-     violet  the open tab, achievements
-     plum, ink, black, white   surfaces and text */
+   One rule keeps many colors readable:
+
+     cool colors say WHEN        day is sky, week is blue, month is violet, year is orchid
+     warm ones and green say HOW IT GOES
+                                 green is done, amber is under way, red is missed or deleted
+     plum says WHAT IS PRESSED   buttons, switches and the picked choice, never green
+
+   A hue has up to three steps: the name alone is text or a mark, `-soft` is a
+   quiet ground for it, and `-lane` is the fill of a goal's lane, under ink, with
+   `-front` as its leading edge.
+   All of it was worked out in OKLCH and checked for contrast: text 4.5:1, marks 3:1. */
 
 :root {
-  --green: #1d4c43;
-  --orange: #ffa400;
-  --red: #ff0100;
-  --blue: #347ccb;
-  --violet: #7e53ff;
-  --plum: #252233;
-  --night: #1a1a23;
-  --white: #fdfdfd;
-  --black: #000000;
-
   --font: 'Onest Variable', 'Segoe UI', system-ui, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;
-  --text-lg: 1.25rem;
+  --text-lg: 1.1875rem;
   --text-xl: 1.625rem;
-  --text-year: 3rem;
+  --text-2xl: 2.25rem;
 
-  --radius-s: 4px;
-  --radius-m: 6px;
-  --radius-l: 10px;
+  /* Nested corners share a center: a panel is a lane plus the space between them. */
+  --radius-xs: 5px;
+  --radius-s: 8px;
+  --radius-m: 10px;
+  --radius-l: 16px;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --quick: 140ms;
 
-  /* The navbar looks the same day and night. */
-  --nav: var(--plum);
-  --nav-ink: var(--white);
-  --nav-ink-2: #b9b6c6;
-  --nav-hover: rgb(253 253 253 / 0.09);
-
-  /* Solid fills that carry white text, in both modes. */
-  --fill-good: var(--green);
-  --fill-good-hover: #286558;
-  --fill-bad: #c40100;
-  --fill-bad-hover: #a30100;
+  /* The bar that holds the app together. It looks the same day and night. */
+  --nav: #2b2050;
+  --nav-deep: #241a45;
+  --nav-ink: #ffffff;
+  --nav-ink-2: #c7c4dd;
+  --nav-hover: rgb(255 255 255 / 0.1);
+  --nav-mark: #6fd4f5;
 }
 
 :root[data-theme='night'] {
   color-scheme: dark;
 
-  --canvas: var(--black);
-  --panel: var(--night);
-  --raised: var(--plum);
-  --field: #12121a;
-  --ink: var(--white);
-  --ink-2: #b9b6c6;
-  --ink-3: #9a96ac;
-  --line: #2f2c3e;
-  --control-line: #6a6584;
-  --hover: rgb(253 253 253 / 0.07);
-  --pressed: rgb(253 253 253 / 0.12);
+  --canvas: #0f0b1a;
+  --panel: #1a1428;
+  --raised: #28203b;
+  --field: #130d1f;
+  --lane: #261f39;
+  --lane-ink-2: #d5d2e1;
+  --ink: #f7f6fa;
+  --ink-2: #c0bccf;
+  --ink-3: #a39db6;
+  --line: #322b46;
+  --control-line: #7b7396;
+  --hover: rgb(247 246 250 / 0.07);
+  --pressed: rgb(247 246 250 / 0.13);
+  --picked: #d8d3ea;
+  --picked-hover: #efecfa;
+  --on-picked: #1b142a;
 
-  --good: #58e0b3;
-  --on-good: #0b1f1a;
-  --bad-text: #ff6b66;
-  --link: #7db2ea;
-  --violet-text: #a78bff;
+  /* How it goes */
+  --good: #5ae8b3;
+  --good-lane: #05523a;
+  --on-good: #001c12;
+  --warm-lane: #803a05;
+  --warm-front: #a85b05;
+  --bad: #fe7b7a;
+  --bad-lane: #5f2528;
+  --bad-front: #b84d4e;
+  --fill-bad: #d2262f;
+  --fill-bad-hover: #bd1f28;
+  --on-bad: #ffffff;
 
-  /* The year grid. Its first step is the brand green, which is too dark on
-     black to mark a full day (2.2:1), so it gets brighter from there. */
-  --heat-0: var(--black);
-  --heat-line: #35324a;
-  --heat-off: #1c1b26;
-  --heat-1: #1d4c43;
-  --heat-2: #1c5c4f;
-  --heat-3: #1b6c5c;
-  --heat-4: #1b7c68;
-  --heat-5: #1e8c75;
-  --heat-6: #259d81;
-  --heat-7: #2fae8d;
-  --heat-8: #3cbe9a;
-  --heat-9: #4acfa7;
-  --heat-10: #58e0b3;
+  /* When */
+  --day: #6fd4f5;
+  --day-soft: #133b4e;
+  --week: #7aaefb;
+  --week-soft: #1e3361;
+  --month: #bd9bf8;
+  --month-soft: #3f2a62;
+  --year: #f495d1;
+  --year-soft: #562545;
 
-  --track-idle: #35324a;
-  --track-progress: #4a3411;
-  --track-bad: #4d1414;
+  /* Parts of life, only on the tracker pages, where nothing is done, late or missed */
+  --finance: #5ed3d3;
+  --finance-soft: #043f3f;
+  --nutrition: #aada65;
+  --nutrition-soft: #314618;
+  --sport: #ff9a64;
+  --sport-soft: #623018;
+  --education: #95a7fd;
+  --education-soft: #2b3067;
+  --family: #fd879f;
+  --family-soft: #602331;
 
-  --shadow: 0 10px 30px rgb(0 0 0 / 0.55);
+  /* The year grid: ten steps of green, with a jump to the last, a full day. */
+  --heat-0: #2e2642;
+  --heat-off: #201a30;
+  --heat-1: #0e4333;
+  --heat-2: #145440;
+  --heat-3: #1b664e;
+  --heat-4: #22785c;
+  --heat-5: #298b6a;
+  --heat-6: #309e79;
+  --heat-7: #38b288;
+  --heat-8: #41c697;
+  --heat-9: #49dba6;
+  --heat-10: #66f4b9;
+
+  --panel-edge: inset 0 0 0 1px rgb(247 246 250 / 0.035);
+  --shadow: 0 2px 6px rgb(4 3 12 / 0.4), 0 18px 44px rgb(4 3 12 / 0.6);
+  --knob: 0 1px 3px rgb(4 3 12 / 0.5);
 }
 
 :root[data-theme='day'] {
   color-scheme: light;
 
-  --canvas: var(--white);
-  --panel: #f3f2f8;
-  --raised: #e9e7f2;
+  --canvas: #f2f1f9;
+  --panel: #ffffff;
+  --raised: #e8e6f3;
   --field: #ffffff;
-  --ink: var(--night);
-  --ink-2: #4c485e;
-  --ink-3: #66627a;
-  --line: #dfdce9;
-  --control-line: #8a869d;
-  --hover: rgb(37 34 51 / 0.06);
-  --pressed: rgb(37 34 51 / 0.11);
+  --lane: #eeedf7;
+  --lane-ink-2: #504c62;
+  --ink: #1c182d;
+  --ink-2: #504c62;
+  --ink-3: #656177;
+  --line: #dfdeeb;
+  --control-line: #858199;
+  --hover: rgb(43 32 80 / 0.06);
+  --pressed: rgb(43 32 80 / 0.12);
+  --picked: #2b2050;
+  --picked-hover: #43347a;
+  --on-picked: #ffffff;
 
-  --good: var(--green);
-  --on-good: var(--white);
-  --bad-text: #c40100;
-  --link: #2564a8;
-  --violet-text: #5f33e6;
+  --good: #026d4f;
+  --good-lane: #a1eec9;
+  --on-good: #ffffff;
+  --warm-lane: #ffcf7d;
+  --warm-front: #efa830;
+  --bad: #ba1d27;
+  --bad-lane: #fed1d0;
+  --bad-front: #ee8a86;
+  --fill-bad: #ba1d27;
+  --fill-bad-hover: #9e141e;
+  --on-bad: #ffffff;
 
-  /* By day the grid ends on the brand green. */
-  --heat-0: var(--white);
-  --heat-line: #cfcbdd;
-  --heat-off: #eceaf3;
-  --heat-1: #c6edde;
-  --heat-2: #a8ddca;
-  --heat-3: #89cdb7;
-  --heat-4: #6cbca5;
-  --heat-5: #51aa93;
-  --heat-6: #3b9882;
-  --heat-7: #2a8572;
-  --heat-8: #217262;
-  --heat-9: #1e5f52;
-  --heat-10: #1d4c43;
+  --day: #066790;
+  --day-soft: #c2ecfe;
+  --week: #2057c4;
+  --week-soft: #d2e2fe;
+  --month: #733cc4;
+  --month-soft: #e7dcff;
+  --year: #ac2680;
+  --year-soft: #fdd8ee;
 
-  --track-idle: #dfdce9;
-  --track-progress: #ffe6b8;
-  --track-bad: #ffd5d4;
+  --finance: #04686c;
+  --finance-soft: #bdeeed;
+  --nutrition: #3e6c1d;
+  --nutrition-soft: #d6f2b5;
+  --sport: #a54417;
+  --sport-soft: #ffdbc3;
+  --education: #424bc3;
+  --education-soft: #d8e0fe;
+  --family: #b61f52;
+  --family-soft: #fed7dd;
 
-  --shadow: 0 10px 30px rgb(37 34 51 / 0.18);
+  --heat-0: #e9e7f3;
+  --heat-off: #f3f2f9;
+  --heat-1: #bef1d7;
+  --heat-2: #a9dfc5;
+  --heat-3: #94ceb2;
+  --heat-4: #7fbda1;
+  --heat-5: #6aac8f;
+  --heat-6: #559c7e;
+  --heat-7: #3e8c6d;
+  --heat-8: #257c5d;
+  --heat-9: #056b4e;
+  --heat-10: #024a36;
+
+  --panel-edge: 0 0 0 1px rgb(43 32 80 / 0.05), 0 1px 2px rgb(43 32 80 / 0.04), 0 4px 14px rgb(43 32 80 / 0.04);
+  --shadow: 0 2px 6px rgb(43 32 80 / 0.1), 0 18px 44px rgb(43 32 80 / 0.2);
+  --knob: 0 1px 3px rgb(43 32 80 / 0.28);
+}
+
+/* Links, focus and what is picked share one blue. */
+:root {
+  --link: var(--week);
+  --focus: var(--week);
+}
+
+/* Anything about one period wears its color. */
+[data-period='day'] {
+  --hue: var(--day);
+  --hue-soft: var(--day-soft);
+}
+
+[data-period='week'] {
+  --hue: var(--week);
+  --hue-soft: var(--week-soft);
+}
+
+[data-period='month'] {
+  --hue: var(--month);
+  --hue-soft: var(--month-soft);
+}
+
+[data-period='year'] {
+  --hue: var(--year);
+  --hue-soft: var(--year-soft);
 }

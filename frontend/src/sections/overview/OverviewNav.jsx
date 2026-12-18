@@ -31,7 +31,13 @@ export function OverviewNav() {
               const { range, rows, done } = rowsFor(period)
               return (
                 <li key={period}>
-                  <button type="button" className="sidebar-item" onClick={() => scrollToId(`goals-${period}`)}>
+                  <button
+                    type="button"
+                    className="sidebar-item"
+                    data-period={period}
+                    onClick={() => scrollToId(`goals-${period}`)}
+                  >
+                    <span className="period-mark" aria-hidden="true" />
                     <span className="sidebar-item-name">{nameOfRange(period, range, today)}</span>
                     <span className="sidebar-count">{rows.length > 0 && `${done} of ${rows.length}`}</span>
                   </button>

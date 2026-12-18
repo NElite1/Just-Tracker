@@ -62,8 +62,8 @@ export function Navbar({ left, right }) {
         <InstallButton className="navbar-install" label="Install" />
         {demo && (
           <p className="demo-badge">
-            Demo<span className="demo-badge-more">, nothing is saved</span>
-            <a href={window.location.pathname}>Leave</a>
+            <span>Demo, nothing is saved</span>
+            <a href={window.location.pathname}>Leave demo</a>
           </p>
         )}
         <NavLink to="/reminders" className="icon-button" aria-label="Reminders" title="Reminders">

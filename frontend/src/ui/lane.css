@@ -1,0 +1,88 @@
+/* A goal as a lane. The fill says how it goes: amber under way, green when
+   reached, red when its time ran out. */
+.lane {
+  --fill: var(--warm-lane);
+  --front: var(--warm-front);
+  --ink-2: var(--lane-ink-2);
+  /* What the buttons stand on. They are solid, so no edge or mark runs through them. */
+  --ground: var(--lane);
+
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--radius-m);
+  background: var(--lane);
+}
+
+.lane[data-state='done'] {
+  --fill: var(--good-lane);
+  --front: var(--good-lane);
+  --ground: var(--good-lane);
+}
+
+.lane[data-state='missed'] {
+  --fill: var(--bad-lane);
+  --front: var(--bad-front);
+  --ground: color-mix(in srgb, var(--bad-lane) 45%, var(--lane));
+
+  /* Red even when nothing was done and there is no fill to carry it. */
+  background: var(--ground);
+}
+
+/* As wide as the lane and pushed back to the left, so its front edge can be drawn. */
+.lane-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-right: 2px solid var(--front);
+  background: var(--fill);
+  translate: calc((var(--share) - 1) * 100%) 0;
+  transition:
+    translate 600ms var(--ease-out),
+    background-color 300ms 120ms,
+    border-color 300ms 120ms;
+}
+
+/* Nothing done yet: no edge peeking in from the left. */
+.lane[data-state='idle'] .lane-fill {
+  opacity: 0;
+}
+
+/* Behind: from the front edge to now. The fill lies over its first part. */
+.lane-gap {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: -1;
+  width: calc(var(--now) * 100%);
+  background: var(--hue-soft);
+}
+
+/* Where today stands in the period: two short marks, clear of the words between them. */
+.lane-now {
+  position: absolute;
+  inset-block: 0;
+  left: clamp(4px, calc(var(--now) * 100%), calc(100% - 4px));
+  z-index: -1;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(
+    var(--hue) 0 7px,
+    transparent 7px calc(100% - 7px),
+    var(--hue) calc(100% - 7px)
+  );
+}
+
+/* Kept inside the panel at both ends. */
+.now-label {
+  height: 18px;
+  color: var(--hue);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.now-label span {
+  position: relative;
+  left: clamp(0px, calc(var(--now) * 100% - 1.1em), calc(100% - 2.2em));
+}

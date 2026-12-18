@@ -1,0 +1,109 @@
+.week-strip {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -8px;
+}
+
+.week-strip ol {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.week-strip > .icon-button {
+  width: 28px;
+  height: 56px;
+}
+
+.week-tile {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-m);
+  overflow: clip;
+  background: var(--lane);
+  color: var(--ink);
+  line-height: 1.25;
+  transition: scale var(--quick) var(--ease-out);
+}
+
+.week-tile:active:enabled {
+  scale: 0.95;
+}
+
+/* Fills from below, the way a lane fills from the left. */
+.week-tile-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--good-lane);
+  translate: 0 calc((1 - var(--share)) * 100%);
+  transition: translate 600ms var(--ease-out);
+}
+
+.week-tile-name {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.week-tile-day {
+  font-weight: 650;
+}
+
+.week-tile[aria-current] .week-tile-name {
+  color: var(--day);
+  font-weight: 650;
+}
+
+/* On a green ground the sky blue would fade: the name goes back to ink there. */
+.week-tile[aria-current][data-full] .week-tile-name {
+  color: var(--ink);
+}
+
+/* Outlines, because the fill would cover a shadow. */
+.week-tile:hover:enabled {
+  outline: 1px solid var(--control-line);
+  outline-offset: -1px;
+}
+
+.week-tile[aria-pressed='true'] {
+  outline: 2px solid var(--day);
+  outline-offset: 1px;
+}
+
+.week-tile:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.week-tile:disabled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.week-tile:disabled span {
+  color: var(--ink-3);
+}
+
+@media (max-width: 640px) {
+  .week-strip {
+    gap: 0;
+    margin-inline: -6px;
+  }
+
+  .week-strip ol {
+    gap: 4px;
+  }
+
+  .week-strip > .icon-button {
+    width: 24px;
+  }
+}

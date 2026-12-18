@@ -4,9 +4,10 @@ import { MAX_WIDTH, MIN_WIDTH } from './useSidebar.js'
 /**
  * A side panel that can be hidden, dragged wider or narrower, and closed by
  * dragging it small. It stays mounted while hidden, so folders that were
- * opened in it are still open when it comes back.
+ * opened in it are still open when it comes back. `onPick` hears when something
+ * in it was chosen that leads somewhere, which opening a folder is not.
  */
-export function Sidebar({ side, label, state, children }) {
+export function Sidebar({ side, label, state, onPick, children }) {
   const panel = useRef(null)
 
   return (
@@ -18,7 +19,14 @@ export function Sidebar({ side, label, state, children }) {
       hidden={!state.open}
       aria-label={label}
     >
-      <div className="sidebar-scroll">{children}</div>
+      <div
+        className="sidebar-scroll"
+        onClick={(event) => {
+          if (event.target.closest('a, .sidebar-item:not([aria-expanded])')) onPick?.()
+        }}
+      >
+        {children}
+      </div>
       <Resizer side={side} label={label} state={state} panel={panel} />
     </aside>
   )

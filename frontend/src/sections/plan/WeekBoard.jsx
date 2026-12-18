@@ -25,7 +25,7 @@ export function WeekBoard({ goals, today, weekStart, goalId }) {
   )
 
   return (
-    <section className="week-board" aria-labelledby="week-board-title">
+    <section className="week-board panel" aria-labelledby="week-board-title">
       <h2 id="week-board-title">Your week</h2>
 
       {everyDay.length > 0 && (
@@ -75,7 +75,7 @@ export function WeekBoard({ goals, today, weekStart, goalId }) {
 
       {someDays.length === 0 && (
         <p className="plan-empty">
-          Aims for chosen weekdays, like Programming on Mondays, go in the columns. Use + under a day to add one.
+          Aims for chosen weekdays, like Programming on Mondays, have their place here. Use the + of a day to add one.
         </p>
       )}
     </section>

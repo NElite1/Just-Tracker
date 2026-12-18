@@ -2,7 +2,7 @@ import { CircleCheck, Pencil, PenLine, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { useStore } from '../../data/useStore.js'
-import { formatDate, formatMonth, fromKey, weekdayName } from '../../lib/dates.js'
+import { formatDate, fromKey, monthLong, weekdayName } from '../../lib/dates.js'
 import { countDays, firstDay, isSimple } from '../../lib/progress.js'
 import { formatNumber, plural } from '../../lib/text.js'
 import { ConfirmDialog } from '../../ui/ConfirmDialog.jsx'
@@ -33,7 +33,7 @@ export function Achievements() {
 
   return (
     <div className="page achievements">
-      <header className="achievements-head">
+      <header className="achievements-head page-head">
         <div>
           <h1 className="page-title">Achievements</h1>
           {active > 0 && (
@@ -65,7 +65,7 @@ export function Achievements() {
       )}
 
       {months.length === 0 && !draft && (
-        <p className="achievements-empty">
+        <p className="achievements-empty panel">
           Nothing here yet, and that is fine. Week, month and year goals show up here by themselves once you reach them.
           You can also write down anything else you are proud of, with photos.
         </p>
@@ -78,18 +78,15 @@ export function Achievements() {
           className="timeline-month"
           aria-labelledby={`title-${month.key}`}
         >
-          <h2 id={`title-${month.key}`}>{formatMonth(`${month.key}-01`)}</h2>
+          <h2 id={`title-${month.key}`}>
+            {monthLong(month.key)} <span>{month.key.slice(0, 4)}</span>
+          </h2>
 
-          {month.stories.map((story) => (
-            <article key={story.id} className="timeline-row">
-              <p className="story-date">
-                <span aria-hidden="true">
-                  <strong>{fromKey(story.date).getDate()}</strong> {weekdayName(story.date)}
-                </span>
-                <span className="visually-hidden">{formatDate(story.date)}</span>
-              </p>
-              {editing === story.id ? (
+          <div className="timeline-what">
+            {month.stories.map((story) =>
+              editing === story.id ? (
                 <StoryForm
+                  key={story.id}
                   story={story}
                   kept={data.photos}
                   today={today}
@@ -101,38 +98,43 @@ export function Achievements() {
                   }}
                 />
               ) : (
-                <Story story={story} photos={data.photos} onEdit={isWriting ? null : () => setEditing(story.id)} />
-              )}
-            </article>
-          ))}
+                <Story
+                  key={story.id}
+                  story={story}
+                  photos={data.photos}
+                  onEdit={isWriting ? null : () => setEditing(story.id)}
+                />
+              ),
+            )}
 
-          {month.reached.length > 0 && (
-            <div className="timeline-row reached">
-              <h3>Goals reached</h3>
-              <ul>
-                {month.reached.map((entry) => (
-                  <li key={entry.goal.id}>
-                    <CircleCheck size={18} aria-hidden="true" />
-                    <p>
-                      <span className="reached-aim">{entry.goal.aim}</span>
-                      <span className="reached-how">{howMuch(entry)}</span>
-                    </p>
-                    {!isWriting && (
-                      <button
-                        type="button"
-                        className="icon-button"
-                        aria-label={`Write the story of “${entry.goal.aim}”`}
-                        title="Write the story"
-                        onClick={() => write(draftFor(entry))}
-                      >
-                        <PenLine size={16} />
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+            {month.reached.length > 0 && (
+              <div className="reached panel">
+                <h3>Goals reached</h3>
+                <ul>
+                  {month.reached.map((entry) => (
+                    <li key={entry.goal.id}>
+                      <CircleCheck size={18} aria-hidden="true" />
+                      <p>
+                        <span className="reached-aim">{entry.goal.aim}</span>
+                        <span className="reached-how">{howMuch(entry)}</span>
+                      </p>
+                      {!isWriting && (
+                        <button
+                          type="button"
+                          className="icon-button"
+                          aria-label={`Write the story of “${entry.goal.aim}”`}
+                          title="Write the story"
+                          onClick={() => write(draftFor(entry))}
+                        >
+                          <PenLine size={16} />
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </section>
       ))}
 
@@ -171,35 +173,43 @@ const draftFor = ({ goal, times: [latest] }) => ({
 
 function Story({ story, photos, onEdit }) {
   return (
-    <div className="story">
-      <header>
-        <h3>{story.title}</h3>
-        {onEdit && (
-          <button
-            type="button"
-            className="icon-button"
-            aria-label={`Change “${story.title}”`}
-            title="Change"
-            onClick={onEdit}
-          >
-            <Pencil size={16} />
-          </button>
+    <article className="story panel">
+      <p className="story-date">
+        <span aria-hidden="true">
+          <strong>{fromKey(story.date).getDate()}</strong> {weekdayName(story.date)}
+        </span>
+        <span className="visually-hidden">{formatDate(story.date)}</span>
+      </p>
+      <div className="story-body">
+        <header>
+          <h3>{story.title}</h3>
+          {onEdit && (
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={`Change “${story.title}”`}
+              title="Change"
+              onClick={onEdit}
+            >
+              <Pencil size={16} />
+            </button>
+          )}
+        </header>
+        {story.goal && (
+          <p className="story-goal">
+            <CircleCheck size={16} aria-hidden="true" />
+            {story.goal.aim === story.title ? 'Goal reached' : `Goal reached: ${story.goal.aim}`}
+          </p>
         )}
-      </header>
-      {story.goal && (
-        <p className="story-goal">
-          <CircleCheck size={16} aria-hidden="true" />
-          {story.goal.aim === story.title ? 'Goal reached' : `Goal reached: ${story.goal.aim}`}
-        </p>
-      )}
-      {story.text && <p className="story-text">{story.text}</p>}
-      {story.photoIds.length > 0 && (
-        <div className="story-photos" data-count={Math.min(story.photoIds.length, 3)}>
-          {story.photoIds.map((id, index) => (
-            <img key={id} src={photos[id]} alt={`${story.title}, photo ${index + 1}`} />
-          ))}
-        </div>
-      )}
-    </div>
+        {story.text && <p className="story-text">{story.text}</p>}
+        {story.photoIds.length > 0 && (
+          <div className="story-photos" data-count={Math.min(story.photoIds.length, 3)}>
+            {story.photoIds.map((id, index) => (
+              <img key={id} src={photos[id]} alt={`${story.title}, photo ${index + 1}`} />
+            ))}
+          </div>
+        )}
+      </div>
+    </article>
   )
 }

@@ -8,7 +8,7 @@ export function Segmented({ legend, name, options, value, onChange, disabled = f
       <legend className="field-label segmented-legend">{legend}</legend>
       <div className="segmented">
         {options.map(({ value: option, label, Icon }) => (
-          <label key={option}>
+          <label key={option} data-value={option}>
             <input
               type="radio"
               name={`${name}-${id}`}

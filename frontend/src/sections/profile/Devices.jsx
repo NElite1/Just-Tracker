@@ -23,10 +23,10 @@ export function Devices() {
         : 'This browser can’t sync here. Open Just-Tracker from its web address, or move your data file instead.'
 
   return (
-    <section id="devices" className="devices" aria-labelledby="devices-title">
+    <section id="devices" className="devices panel" aria-labelledby="devices-title">
       <h2 id="devices-title">My devices</h2>
       <p>
-        Bring a phone and a laptop to the same progress over one Wi-Fi or hotspot. What you did on either is kept on
+        Bring a phone and a laptop to the same progress over one <span className="keep">Wi-Fi</span> or hotspot. What you did on either is kept on
         both, and the later change wins.
       </p>
       {off ? (

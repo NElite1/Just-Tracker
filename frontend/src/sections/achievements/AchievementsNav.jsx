@@ -1,4 +1,4 @@
-import { formatMonth } from '../../lib/dates.js'
+import { monthLong } from '../../lib/dates.js'
 import { scrollToId } from '../../ui/scrollToId.js'
 import { useTimeline } from './useTimeline.js'
 
@@ -23,7 +23,7 @@ export function AchievementsNav() {
           .map((month) => (
             <li key={month.key}>
               <button type="button" className="sidebar-item" onClick={() => scrollToId(`month-${month.key}`)}>
-                <span className="sidebar-item-name">{formatMonth(`${month.key}-01`).split(' ')[0]}</span>
+                <span className="sidebar-item-name">{monthLong(month.key)}</span>
                 <span className="sidebar-count">{month.count}</span>
               </button>
             </li>

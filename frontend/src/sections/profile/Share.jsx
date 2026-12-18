@@ -26,7 +26,7 @@ export function Share({ onOpened }) {
   const isEmpty = isEmptyData(data)
 
   return (
-    <section id="share" className="share" aria-labelledby="share-title">
+    <section id="share" className="share panel" aria-labelledby="share-title">
       <h2 id="share-title">Your data file</h2>
       <p>
         Your data lives in this app, on this device, and stays after you close it. Save it as one file to keep your own

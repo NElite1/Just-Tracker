@@ -1,3 +1,4 @@
+import { CalendarX2 } from 'lucide-react'
 import { useStore } from '../../data/useStore.js'
 import { formatDay } from '../../lib/dates.js'
 import { missedAims } from '../../lib/progress.js'
@@ -21,9 +22,14 @@ export function MissedAims() {
   }
 
   return (
-    <section className="missed" aria-labelledby="missed-title">
-      <h2 id="missed-title">Not done on their day</h2>
-      <p className="missed-note">Each can be moved once, so pick a day you will keep.</p>
+    <section className="missed panel" aria-labelledby="missed-title">
+      <div className="missed-head">
+        <CalendarX2 size={20} aria-hidden="true" />
+        <div>
+          <h2 id="missed-title">Not done on their day</h2>
+          <p>Each can be moved once, so pick a day you will keep.</p>
+        </div>
+      </div>
       <ul>
         {missed.map((goal) => (
           <li key={goal.id} className="missed-aim">

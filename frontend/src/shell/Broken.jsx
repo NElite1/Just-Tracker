@@ -10,7 +10,7 @@ export function Broken() {
   return (
     <main className="broken">
       <h1 className="page-title">Something went wrong on this page</h1>
-      <p>Your saved data was not touched. Going back to Overview usually helps.</p>
+      <p className="page-lead">Your saved data was not touched. Going back to Overview usually helps.</p>
       <button
         type="button"
         className="button button-main"
