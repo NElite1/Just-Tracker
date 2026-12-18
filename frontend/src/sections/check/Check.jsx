@@ -14,7 +14,7 @@ export function Check() {
 
   return (
     <div className="page check">
-      <h1 className="page-title">{allDone ? 'All done for today' : 'Check your goals'}</h1>
+      <h1 className="page-title page-head">{allDone ? 'All done for today' : 'Check your goals'}</h1>
       <div className="check-groups">
         <GoalGroup period="day" day={today} {...day} />
         {week.rows.length > 0 && <GoalGroup period="week" day={today} {...week} />}

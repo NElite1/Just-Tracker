@@ -1,4 +1,4 @@
-import { RefreshCw } from 'lucide-react'
+import { MonitorSmartphone, RefreshCw } from 'lucide-react'
 import { snoozeSync, syncDue, useDevices } from '../../data/devices.js'
 import { useStore } from '../../data/useStore.js'
 import { plural } from '../../lib/text.js'
@@ -11,12 +11,13 @@ export function SyncReminder() {
   if (demo || problem === 'load' || !due || !canSync()) return null
 
   return (
-    <section className="save-reminder" aria-labelledby="sync-reminder-title">
+    <section className="notice" aria-labelledby="sync-reminder-title">
+      <MonitorSmartphone size={20} aria-hidden="true" />
       <div>
         <h2 id="sync-reminder-title">
           Last synced with {due.device.name} {plural(due.days, 'day')} ago
         </h2>
-        <p>Open Just-Tracker on both, on the same Wi-Fi or hotspot, and press Sync on each.</p>
+        <p>Open Just-Tracker on both, on the same <span className="keep">Wi-Fi</span> or hotspot, and press Sync on each.</p>
       </div>
       <div className="button-row">
         <button type="button" className="button button-main" onClick={() => openSync(due.device)}>

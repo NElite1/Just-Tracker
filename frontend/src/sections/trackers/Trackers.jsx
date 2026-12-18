@@ -11,14 +11,23 @@ export function Trackers() {
   return tracker ? <TrackerPage {...tracker} /> : <Navigate to="/trackers" replace />
 }
 
-function Head({ title, children }) {
+const asks = (idea) => describeGoal({ unit: '', repeats: true, ...idea }, idea.number)
+
+function Head({ title, Icon, children }) {
   return (
-    <header>
-      <h1 className="page-title tracker-title">
-        {title}
-        <span className="tracker-state">Under development</span>
-      </h1>
-      <p className="page-lead">{children}</p>
+    <header className="tracker-head page-head">
+      {Icon && (
+        <span className="tracker-icon" aria-hidden="true">
+          <Icon size={26} strokeWidth={1.75} />
+        </span>
+      )}
+      <div>
+        <h1 className="page-title">
+          {title}
+          <span className="tracker-state">Under development</span>
+        </h1>
+        <p className="page-lead">{children}</p>
+      </div>
     </header>
   )
 }
@@ -27,20 +36,29 @@ function AllTrackers() {
   return (
     <div className="page trackers">
       <Head title="Trackers">
-        Five parts of life, each with its own tracker one day. Until they are ready, every page has a few goals you can
-        start with now.
+        Five parts of life, each with its own tracker one day. Until they are ready, start with one of these goals: pick
+        it, change what you like, and add it.
       </Head>
       <ul className="tracker-list">
         {TRACKERS.map(({ id, name, Icon, ideas }) => (
-          <li key={id}>
-            <Link to={`/trackers/${id}`}>
-              <Icon size={22} strokeWidth={1.75} aria-hidden="true" />
-              <span className="tracker-text">
-                <span className="tracker-name">{name}</span>
-                <span className="tracker-more">{ideas.map((idea) => idea.aim).join(' · ')}</span>
+          <li key={id} className="tracker panel" data-area={id}>
+            <Link className="tracker-link" to={`/trackers/${id}`}>
+              <span className="tracker-icon" aria-hidden="true">
+                <Icon size={24} strokeWidth={1.75} />
               </span>
+              <span className="tracker-name">{name}</span>
               <ChevronRight size={18} aria-hidden="true" />
             </Link>
+            <ul className="tracker-ideas" aria-label={`Goals for ${name}`}>
+              {ideas.map((idea) => (
+                <li key={idea.aim}>
+                  <Link to="/plan" state={{ draft: idea }} title={`${idea.aim}, ${asks(idea)}`}>
+                    <Plus size={15} aria-hidden="true" />
+                    {idea.aim}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </li>
         ))}
       </ul>
@@ -48,22 +66,24 @@ function AllTrackers() {
   )
 }
 
-function TrackerPage({ name, ideas }) {
+function TrackerPage({ id, name, Icon, ideas }) {
   return (
-    <div className="page trackers">
-      <Head title={name}>
+    <div className="page trackers" data-area={id}>
+      <Head title={name} Icon={Icon}>
         This tracker isn’t built yet, but ordinary goals can already do part of its job. Pick one to open it in Plan,
         change what you like, and add it.
       </Head>
-      <ul className="tracker-list">
+      <ul className="idea-list panel">
         {ideas.map((idea) => (
           <li key={idea.aim}>
             <Link to="/plan" state={{ draft: idea }}>
-              <span className="tracker-text">
-                <span className="tracker-name">{idea.aim}</span>
-                <span className="tracker-more">{describeGoal({ unit: '', repeats: true, ...idea }, idea.number)}</span>
+              <span className="idea-text">
+                <span className="idea-aim">{idea.aim}</span>
+                <span className="idea-asks">{asks(idea)}</span>
               </span>
-              <Plus size={18} aria-hidden="true" />
+              <span className="idea-add">
+                <Plus size={18} aria-hidden="true" />
+              </span>
             </Link>
           </li>
         ))}

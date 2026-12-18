@@ -114,6 +114,14 @@ describe('the Reminders page', () => {
     expect(storage.peek().settings).toMatchObject({ evening: null, morning: '07:15', week: null })
   })
 
+  it('lists what rings today in order of time, and says which comes next', async () => {
+    const walk = goal('walk', 'Walk', { remindAt: '18:30' })
+    await start({ goals: [walk, work] }, '#/reminders')
+    const day = await screen.findByRole('region', { name: 'Today' })
+    const items = within(day).getAllByRole('listitem').map((item) => item.textContent)
+    expect(items).toEqual(['10:00Be at work', '18:30WalkNext', '21:00Evening check'])
+  })
+
   it('adds, changes and deletes the user’s own reminders', async () => {
     const { user, storage } = await start({}, '#/reminders')
     await user.click(await screen.findByRole('button', { name: 'Add a reminder' }))
@@ -206,7 +214,9 @@ describe('while the installed app is open', () => {
   })
 
   it('goes where a pressed notification leads, without loading again', async () => {
-    const { serviceWorker, user, storage } = await startOn({ goals: [water, work, gym] })
+    const { registration, serviceWorker, user, storage } = await startOn({ goals: [water, work, gym] })
+    // There has to be a notification before one can be pressed.
+    await waitFor(() => expect(registration.see('today')).toBeTruthy())
     act(() => serviceWorker.dispatchEvent(new MessageEvent('message', { data: { open: '#/check' } })))
     expect(await screen.findByRole('heading', { name: 'Check your goals' })).toBeVisible()
     const order = part('Today')

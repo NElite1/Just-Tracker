@@ -27,6 +27,7 @@ const DAY_OPTIONS = [
  * Plans a new goal or changes an existing one. `locked` means progress has been
  * logged, so when the goal counts can no longer change. An aim set for one date
  * is also fixed once that day has come: from then on it can only be moved, once.
+ * `stays`: the form is still in view after a goal was added.
  */
 export function GoalForm({
   goal,
@@ -36,6 +37,7 @@ export function GoalForm({
   weekStart,
   closeTo = '/plan',
   locked,
+  stays,
   onSave,
   onMove,
   onStop,
@@ -85,8 +87,8 @@ export function GoalForm({
     setErrors(found)
     setAdded('')
     if (found.aim) return aimField.current.focus()
-    if (found.number) return numberField.current.focus()
     if (found.days) return daysField.current.querySelector('input').focus()
+    if (found.number) return numberField.current.focus()
     if (found.start) return startField.current.focus()
 
     onSave({
@@ -112,7 +114,7 @@ export function GoalForm({
     setRemindAt('')
     if (!isDay) setRepeats(true)
     setStartsOn(today)
-    aimField.current.focus()
+    if (stays) aimField.current.focus()
   }
 
   return (
@@ -140,14 +142,41 @@ export function GoalForm({
         <FieldError id={`${id}-aim-error`} text={errors.aim} />
       </div>
 
-      <Segmented
-        legend="Period"
-        name="period"
-        options={PERIOD_OPTIONS}
-        value={period}
-        onChange={setPeriod}
-        disabled={locked}
-      />
+      <div data-period={period}>
+        <Segmented
+          legend="Period"
+          name="period"
+          options={PERIOD_OPTIONS}
+          value={period}
+          onChange={setPeriod}
+          disabled={locked}
+        />
+      </div>
+
+      {isDay && (
+        <Segmented
+          legend="Which days"
+          name="days"
+          options={DAY_OPTIONS}
+          value={dayMode}
+          onChange={pickDayMode}
+          disabled={fixed}
+        />
+      )}
+
+      {isDay && dayMode === 'weekdays' && (
+        <div className="field">
+          <WeekdayPicks
+            ref={daysField}
+            picked={picked}
+            onChange={setPicked}
+            weekStart={weekStart}
+            disabled={fixed}
+            errorId={errors.days && `${id}-days-error`}
+          />
+          <FieldError id={`${id}-days-error`} text={errors.days} />
+        </div>
+      )}
 
       <div className="field">
         <div className="number-row">
@@ -192,45 +221,6 @@ export function GoalForm({
           </p>
         )}
       </div>
-
-      <div className="field">
-        <label className="field-label" htmlFor={`${id}-details`}>
-          Details <span className="optional">(optional)</span>
-        </label>
-        <textarea
-          id={`${id}-details`}
-          className="input"
-          value={details}
-          maxLength={1000}
-          rows={3}
-          onChange={(event) => setDetails(event.target.value)}
-        />
-      </div>
-
-      {isDay && (
-        <Segmented
-          legend="Which days"
-          name="days"
-          options={DAY_OPTIONS}
-          value={dayMode}
-          onChange={pickDayMode}
-          disabled={fixed}
-        />
-      )}
-
-      {isDay && dayMode === 'weekdays' && (
-        <div className="field">
-          <WeekdayPicks
-            ref={daysField}
-            picked={picked}
-            onChange={setPicked}
-            weekStart={weekStart}
-            disabled={fixed}
-            errorId={errors.days && `${id}-days-error`}
-          />
-          <FieldError id={`${id}-days-error`} text={errors.days} />
-        </div>
-      )}
 
       <div className="schedule">
         <div className="field">
@@ -310,6 +300,20 @@ export function GoalForm({
           )}
         </div>
       )}
+
+      <div className="field">
+        <label className="field-label" htmlFor={`${id}-details`}>
+          Details <span className="optional">(optional)</span>
+        </label>
+        <textarea
+          id={`${id}-details`}
+          className="input"
+          value={details}
+          maxLength={1000}
+          rows={2}
+          onChange={(event) => setDetails(event.target.value)}
+        />
+      </div>
 
       {dateHasCome ? (
         <div className="move-once">

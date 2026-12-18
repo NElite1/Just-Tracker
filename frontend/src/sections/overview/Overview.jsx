@@ -2,61 +2,111 @@ import { CornerUpLeft, Target } from 'lucide-react'
 import { Link } from 'react-router'
 import { useStore } from '../../data/useStore.js'
 import { formatDay } from '../../lib/dates.js'
+import { ONE_COLUMN, useMedia } from '../../ui/useMedia.js'
 import { ComingUp } from './ComingUp.jsx'
 import { GoalGroup } from './GoalGroup.jsx'
 import { MissedAims } from './MissedAims.jsx'
 import { SaveReminder } from './SaveReminder.jsx'
 import { SyncReminder } from './SyncReminder.jsx'
 import { useOverview } from './useOverview.js'
+import { WeekStrip } from './WeekStrip.jsx'
 import { YearGrid } from './YearGrid.jsx'
 import './overview.css'
 
-/** The first page: the year on top, and under it the goals around the picked day. */
+/**
+ * The first page: the year, and the goals around the picked day. In one column,
+ * as on a phone or tablet, the day comes first and the year after it.
+ */
 export function Overview() {
   const { data, today } = useStore()
   const { day, year, first, firstYear, thisYear, pickDay, pickYear, rowsFor } = useOverview()
+  const oneColumn = useMedia(ONE_COLUMN)
+  const { goals, log, settings } = data
+  const isToday = day === today
 
-  return (
-    <div className="page">
-      <YearGrid
-        year={year}
-        firstYear={firstYear}
-        thisYear={thisYear}
-        first={first}
+  const yearGrid = (
+    <YearGrid
+      year={year}
+      firstYear={firstYear}
+      thisYear={thisYear}
+      first={first}
+      day={day}
+      today={today}
+      goals={goals}
+      log={log}
+      weekStart={settings.weekStart}
+      onPickDay={pickDay}
+      onPickYear={pickYear}
+    />
+  )
+  if (goals.length === 0) {
+    return (
+      <div className="page overview">
+        <h1 className="visually-hidden">Overview</h1>
+        {oneColumn ? <FirstSteps /> : yearGrid}
+        {oneColumn ? yearGrid : <FirstSteps />}
+      </div>
+    )
+  }
+
+  const dayGoals = (
+    <GoalGroup period="day" day={day} {...rowsFor('day')}>
+      <WeekStrip
         day={day}
         today={today}
-        goals={data.goals}
-        log={data.log}
-        weekStart={data.settings.weekStart}
+        first={first}
+        goals={goals}
+        log={log}
+        weekStart={settings.weekStart}
         onPickDay={pickDay}
-        onPickYear={pickYear}
       />
+    </GoalGroup>
+  )
+  const otherGoals = ['week', 'month', 'year'].map((period) => (
+    <GoalGroup key={period} period={period} day={day} {...rowsFor(period)} />
+  ))
+  const notices = isToday && (
+    <>
+      <SyncReminder />
+      <SaveReminder />
+    </>
+  )
+  const otherDay = !isToday && (
+    <div className="other-day" data-period="day">
+      <p>What you log now counts for {formatDay(day, today)}.</p>
+      <button type="button" className="button" onClick={() => pickDay(today)}>
+        <CornerUpLeft size={16} aria-hidden="true" />
+        Back to today
+      </button>
+    </div>
+  )
 
-      {data.goals.length === 0 ? (
-        <FirstSteps />
+  return (
+    <div className="page overview">
+      <h1 className="visually-hidden">Overview</h1>
+      {oneColumn ? (
+        <>
+          {notices}
+          {otherDay}
+          {dayGoals}
+          {isToday && <MissedAims />}
+          {yearGrid}
+          <div className="other-goals">{otherGoals}</div>
+          {isToday && <ComingUp />}
+        </>
       ) : (
         <>
-          {day === today && <SyncReminder />}
-          {day === today && <SaveReminder />}
-          {day === today && <MissedAims />}
-          {day !== today && (
-            <div className="other-day">
-              <button type="button" className="button" onClick={() => pickDay(today)}>
-                <CornerUpLeft size={16} aria-hidden="true" />
-                Back to today
-              </button>
-              <p>What you log now counts for {formatDay(day, today)}.</p>
-            </div>
-          )}
+          {yearGrid}
+          {notices}
+          {otherDay}
           <div className="board">
-            <GoalGroup period="day" day={day} {...rowsFor('day')} />
-            <div className="board-side">
-              {['week', 'month', 'year'].map((period) => (
-                <GoalGroup key={period} period={period} day={day} {...rowsFor(period)} />
-              ))}
+            <div className="board-column">
+              {dayGoals}
+              {isToday && <MissedAims />}
+              {isToday && <ComingUp />}
             </div>
+            <div className="board-column">{otherGoals}</div>
           </div>
-          {day === today && <ComingUp />}
         </>
       )}
     </div>
@@ -65,10 +115,10 @@ export function Overview() {
 
 function FirstSteps() {
   return (
-    <section className="first-steps">
+    <section className="first-steps panel">
       <h2>Start with one small goal for today</h2>
       <p>
-        Log it when it’s done and today’s cell, the one with the orange edge, turns green. The more of a day’s goals you
+        Log it when it’s done and today’s cell, the one with the blue edge, turns green. The more of a day’s goals you
         finish, the greener its cell.
       </p>
       <div className="button-row">

@@ -1,17 +1,19 @@
-import { RotateCcw, Trash2 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { ArrowLeft, Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { createGoal, isOneDate } from '../../data/model.js'
 import { useStore } from '../../data/useStore.js'
-import { formatDate, rangeOf } from '../../lib/dates.js'
-import { canMove, hasProgress, isPast, numberFor, progressOf } from '../../lib/progress.js'
+import { formatDate } from '../../lib/dates.js'
+import { canMove, hasProgress, isPast, numberFor } from '../../lib/progress.js'
 import { describeGoal } from '../../lib/text.js'
 import { ConfirmDialog } from '../../ui/ConfirmDialog.jsx'
-import { Ring } from '../../ui/Ring.jsx'
 import { Segmented } from '../../ui/Segmented.jsx'
+import { useToast } from '../../ui/useToast.js'
+import { NARROW, useMedia } from '../../ui/useMedia.js'
 import { GoalForm } from './GoalForm.jsx'
 import { MoveAim } from './MoveAim.jsx'
-import { describeEnd, groupGoals } from './planGroups.js'
+import { PlanGroup } from './PlanGroup.jsx'
+import { describeEnd, groupGoals, rangeNow } from './planGroups.js'
 import { WeekBoard } from './WeekBoard.jsx'
 import './plan.css'
 
@@ -20,7 +22,11 @@ const VIEW_OPTIONS = [
   { value: 'week', label: 'Week board' },
 ]
 
-/** Where goals are made and changed: the form on one side, every goal on the other. */
+/**
+ * Where goals are made and changed: every goal on one side, the form beside it.
+ * In a narrow window there is room for one of them. The list comes first, and
+ * the form opens over it for a new goal or a picked one.
+ */
 export function Plan() {
   const { data, dispatch, today } = useStore()
   const { goalId } = useParams()
@@ -33,36 +39,44 @@ export function Plan() {
   const view = params.get('view') === 'week' ? 'week' : 'list'
   const listLink = (to) => (view === 'week' ? `${to}?view=week` : to)
 
-  // In a narrow window the form sits above the list the goal was picked from.
-  useEffect(() => {
-    if (goalId) formArea.current?.scrollIntoView({ block: 'nearest' })
-  }, [goalId])
+  const narrow = useMedia(NARROW)
+  const toast = useToast()
 
   // "New goal" links bring a draft, and each one starts a fresh form. Opening
-  // Plan again without one keeps what is being typed.
-  const draft = location.state?.draft
+  // Plan again without one keeps what is being typed, and so does the narrow
+  // window's own button, the only way back to a form that was left half written.
+  const { draft, keep } = location.state ?? {}
   const [formKey, setFormKey] = useState(location.key)
-  if (draft && formKey !== location.key) setFormKey(location.key)
+  if (draft && !keep && formKey !== location.key) setFormKey(location.key)
 
   const { weekStart } = data.settings
   const goal = data.goals.find((item) => item.id === goalId)
+
+  // Narrow: the list or the form. The other one is only hidden, so a goal that
+  // is half written survives a look at the list, and the list keeps its place.
+  // Opening another goal takes the form, and what was not added is gone.
+  const formOpen = Boolean(goal || draft) || data.goals.length === 0
+  const listTop = useRef(0)
+  useLayoutEffect(() => {
+    const main = document.getElementById('main')
+    if (narrow && main) main.scrollTop = formOpen ? 0 : listTop.current
+  }, [narrow, formOpen, goalId])
+  // What was pressed is hidden now, so the keyboard goes on from what took its place.
+  const shown = useRef(formOpen)
+  useEffect(() => {
+    if (shown.current === formOpen) return
+    shown.current = formOpen
+    if (!narrow) return
+    const next = !formOpen ? '#main' : goalId ? '.plan-back' : '.goal-form input'
+    document.querySelector(next)?.focus({ preventScroll: true })
+  }, [narrow, formOpen, goalId])
+  useEffect(() => {
+    if (goalId && !narrow) formArea.current?.scrollIntoView({ block: 'nearest' })
+  }, [goalId, narrow])
+
   if (goalId && !goal) return <Navigate to="/plan" replace />
 
-  /** The period to show for a goal: the current one, or its own if that is ahead or behind. */
-  const rangeNow = (item) =>
-    rangeOf(item.period, !item.repeats || item.startsOn > today ? item.startsOn : today, weekStart)
-  const numberNow = (item) => numberFor(item, rangeNow(item))
-
-  /** "20 pages a day, from 1 January 2027", "on 16 December 2026, moved from 15 December 2026". */
-  const asksOf = (item, groupKey) => {
-    // A past one-date aim: how it ended already names its date.
-    const parts = groupKey === 'past' && isOneDate(item) ? [] : [describeGoal(item, numberNow(item))]
-    if (groupKey === 'past') parts.push(describeEnd(item, data.log, today, weekStart))
-    else if (item.startsOn > today && !isOneDate(item)) parts.push(`from ${formatDate(item.startsOn)}`)
-    if (item.remindAt && groupKey !== 'past') parts.push(`at ${item.remindAt}`)
-    if (item.movedFrom) parts.push(`moved from ${formatDate(item.movedFrom)}`)
-    return parts.join(', ')
-  }
+  const numberNow = (item) => numberFor(item, rangeNow(item, today, weekStart))
 
   const add = (fields) => {
     const made = createGoal(fields)
@@ -77,6 +91,21 @@ export function Plan() {
     navigate(listLink(`/plan/${made.id}`))
   }
 
+  // On its own page the form has done its job once a goal is in. Beside the list it stays, ready for the next.
+  const save = (fields) => {
+    if (goal) dispatch({ type: 'goal/edit', id: goal.id, fields, today })
+    else add(fields)
+    if (goal || narrow) navigate(listLink('/plan'), { replace: narrow })
+    if (goal || !narrow) return
+    toast({
+      text: `Added: ${fields.aim}`,
+      action: {
+        label: 'Add another',
+        onClick: () => navigate(listLink('/plan'), { state: { draft: { period: fields.period } } }),
+      },
+    })
+  }
+
   const move = (to) => dispatch({ type: 'goal/move', id: goal.id, to, today })
 
   const confirm = () => {
@@ -86,88 +115,87 @@ export function Plan() {
     navigate(listLink('/plan'))
   }
 
+  const form = goal && isPast(goal, today, weekStart) ? (
+    <PastGoal
+      goal={goal}
+      number={numberNow(goal)}
+      end={describeEnd(goal, data.log, today, weekStart)}
+      today={today}
+      closeTo={listLink('/plan')}
+      onStartAgain={startAgain}
+      onMove={move}
+      onDelete={() => setAsking('delete')}
+    />
+  ) : (
+    <GoalForm
+      key={goal?.id ?? formKey}
+      goal={goal}
+      number={goal && numberNow(goal)}
+      draft={draft}
+      today={today}
+      weekStart={weekStart}
+      closeTo={listLink('/plan')}
+      locked={Boolean(goal) && hasProgress(goal.id, data.log)}
+      stays={!narrow}
+      onSave={save}
+      onMove={move}
+      onStop={() => setAsking('stop')}
+      onDelete={() => setAsking('delete')}
+    />
+  )
+
   return (
     <div className="page">
-      <h1 className="visually-hidden">Plan</h1>
+      {/* The list has the title, and it is hidden now. */}
+      {narrow && formOpen && <h1 className="visually-hidden">Plan</h1>}
       <div className="plan">
-        <div className="plan-form" ref={formArea}>
-          {goal && isPast(goal, today, weekStart) ? (
-            <PastGoal
-              goal={goal}
-              number={numberNow(goal)}
-              end={describeEnd(goal, data.log, today, weekStart)}
-              today={today}
-              closeTo={listLink('/plan')}
-              onStartAgain={startAgain}
-              onMove={move}
-              onDelete={() => setAsking('delete')}
-            />
-          ) : (
-            <GoalForm
-              key={goal?.id ?? formKey}
-              goal={goal}
-              number={goal && numberNow(goal)}
-              draft={draft}
-              today={today}
-              weekStart={weekStart}
-              closeTo={listLink('/plan')}
-              locked={Boolean(goal) && hasProgress(goal.id, data.log)}
-              onSave={(fields) => {
-                if (!goal) return add(fields)
-                dispatch({ type: 'goal/edit', id: goal.id, fields, today })
-                navigate(listLink('/plan'))
-              }}
-              onMove={move}
-              onStop={() => setAsking('stop')}
-              onDelete={() => setAsking('delete')}
-            />
-          )}
-        </div>
-
-        <div className="plan-list">
-          {data.goals.length > 0 && (
-            <div className="plan-view">
-              <Segmented
-                legend="Show goals as"
-                name="view"
-                options={VIEW_OPTIONS}
-                value={view}
-                onChange={(next) => setParams(next === 'week' ? { view: 'week' } : {}, { replace: true })}
-              />
-            </div>
-          )}
+        <div
+          className="plan-list"
+          hidden={narrow && formOpen}
+          onClickCapture={() => {
+            listTop.current = document.getElementById('main')?.scrollTop ?? 0
+          }}
+        >
+          <header className="plan-head page-head">
+            <h1 className="page-title">Plan</h1>
+            {data.goals.length > 0 && (
+              <div className="plan-view">
+                <Segmented
+                  legend="Show goals as"
+                  name="view"
+                  options={VIEW_OPTIONS}
+                  value={view}
+                  onChange={(next) => setParams(next === 'week' ? { view: 'week' } : {}, { replace: true })}
+                />
+              </div>
+            )}
+            {narrow && (
+              <Link className="button button-main" to={listLink('/plan')} state={{ draft: {}, keep: true }}>
+                <Plus size={17} aria-hidden="true" />
+                New goal
+              </Link>
+            )}
+          </header>
           {data.goals.length === 0 && (
             <p className="plan-empty">The goals you add are listed here. Add as many as you like.</p>
           )}
           {view === 'week' ? (
             <WeekBoard goals={data.goals} today={today} weekStart={weekStart} goalId={goalId} />
           ) : (
-            groupGoals(data.goals, today, weekStart).map((group) => (
-              <section key={group.key} aria-labelledby={`plan-${group.key}`}>
-                <h2 id={`plan-${group.key}`}>{group.name}</h2>
-                <ul>
-                  {group.goals.map((item) => (
-                    <li key={item.id}>
-                      <Link
-                        className="plan-item"
-                        to={`/plan/${item.id}`}
-                        aria-current={item.id === goalId ? 'true' : undefined}
-                      >
-                        {group.key !== 'past' && (
-                          <Ring {...progressOf(item, rangeNow(item), data.log, today)} size={40} />
-                        )}
-                        <span className="plan-item-text">
-                          <span className="plan-item-aim">{item.aim}</span>
-                          <span className="plan-item-asks">{asksOf(item, group.key)}</span>
-                          {item.details && <span className="plan-item-details">{item.details}</span>}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+            groupGoals(data.goals, today, weekStart).map(({ key, name, goals }) => (
+              <PlanGroup key={key} kind={key} name={name} goals={goals} goalId={goalId} />
             ))
           )}
+        </div>
+
+        <div className="plan-form panel" ref={formArea} hidden={narrow && !formOpen}>
+          {narrow && data.goals.length > 0 && (
+            <Link className="plan-back" to={listLink('/plan')}>
+              <ArrowLeft size={17} aria-hidden="true" />
+              All goals
+            </Link>
+          )}
+          {form}
         </div>
       </div>
 

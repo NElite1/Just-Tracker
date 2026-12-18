@@ -1,4 +1,4 @@
-import { FileDown } from 'lucide-react'
+import { FileDown, HardDriveDownload } from 'lucide-react'
 import { reminderDue, saveBackup, snoozeReminder, useLastSaved } from '../../data/backupFile.js'
 import { syncDue, useDevices } from '../../data/devices.js'
 import { useStore } from '../../data/useStore.js'
@@ -18,7 +18,8 @@ export function SaveReminder() {
   if (!due) return null
 
   return (
-    <section className="save-reminder" aria-labelledby="save-reminder-title">
+    <section className="notice" aria-labelledby="save-reminder-title">
+      <HardDriveDownload size={20} aria-hidden="true" />
       <div>
         <h2 id="save-reminder-title">
           {due.never ? 'Keep a copy of your data' : `Last saved to a file ${plural(due.days, 'day')} ago`}

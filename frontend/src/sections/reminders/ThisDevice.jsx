@@ -21,7 +21,7 @@ export function ThisDevice() {
   }
 
   return (
-    <section id="this-device" aria-labelledby="this-device-title">
+    <section id="this-device" className="panel" aria-labelledby="this-device-title">
       <h2 id="this-device-title">This device</h2>
       {demo ? (
         <p className="field-hint">Reminders are off in the example.</p>

@@ -40,6 +40,24 @@ export function addDays(key, count) {
   return toKey(new Date(year, month - 1, day + count))
 }
 
+const daysBetween = (from, to) => Math.round((Date.UTC(...utcParts(to)) - Date.UTC(...utcParts(from))) / 86_400_000)
+const utcParts = (key) => {
+  const [year, month, day] = parts(key)
+  return [year, month - 1, day]
+}
+
+/**
+ * How far into a running period today is: { day: 5, days: 7, share: 0.71 } on
+ * the Friday of a week that starts on Monday. Null for a single day, and for
+ * periods that are over or still ahead.
+ */
+export function placeIn(range, today) {
+  if (range.start === range.end || today < range.start || today > range.end) return null
+  const day = daysBetween(range.start, today) + 1
+  const days = daysBetween(range.start, range.end) + 1
+  return { day, days, share: day / days }
+}
+
 /** The first and last day of the day, week, month or year that contains `key`. */
 export function rangeOf(period, key, weekStart = 'monday') {
   const [year, month, day] = parts(key)
@@ -91,6 +109,8 @@ export const formatFullDay = (key) => fullDay.format(fromKey(key))
 export const formatDate = (key) => plainDay.format(fromKey(key))
 export const formatMonth = (key) => monthAndYear.format(fromKey(key))
 export const monthName = (month) => shortMonth.format(new Date(2026, month, 1)).slice(0, 3)
+/** "December" from a day or from "2026-12". */
+export const monthLong = (key) => longMonth.format(fromKey(`${key.slice(0, 7)}-01`))
 export const weekdayName = (key) => shortWeekday.format(fromKey(key))
 
 // Weekdays as numbers, the way Date.getDay counts them: 0 is Sunday. 4 January
@@ -128,7 +148,7 @@ export function nameOfRange(period, range, today) {
 /** The dates a period covers: "Monday 14 December", "14 to 20 December", "December", "2026". */
 export function datesOfRange(period, range) {
   if (period === 'day') return dayWithWeekday.format(fromKey(range.start))
-  if (period === 'month') return longMonth.format(fromKey(range.start))
+  if (period === 'month') return monthLong(range.start)
   if (period === 'year') return range.start.slice(0, 4)
   const sameMonth = range.start.slice(0, 7) === range.end.slice(0, 7)
   const start = sameMonth ? String(fromKey(range.start).getDate()) : dayAndMonth.format(fromKey(range.start))

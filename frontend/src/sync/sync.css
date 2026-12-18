@@ -12,22 +12,29 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
-  background: none;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--lane);
   color: var(--ink);
   text-align: left;
   cursor: pointer;
+  transition:
+    scale var(--quick) var(--ease-out),
+    background-color var(--quick);
 }
 
 .sync-way:hover {
   background: var(--raised);
 }
 
+.sync-way:active {
+  scale: 0.98;
+}
+
 .sync-way svg {
   flex: none;
-  color: var(--violet-text);
+  color: var(--week);
 }
 
 .sync-way > span {
@@ -44,12 +51,12 @@
 }
 
 .sync-code {
-  padding: 18px 0;
-  border-radius: var(--radius-l);
-  background: var(--raised);
+  padding: 20px 0;
+  border-radius: 14px;
+  background: var(--week-soft);
   color: var(--ink);
   font-size: clamp(1.75rem, 10vw, 2.5rem);
-  font-weight: 650;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
   text-align: center;
@@ -76,7 +83,7 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--violet-text);
+  background: var(--week);
   animation: sync-dot 1.2s ease-in-out infinite alternate;
 }
 
@@ -97,8 +104,8 @@
   justify-items: start;
   gap: 6px;
   padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-m);
+  background: var(--lane);
 }
 
 .qr {
@@ -110,7 +117,7 @@
 .scanner {
   width: 100%;
   max-height: 50vh;
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-m);
   background: #000;
   object-fit: contain;
 }
@@ -128,7 +135,7 @@
 
 .sync-from svg {
   flex: none;
-  color: var(--violet-text);
+  color: var(--week);
 }
 
 .sync-changes {
@@ -144,8 +151,8 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  border: 1px solid var(--bad-text);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-m);
+  background: var(--bad-lane);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -153,15 +160,15 @@
 .sync-warning svg {
   flex: none;
   margin-top: 3px;
-  color: var(--bad-text);
+  color: var(--bad);
 }
 
 .sync-names {
   display: grid;
   gap: 10px;
   padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-m);
+  background: var(--lane);
   overflow-wrap: anywhere;
 }
 

@@ -1,64 +1,73 @@
 .profile {
-  max-width: 900px;
+  max-width: 1120px;
 }
 
 .about,
 .devices,
 .share {
-  scroll-margin-top: 24px;
+  scroll-margin-top: 20px;
+}
+
+.about {
+  padding: 26px 28px;
 }
 
 .photo {
   display: grid;
   flex: none;
   place-items: center;
-  width: 168px;
-  height: 168px;
-  border-radius: 24px;
+  width: 156px;
+  height: 156px;
+  border-radius: 28px;
   object-fit: cover;
 }
 
 .photo-empty {
-  background: var(--raised);
-  color: var(--ink-3);
+  background: var(--month-soft);
+  color: var(--month);
 }
 
 .about-view {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 32px;
+  align-items: center;
+  gap: 30px;
 }
 
 .about-view h1 {
-  margin-top: 4px;
   overflow-wrap: anywhere;
+  font-size: var(--text-2xl);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
 }
 
 .facts {
-  display: grid;
-  gap: 2px;
-  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 24px;
+  margin-top: 8px;
 }
 
 .facts > div {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 
 .facts dt {
-  min-width: 60px;
   color: var(--ink-3);
 }
 
 .bio {
   max-width: 66ch;
-  margin-top: 14px;
+  margin-top: 12px;
+  color: var(--ink-2);
   overflow-wrap: anywhere;
   white-space: pre-line;
 }
 
 .about-view .button {
-  margin-top: 20px;
+  margin-top: 18px;
 }
 
 .profile-form {
@@ -93,24 +102,33 @@
   width: 220px;
 }
 
+/* ---- Devices and the data file, side by side when there is room ---- */
+
+.profile-parts {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+@container page (min-width: 820px) {
+  .profile-parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .devices,
 .share {
   display: grid;
   justify-items: start;
   gap: 14px;
-  margin-top: 56px;
-  padding-top: 32px;
-  border-top: 1px solid var(--line);
+  padding: 24px 28px 26px;
 }
 
 .devices h2,
 .share h2 {
-  font-size: var(--text-lg);
-}
-
-.devices > p,
-.share > p {
-  max-width: 66ch;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
 }
 
 .devices > p:not(.field-hint),
@@ -142,11 +160,10 @@
   display: grid;
   justify-items: start;
   gap: 10px;
-  width: min(100%, 66ch);
-  margin-top: 8px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
+  width: 100%;
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
 }
 
 .linked-file h3 {
@@ -156,13 +173,14 @@
 .linked-file p:not(.field-error) {
   color: var(--ink-2);
   font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }
 
 .device-list {
-  width: min(100%, 66ch);
+  display: grid;
+  gap: 6px;
+  width: 100%;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-l);
   list-style: none;
 }
 
@@ -170,16 +188,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  padding: 12px 16px;
-}
-
-.device-list li + li {
-  border-top: 1px solid var(--line);
+  gap: 8px;
+  padding: 12px 12px 12px 18px;
+  border-radius: var(--radius-m);
+  background: var(--lane);
 }
 
 .device-list li > div:first-child {
-  flex: 1 1 12rem;
+  flex: 1 1 10rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -194,10 +210,16 @@
 }
 
 /* A phone: the photo above the name, not beside it. */
-@container page (max-width: 520px) {
+@container page (max-width: 560px) {
+  .about,
+  .devices,
+  .share {
+    padding: 20px 18px;
+  }
+
   .about-view {
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: 18px;
   }
 
   .profile-form {
@@ -206,7 +228,13 @@
   }
 
   .about-view .photo {
-    width: 112px;
-    height: 112px;
+    width: 104px;
+    height: 104px;
+    border-radius: 24px;
+  }
+
+  .profile-parts {
+    gap: 10px;
+    margin-top: 10px;
   }
 }

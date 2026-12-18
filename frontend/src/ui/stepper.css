@@ -1,3 +1,4 @@
+/* The buttons take a little ink onto the color of the lane they stand on. */
 .stepper {
   display: flex;
   align-items: center;
@@ -5,27 +6,54 @@
   flex: none;
 }
 
+.stepper .icon-button {
+  width: 38px;
+  height: 38px;
+  background: color-mix(in srgb, var(--ink) 10%, var(--ground, var(--panel)));
+  color: var(--ink);
+}
+
+.stepper .icon-button:hover:enabled {
+  background: color-mix(in srgb, var(--ink) 20%, var(--ground, var(--panel)));
+}
+
+/* Nothing to take away today: it keeps its place and comes back with the first plus. */
+.stepper .icon-button:disabled {
+  opacity: 0;
+}
+
 .stepper-input {
-  min-width: 44px;
-  height: 32px;
+  min-width: 46px;
+  height: 38px;
   padding: 0 4px;
   border: 1px solid transparent;
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-s);
   background: transparent;
-  font-weight: 600;
+  font-weight: 650;
   text-align: center;
   transition:
-    background-color 120ms,
-    border-color 120ms;
+    background-color var(--quick),
+    border-color var(--quick);
 }
 
 .stepper-input:hover {
-  border-color: var(--control-line);
+  border-color: color-mix(in srgb, var(--ink) 35%, transparent);
 }
 
 .stepper-input:focus-visible {
-  border-color: var(--blue);
-  outline: 1px solid var(--blue);
+  border-color: var(--focus);
+  outline: 1px solid var(--focus);
   outline-offset: 0;
   background: var(--field);
+}
+
+@media (pointer: coarse) {
+  .stepper .icon-button,
+  .stepper-input {
+    height: 44px;
+  }
+
+  .stepper .icon-button {
+    width: 42px;
+  }
 }

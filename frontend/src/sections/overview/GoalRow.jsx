@@ -3,12 +3,13 @@ import { Link } from 'react-router'
 import { isSimple, stepFor, toPercent } from '../../lib/progress.js'
 import { describeGoal, formatNumber } from '../../lib/text.js'
 import { GoalStepper } from '../../ui/GoalStepper.jsx'
-import { Ring } from '../../ui/Ring.jsx'
+import { Lane } from '../../ui/Lane.jsx'
+import { Mark } from '../../ui/Mark.jsx'
 
 const STATES = { idle: 'not started', progress: 'in progress', done: 'reached', missed: 'missed' }
 
-/** One goal: its circle, what it asks for, and the controls to log progress. */
-export function GoalRow({ goal, amount, number, share, state, dayAmount, large, onStep, onTotal }) {
+/** One goal as a lane that fills: how far it has come, what it asks for, and the controls to log progress. */
+export function GoalRow({ goal, amount, number, share, state, now, behind, dayAmount, onStep, onTotal }) {
   const simple = isSimple(goal, number)
   const step = stepFor(number)
   const percent = toPercent(share)
@@ -18,21 +19,25 @@ export function GoalRow({ goal, amount, number, share, state, dayAmount, large, 
   const checkText = state === 'done' ? 'Done' : 'Mark done'
 
   return (
-    <li className="goal-row" data-state={state}>
+    <li className="goal-row lane" data-state={state}>
+      <Lane share={share} now={now} behind={behind} />
+
       {/* A shortcut for the pointer. The buttons at the end do the same for everyone. */}
       <button
         type="button"
-        className="goal-ring"
+        className="goal-mark"
         tabIndex={-1}
         aria-hidden="true"
         disabled={doneElsewhere}
         title={simple ? (dayAmount ? 'Not done after all' : 'Mark as done') : `Add ${formatNumber(step)}`}
+        // Pressing it leaves the focus where it was, as nothing here can hold it.
+        onMouseDown={(event) => event.preventDefault()}
         onClick={simple ? toggle : () => onStep(step)}
       >
-        <Ring share={share} state={state} size={large ? 54 : 46} />
+        <Mark share={share} state={state} simple={simple} />
       </button>
 
-      <div>
+      <div className="goal-text">
         <Link className="goal-aim" to={`/plan/${goal.id}`}>
           {goal.aim}
         </Link>
@@ -46,7 +51,7 @@ export function GoalRow({ goal, amount, number, share, state, dayAmount, large, 
             </span>
           )}
           {describeGoal(goal, number)}
-          <span className="visually-hidden">{`, ${percent}%, ${STATES[state]}`}</span>
+          <span className="visually-hidden">{`, ${percent}%, ${STATES[state]}${behind ? ', behind so far' : ''}`}</span>
         </p>
         {goal.details && <p className="goal-details">{goal.details}</p>}
       </div>
@@ -55,14 +60,14 @@ export function GoalRow({ goal, amount, number, share, state, dayAmount, large, 
         <button
           type="button"
           className="button goal-check"
-          aria-pressed={state === 'done'}
-          aria-label={`${checkText}: ${goal.aim}`}
+          data-done={state === 'done' || undefined}
+          aria-label={`${checkText}: ${goal.aim}${state === 'done' && !doneElsewhere ? ', press to take it back' : ''}`}
           disabled={doneElsewhere}
           title={doneElsewhere ? 'Done on another day. Pick that day to change it.' : undefined}
           onClick={toggle}
         >
-          <Check size={16} aria-hidden="true" />
-          {checkText}
+          <Check size={17} strokeWidth={2.5} aria-hidden="true" />
+          <span>{checkText}</span>
         </button>
       ) : (
         <GoalStepper

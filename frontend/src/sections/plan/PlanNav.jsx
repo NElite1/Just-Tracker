@@ -26,6 +26,7 @@ export function PlanNav() {
             <button
               type="button"
               className="sidebar-item tree-folder"
+              data-period={key === 'date' ? 'day' : key}
               aria-expanded={!closed[key]}
               onClick={() => setClosed((now) => ({ ...now, [key]: !now[key] }))}
             >

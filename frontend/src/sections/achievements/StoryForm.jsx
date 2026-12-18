@@ -71,7 +71,7 @@ export function StoryForm({ story, draft, kept = {}, today, onSave, onCancel, on
   }
 
   return (
-    <form className="story-form" onSubmit={submit} noValidate aria-label={story ? 'Change story' : 'New story'}>
+    <form className="story-form panel" onSubmit={submit} noValidate aria-label={story ? 'Change story' : 'New story'}>
       <div className="story-form-top">
         <div className="field">
           <label className="field-label" htmlFor={`${id}-title`}>

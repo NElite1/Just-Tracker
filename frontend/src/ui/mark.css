@@ -1,0 +1,95 @@
+.mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+}
+
+.mark > * {
+  grid-area: 1 / 1;
+}
+
+.mark svg {
+  width: 28px;
+  height: 28px;
+  overflow: visible;
+}
+
+.mark-percent {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  transition:
+    opacity 160ms,
+    scale 200ms var(--ease-out);
+}
+
+.mark[data-state='idle'] .mark-percent {
+  color: var(--ink-2);
+  font-weight: 550;
+}
+
+.mark[data-state='done'] .mark-percent {
+  opacity: 0;
+  scale: 0.6;
+}
+
+.mark-circle {
+  fill: none;
+  stroke: var(--control-line);
+  stroke-width: 2;
+}
+
+.mark:not([data-simple]) .mark-circle,
+.mark[data-state='done'] .mark-circle {
+  opacity: 0;
+}
+
+.mark[data-state='missed'] .mark-circle,
+.mark-cross {
+  stroke: var(--bad);
+}
+
+.mark-cross {
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.mark[data-state='missed'][data-simple] .mark-cross {
+  opacity: 1;
+}
+
+.mark-disc {
+  fill: var(--good);
+  scale: 0;
+  transform-origin: center;
+  transition: scale 180ms var(--ease-out);
+}
+
+.mark-check {
+  fill: none;
+  stroke: var(--on-good);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+/* The lane arrives first, then the disc, then the check is drawn. */
+.mark[data-state='done'] .mark-disc {
+  scale: 1;
+  transition: scale 380ms var(--ease-out) 180ms;
+}
+
+.mark[data-state='done'] .mark-check {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 240ms ease-out 320ms,
+    opacity 1ms 320ms;
+}

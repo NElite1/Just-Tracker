@@ -129,8 +129,10 @@ page for users is `frontend/dist/index.html`.
 
 ## How progress is counted
 
-- **A goal's circle** is what you logged in its period, divided by its number. Orange is under way, green is reached, red
-  means the period ended first.
+- **A goal's lane** fills from the left: what you logged in its period, divided by its number. Orange is under way, green
+  is reached, red means the period ended first.
+- **The two short "Now" marks** on a week, month or year goal show how much of that time has passed. When a goal has come
+  less far than the days before today, the stretch up to now is tinted: that much is still to be caught up with.
 - **A day's cell** is the average of that day's daily goals: 5 of 8 glasses counts as 63%. Work on a longer goal alone
   gives the lightest green, so an active day is never empty.
 - **The past stays true.** A changed number counts from the current period on. Stopping a goal keeps what you did.
@@ -139,6 +141,18 @@ page for users is `frontend/dist/index.html`.
   16 December). A weekday aim counts only on its weekdays, so other days are not marked down for it.
 - **A one-date aim can be moved once.** If its day passes undone, Overview offers to do it today or on a picked day.
   After one move it stays put.
+
+## The colors
+
+Every color says one thing, the same by day and by night:
+
+- **When:** today is sky blue, the week blue, the month violet, the year pink.
+- **How it goes:** green is done, orange is under way, red is missed or deleted. Buttons are plum, so green is only ever
+  something you did.
+- **What part of life:** finance, nutrition, sport, education and family have their own color, on their own pages only.
+
+They are all in `frontend/src/styles/tokens.css`. [DESIGN.md](DESIGN.md) holds the rules for adding something new, and
+[PRODUCT.md](PRODUCT.md) says who the app is for and what it must never do.
 
 ## Where things are
 
@@ -157,7 +171,7 @@ frontend/
     reminders/           what reminds when, what it says, and what the buttons on a notification do
     sync/                connecting two devices by code or QR, what they say to each other, the sync dialog
     shell/               navbar, both sidebars, settings, logo, welcome, installing, updates
-    ui/                  parts used by several sections: circle, dialog, message
+    ui/                  parts used by several sections: lane, check mark, dialog, message
     sections/            overview, plan, trackers, achievements, profile, reminders, check
 ```
 

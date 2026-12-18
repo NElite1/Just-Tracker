@@ -6,6 +6,7 @@ import { useOpenFile } from '../sections/profile/OpenFile.jsx'
 import { canSync, openSync } from '../sync/session.js'
 import { InstallButton } from './InstallButton.jsx'
 import { Logo } from './Logo.jsx'
+import { YearArt } from './YearArt.jsx'
 import './welcome.css'
 
 /**
@@ -31,13 +32,17 @@ export function Welcome({ onDone }) {
   return (
     <main className="welcome" id="main" tabIndex={-1}>
       <div className="welcome-inner">
-        <Logo />
-        <h1>Welcome</h1>
-        <p className="welcome-lead">
-          Plan goals for each day, week, month and year, log what you did, and watch your year turn green.
-        </p>
+        <header className="welcome-head">
+          <Logo />
+          <YearArt />
+          <h1>Welcome</h1>
+          <p className="welcome-lead">
+            Plan goals for each day, week, month and year, log what you did, and watch your year turn green.
+          </p>
+        </header>
 
-        <form className="welcome-card" onSubmit={start} aria-labelledby="welcome-new">
+        <div className="welcome-ways">
+        <form className="welcome-card panel" onSubmit={start} aria-labelledby="welcome-new">
           <h2 id="welcome-new">New here</h2>
           <label className="field-label" htmlFor={nameId}>
             Your name
@@ -57,9 +62,9 @@ export function Welcome({ onDone }) {
           </button>
         </form>
 
-        <section className="welcome-card" aria-labelledby="welcome-back">
+        <section className="welcome-card panel" aria-labelledby="welcome-back">
           <h2 id="welcome-back">Already use Just-Tracker?</h2>
-          <p>Copy everything from your other device over the same Wi-Fi, or open the file you saved there in Profile.</p>
+          <p>Copy everything from your other device over the same <span className="keep">Wi-Fi</span>, or open the file you saved there in Profile.</p>
           <div className="button-row">
             {canSync() && (
               <button type="button" className="button" onClick={() => openSync()}>
@@ -100,6 +105,7 @@ export function Welcome({ onDone }) {
           <a className="button button-quiet" href={`${window.location.pathname}?demo`}>
             Look around first
           </a>
+        </div>
         </div>
       </div>
       {dialog}

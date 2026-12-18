@@ -7,6 +7,7 @@ import { isPast } from '../../lib/progress.js'
 import { describeWeekdays } from '../../lib/text.js'
 import { OwnReminders } from './OwnReminders.jsx'
 import { ThisDevice } from './ThisDevice.jsx'
+import { TodayLine } from './TodayLine.jsx'
 import './reminders.css'
 
 const TIMES = {
@@ -31,10 +32,11 @@ export function Reminders() {
 
   return (
     <div className="page reminders">
-      <h1 className="page-title">Reminders</h1>
+      <h1 className="page-title page-head">Reminders</h1>
+      <TodayLine />
       <ThisDevice />
 
-      <section id="app-times" aria-labelledby="app-times-title">
+      <section id="app-times" className="panel" aria-labelledby="app-times-title">
         <h2 id="app-times-title">From the app</h2>
         <ul className="reminder-list">
           {APP_TIMES.map((key) => {
@@ -65,7 +67,7 @@ export function Reminders() {
 
       <OwnReminders />
 
-      <section id="goal-times" aria-labelledby="goal-times-title">
+      <section id="goal-times" className="panel" aria-labelledby="goal-times-title">
         <h2 id="goal-times-title">Goals with a time</h2>
         {timed.length > 0 ? (
           <ul className="reminder-list">
@@ -73,7 +75,7 @@ export function Reminders() {
               <li key={goal.id}>
                 <b className="reminder-time">{goal.remindAt}</b>
                 <div>
-                  <Link className="goal-aim" to={`/plan/${goal.id}`}>
+                  <Link className="reminder-goal" to={`/plan/${goal.id}`}>
                     {goal.aim}
                   </Link>
                   {goal.weekdays && <p>Every {describeWeekdays(goal.weekdays)}</p>}

@@ -16,7 +16,7 @@ export function Profile() {
 
   return (
     <div className="page profile">
-      <section id="about-me" className="about" aria-labelledby="about-title">
+      <section id="about-me" className="about panel" aria-labelledby="about-title">
         {editing || isEmpty ? (
           <>
             <h1 id="about-title" className="page-title">
@@ -66,9 +66,11 @@ export function Profile() {
         )}
       </section>
 
-      <Devices />
-      {/* An opened file brings its own profile, so a form with the old one closes. */}
-      <Share onOpened={() => setEditing(false)} />
+      <div className="profile-parts">
+        <Devices />
+        {/* An opened file brings its own profile, so a form with the old one closes. */}
+        <Share onOpened={() => setEditing(false)} />
+      </div>
     </div>
   )
 }

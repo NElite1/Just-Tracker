@@ -148,7 +148,140 @@ describe('Overview', () => {
   })
 })
 
+describe('the week above the goals of the day', () => {
+  const week = () => within(screen.getByRole('group', { name: 'Pick a day' }))
+
+  it('says how each day went, and a tap on one shows its goals', async () => {
+    const { user, storage } = await start({ goals: [sugar, water], log: { [yesterday]: { sugar: 1, water: 4 } } })
+    expect(week().getByRole('button', { name: /10 June 2026/ })).toHaveAttribute('aria-pressed', 'true')
+    const before = week().getByRole('button', { name: /9 June 2026, 75%, 1 of 2 daily goals done/ })
+    // Tomorrow can't be logged yet.
+    expect(week().getByRole('button', { name: /11 June 2026/ })).toBeDisabled()
+
+    await user.click(before)
+    expect(before).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(/What you log now counts for Tuesday,? 9 June/)).toBeVisible()
+    await user.click(rowOf('Drink water').getByRole('button', { name: 'Add 1' }))
+    expect(storage.peek().log[yesterday].water).toBe(5)
+  })
+
+  it('goes back a week at a time, to the first one with goals, and never past today', async () => {
+    const { user } = await start({ goals: [water] })
+    const back = () => week().getByRole('button', { name: 'Week before' })
+    const on = () => week().getByRole('button', { name: 'Week after' })
+    expect(on()).toBeDisabled()
+    await user.click(back())
+    expect(week().getByRole('button', { name: /3 June 2026/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(back()).toBeDisabled()
+    await user.click(on())
+    expect(week().getByRole('button', { name: /10 June 2026/ })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('marks how much of a week, month or year is behind, and says it in words', async () => {
+    await start({ goals: [trip] })
+    const year = screen.getByRole('region', { name: 'This year' })
+    expect(within(year).getByText('2026, day 161 of 365')).toBeVisible()
+    expect(year.querySelector('.lane-now').style.getPropertyValue('--now')).toBe(String(161 / 365))
+    // Nothing done by June: the lane shows the time to catch up with, and the row says it.
+    expect(year.querySelector('.lane-gap')).toBeInTheDocument()
+    expect(within(year).getByText(', 0%, not started, behind so far')).toBeInTheDocument()
+  })
+
+  it('is not behind once enough is done', async () => {
+    await start({ goals: [trip], log: { [today]: { trip: 1 } } })
+    const year = screen.getByRole('region', { name: 'This year' })
+    expect(year.querySelector('.lane-gap')).toBeNull()
+    expect(within(year).getByText(', 50%, in progress')).toBeInTheDocument()
+  })
+})
+
+describe('in a phone’s window', () => {
+  beforeEach(() => {
+    localStorage.setItem('just-tracker-sidebar-left', JSON.stringify({ open: false, width: 248 }))
+    vi.stubGlobal('matchMedia', (query) => ({
+      matches: Number(/max-width: (\d+)px/.exec(query)?.[1] ?? 0) >= 390,
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('starts with the goals of the day, and the year comes after', async () => {
+    await start({ goals: [water, trip] })
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)
+    expect(titles.indexOf('Today')).toBeGreaterThan(-1)
+    expect(titles.indexOf('Today')).toBeLessThan(titles.indexOf('2026'))
+    expect(titles.indexOf('2026')).toBeLessThan(titles.indexOf('This year'))
+  })
+
+  it('shows the list in Plan, opens the form on its own, and comes back once a goal is in', async () => {
+    const { user, storage } = await start({ goals: [water] }, '#/plan')
+    const list = await screen.findByRole('heading', { name: 'Plan', level: 1 })
+    expect(screen.getByLabelText('Aim')).not.toBeVisible()
+
+    await user.click(screen.getByRole('link', { name: 'New goal' }))
+    expect(screen.getByLabelText('Aim')).toBeVisible()
+    expect(screen.getByLabelText('Aim')).toHaveFocus()
+    expect(list).not.toBeVisible()
+    await user.keyboard('Stre')
+
+    // A look at the list loses nothing.
+    await user.click(screen.getByRole('link', { name: 'All goals' }))
+    expect(list).toBeVisible()
+    expect(document.getElementById('main')).toHaveFocus()
+    await user.click(screen.getByRole('link', { name: 'New goal' }))
+    expect(screen.getByLabelText('Aim')).toHaveValue('Stre')
+    await user.type(screen.getByLabelText('Aim'), 'tch')
+    await user.click(screen.getByRole('button', { name: 'Add goal' }))
+    expect(storage.peek().goals[1]).toMatchObject({ aim: 'Stretch' })
+    expect(screen.getByRole('heading', { name: 'Plan', level: 1 })).toBeVisible()
+    expect(await screen.findByText('Added: Stretch')).toBeVisible()
+
+    await user.click(screen.getByRole('button', { name: 'Add another' }))
+    expect(screen.getByLabelText('Aim')).toBeVisible()
+    expect(screen.getByLabelText('Aim')).toHaveValue('')
+  })
+
+  it('takes the sidebar off the page once something in it is picked, not when a folder opens', async () => {
+    const { user } = await start({ goals: [water] }, '#/plan')
+    const bar = document.getElementById('sidebar-left')
+    await user.click(screen.getByRole('button', { name: 'Section sidebar' }))
+    await user.click(within(bar).getByRole('button', { name: /Daily/ }))
+    expect(bar.hidden).toBe(false)
+    await user.click(within(bar).getByRole('button', { name: /Daily/ }))
+    await user.click(within(bar).getByRole('link', { name: 'Drink water' }))
+    expect(bar.hidden).toBe(true)
+    expect(screen.getByRole('heading', { name: 'Change goal' })).toBeVisible()
+  })
+})
+
 describe('Plan', () => {
+  it('gives a score only to goals that are asked for today, and past ones keep how they ended', async () => {
+    const one = (aim, fields) => ({ ...createGoal({ aim, period: 'day', number: 1, startsOn: addDays(today, -7), ...fields }), id: aim })
+    const goals = [
+      one('Every day'),
+      one('On Wednesdays', { weekdays: [3] }),
+      one('On Mondays', { weekdays: [1] }),
+      one('Tomorrow', { repeats: false, startsOn: addDays(today, 1) }),
+      one('Kept', { repeats: false, startsOn: yesterday }),
+      one('Forgotten', { repeats: false, startsOn: yesterday }),
+      { ...one('Given up'), stoppedOn: yesterday },
+    ]
+    await start({ goals, log: { [yesterday]: { Kept: 1 } } }, '#/plan')
+    const list = await screen.findByRole('region', { name: 'Daily' })
+    const item = (aim) => within(list.parentElement).getByRole('link', { name: new RegExp(`^${aim}`) })
+    const scored = (aim) => Boolean(item(aim).querySelector('.lane-fill'))
+    expect(goals.map(({ aim }) => [aim, scored(aim), item(aim).dataset.state])).toEqual([
+      ['Every day', true, 'idle'],
+      ['On Wednesdays', true, 'idle'],
+      ['On Mondays', false, 'idle'],
+      ['Tomorrow', false, 'idle'],
+      ['Kept', true, 'done'],
+      ['Forgotten', true, 'missed'],
+      ['Given up', false, 'idle'],
+    ])
+  })
+
   it('locks the period once there is progress, and keeps past scores when the number changes', async () => {
     const { user, storage, container } = await start(
       { goals: [water], log: { [yesterday]: { water: 8 } } },

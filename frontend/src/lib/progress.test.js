@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rangeOf } from './dates.js'
+import { placeIn, rangeOf } from './dates.js'
 import {
   amountIn,
   appliesTo,
@@ -9,6 +9,7 @@ import {
   dayScore,
   firstDay,
   hasProgress,
+  isBehind,
   isPast,
   isSimple,
   missedAims,
@@ -31,6 +32,26 @@ const goal = (id, period, value, extra = {}) => ({
   startsOn: '2026-12-01',
   stoppedOn: null,
   ...extra,
+})
+
+describe('isBehind', () => {
+  const week = (day) => placeIn(rangeOf('week', day), day)
+
+  it('counts only the days before today, so nobody is late on the first day', () => {
+    expect(isBehind(0, week('2026-12-14'))).toBe(false)
+    expect(isBehind(0, week('2026-12-15'))).toBe(true)
+  })
+
+  it('compares with the time that has passed', () => {
+    // Friday: four of seven days are over.
+    expect(isBehind(1 / 2, week('2026-12-18'))).toBe(true)
+    expect(isBehind(4 / 7, week('2026-12-18'))).toBe(false)
+    expect(isBehind(1, week('2026-12-20'))).toBe(false)
+  })
+
+  it('says nothing about a single day or a period that is over', () => {
+    expect(isBehind(0, null)).toBe(false)
+  })
 })
 
 describe('progressOf', () => {

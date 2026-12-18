@@ -20,7 +20,7 @@ export function ComingUp() {
   if (days.length === 0) return null
 
   return (
-    <section className="coming-up" aria-labelledby="coming-up-title">
+    <section className="coming-up panel" aria-labelledby="coming-up-title">
       <h2 id="coming-up-title">Coming up</h2>
       <ol>
         {days.map(({ day, aims }) => (
