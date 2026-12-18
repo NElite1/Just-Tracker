@@ -5,11 +5,15 @@
      cool colors say WHEN        day is sky, week is blue, month is violet, year is orchid
      warm ones and green say HOW IT GOES
                                  green is done, amber is under way, red is missed or deleted
-     plum says WHAT IS PRESSED   buttons, switches and the picked choice, never green
+     ink says WHAT IS PRESSED    buttons, switches and the picked choice: near-black by day,
+                                 near-white by night, never green
+   Everything else is neutral gray, so the colors that mean something stand out.
 
    A hue has up to three steps: the name alone is text or a mark, `-soft` is a
-   quiet ground for it, and `-lane` is the fill of a goal's lane, under ink, with
-   `-front` as its leading edge.
+   quiet ground for it, and `-lane` is the fill of a goal's lane.
+   An amber lane is under way and shares the ink of the empty lane, so its
+   fill stays light by day and deep by night. A green or red lane is full and
+   solid, the same in both modes, and carries its own white ink (`--on-*-lane`).
    All of it was worked out in OKLCH and checked for contrast: text 4.5:1, marks 3:1. */
 
 :root {
@@ -30,57 +34,65 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --quick: 140ms;
 
-  /* The bar that holds the app together. It looks the same day and night. */
-  --nav: #2b2050;
-  --nav-deep: #241a45;
+  /* The bar that holds the app together: near-black, the same day and night. */
+  --nav: #202022;
+  --nav-deep: #19191b;
   --nav-ink: #ffffff;
-  --nav-ink-2: #c7c4dd;
+  --nav-ink-2: #c4c4c7;
   --nav-hover: rgb(255 255 255 / 0.1);
-  --nav-mark: #6fd4f5;
+  --nav-mark: #77d9ff;
+
+  /* Reached and missed: solid, with white ink, the same day and night. */
+  --good-lane: #057d38;
+  --on-good-lane: #ffffff;
+  --on-good-lane-2: #e3f6e6;
+  --bad-lane: #d31d22;
+  --bad-deep: #9e141e;
+  --on-bad-lane: #ffffff;
+  --on-bad-lane-2: #feebea;
 }
 
 :root[data-theme='night'] {
   color-scheme: dark;
 
-  --canvas: #0f0b1a;
-  --panel: #1a1428;
-  --raised: #28203b;
-  --field: #130d1f;
-  --lane: #261f39;
-  --lane-ink-2: #d5d2e1;
-  --ink: #f7f6fa;
-  --ink-2: #c0bccf;
-  --ink-3: #a39db6;
-  --line: #322b46;
-  --control-line: #7b7396;
-  --hover: rgb(247 246 250 / 0.07);
-  --pressed: rgb(247 246 250 / 0.13);
-  --picked: #d8d3ea;
-  --picked-hover: #efecfa;
-  --on-picked: #1b142a;
+  --canvas: #171719;
+  --panel: #1f1f21;
+  --raised: #2d2d30;
+  --field: #121214;
+  --lane: #2a2a2c;
+  --lane-ink-2: #e1e1e4;
+  --ink: #f6f6f9;
+  --ink-2: #c4c4c7;
+  --ink-3: #aaaaad;
+  --line: #353537;
+  --control-line: #7a7a7d;
+  --hover: rgb(246 246 249 / 0.07);
+  --pressed: rgb(246 246 249 / 0.13);
+  --picked: #e7e7ea;
+  --picked-hover: #fbfbfe;
+  --on-picked: #18181a;
 
   /* How it goes */
-  --good: #5ae8b3;
-  --good-lane: #05523a;
-  --on-good: #001c12;
-  --warm-lane: #803a05;
-  --warm-front: #a85b05;
-  --bad: #fe7b7a;
-  --bad-lane: #5f2528;
-  --bad-front: #b84d4e;
-  --fill-bad: #d2262f;
-  --fill-bad-hover: #bd1f28;
+  --good: #54dd7d;
+  --on-good: #0d371a;
+  --good-part: #046e30;
+  --warm-lane: #9c4803;
+  --warm-front: #e68101;
+  --bad: #ff6362;
+  --bad-soft: #501e1c;
+  --fill-bad: #d31d22;
+  --fill-bad-hover: #c2181d;
   --on-bad: #ffffff;
 
   /* When */
-  --day: #6fd4f5;
-  --day-soft: #133b4e;
-  --week: #7aaefb;
-  --week-soft: #1e3361;
-  --month: #bd9bf8;
-  --month-soft: #3f2a62;
-  --year: #f495d1;
-  --year-soft: #562545;
+  --day: #77d9ff;
+  --day-soft: #03435b;
+  --week: #8ab9ff;
+  --week-soft: #1c386e;
+  --month: #c7a8fe;
+  --month-soft: #44296a;
+  --year: #fd97d2;
+  --year-soft: #622344;
 
   /* Parts of life, only on the tracker pages, where nothing is done, late or missed */
   --finance: #5ed3d3;
@@ -94,65 +106,64 @@
   --family: #fd879f;
   --family-soft: #602331;
 
-  /* The year grid: ten steps of green, with a jump to the last, a full day. */
-  --heat-0: #2e2642;
-  --heat-off: #201a30;
-  --heat-1: #0e4333;
-  --heat-2: #145440;
-  --heat-3: #1b664e;
-  --heat-4: #22785c;
-  --heat-5: #298b6a;
-  --heat-6: #309e79;
-  --heat-7: #38b288;
-  --heat-8: #41c697;
-  --heat-9: #49dba6;
-  --heat-10: #66f4b9;
+  /* The year grid: nine steps of green, with a jump to the last, a full day. */
+  --heat-0: #313134;
+  --heat-off: #252527;
+  --heat-1: #1a4b28;
+  --heat-2: #1c582e;
+  --heat-3: #1e6534;
+  --heat-4: #20723a;
+  --heat-5: #218041;
+  --heat-6: #228e47;
+  --heat-7: #239c4d;
+  --heat-8: #23aa54;
+  --heat-9: #22b95b;
+  --heat-10: #4eed80;
 
-  --panel-edge: inset 0 0 0 1px rgb(247 246 250 / 0.035);
-  --shadow: 0 2px 6px rgb(4 3 12 / 0.4), 0 18px 44px rgb(4 3 12 / 0.6);
-  --knob: 0 1px 3px rgb(4 3 12 / 0.5);
+  --panel-edge: inset 0 0 0 1px rgb(246 246 249 / 0.04);
+  --shadow: 0 2px 6px rgb(0 0 0 / 0.4), 0 18px 44px rgb(0 0 0 / 0.55);
+  --knob: 0 1px 3px rgb(0 0 0 / 0.5);
 }
 
 :root[data-theme='day'] {
   color-scheme: light;
 
-  --canvas: #f2f1f9;
+  --canvas: #f4f4f7;
   --panel: #ffffff;
-  --raised: #e8e6f3;
+  --raised: #e7e7ea;
   --field: #ffffff;
-  --lane: #eeedf7;
-  --lane-ink-2: #504c62;
-  --ink: #1c182d;
-  --ink-2: #504c62;
-  --ink-3: #656177;
-  --line: #dfdeeb;
-  --control-line: #858199;
-  --hover: rgb(43 32 80 / 0.06);
-  --pressed: rgb(43 32 80 / 0.12);
-  --picked: #2b2050;
-  --picked-hover: #43347a;
+  --lane: #ededf0;
+  --lane-ink-2: #47474a;
+  --ink: #19191b;
+  --ink-2: #4f4f52;
+  --ink-3: #636365;
+  --line: #e2e2e5;
+  --control-line: #868688;
+  --hover: rgb(25 25 27 / 0.06);
+  --pressed: rgb(25 25 27 / 0.12);
+  --picked: #202022;
+  --picked-hover: #3d3d3f;
   --on-picked: #ffffff;
 
-  --good: #026d4f;
-  --good-lane: #a1eec9;
+  --good: #057836;
   --on-good: #ffffff;
-  --warm-lane: #ffcf7d;
-  --warm-front: #efa830;
-  --bad: #ba1d27;
-  --bad-lane: #fed1d0;
-  --bad-front: #ee8a86;
-  --fill-bad: #ba1d27;
-  --fill-bad-hover: #9e141e;
+  --good-part: #68e68a;
+  --warm-lane: #ffb757;
+  --warm-front: #d56402;
+  --bad: #c2181d;
+  --bad-soft: #ffe4e3;
+  --fill-bad: #d31d22;
+  --fill-bad-hover: #b7191c;
   --on-bad: #ffffff;
 
-  --day: #066790;
-  --day-soft: #c2ecfe;
-  --week: #2057c4;
-  --week-soft: #d2e2fe;
-  --month: #733cc4;
-  --month-soft: #e7dcff;
-  --year: #ac2680;
-  --year-soft: #fdd8ee;
+  --day: #006c97;
+  --day-soft: #a9e5fe;
+  --week: #1d54c1;
+  --week-soft: #c8dcfe;
+  --month: #773ac1;
+  --month-soft: #e0d2fe;
+  --year: #a82571;
+  --year-soft: #fecee4;
 
   --finance: #04686c;
   --finance-soft: #bdeeed;
@@ -165,22 +176,22 @@
   --family: #b61f52;
   --family-soft: #fed7dd;
 
-  --heat-0: #e9e7f3;
-  --heat-off: #f3f2f9;
-  --heat-1: #bef1d7;
-  --heat-2: #a9dfc5;
-  --heat-3: #94ceb2;
-  --heat-4: #7fbda1;
-  --heat-5: #6aac8f;
-  --heat-6: #559c7e;
-  --heat-7: #3e8c6d;
-  --heat-8: #257c5d;
-  --heat-9: #056b4e;
-  --heat-10: #024a36;
+  --heat-0: #e2e2e5;
+  --heat-off: #f0f0f3;
+  --heat-1: #ace0b6;
+  --heat-2: #9dd9a8;
+  --heat-3: #8dd19b;
+  --heat-4: #7dca8e;
+  --heat-5: #6dc281;
+  --heat-6: #5bbb74;
+  --heat-7: #48b366;
+  --heat-8: #31ab59;
+  --heat-9: #04a44b;
+  --heat-10: var(--good-lane);
 
-  --panel-edge: 0 0 0 1px rgb(43 32 80 / 0.05), 0 1px 2px rgb(43 32 80 / 0.04), 0 4px 14px rgb(43 32 80 / 0.04);
-  --shadow: 0 2px 6px rgb(43 32 80 / 0.1), 0 18px 44px rgb(43 32 80 / 0.2);
-  --knob: 0 1px 3px rgb(43 32 80 / 0.28);
+  --panel-edge: 0 0 0 1px rgb(25 25 27 / 0.05), 0 1px 2px rgb(25 25 27 / 0.04), 0 4px 14px rgb(25 25 27 / 0.04);
+  --shadow: 0 2px 6px rgb(25 25 27 / 0.1), 0 18px 44px rgb(25 25 27 / 0.2);
+  --knob: 0 1px 3px rgb(25 25 27 / 0.28);
 }
 
 /* Links, focus and what is picked share one blue. */
