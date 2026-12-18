@@ -147,8 +147,9 @@ page for users is `frontend/dist/index.html`.
 Every color says one thing, the same by day and by night:
 
 - **When:** today is sky blue, the week blue, the month violet, the year pink.
-- **How it goes:** green is done, orange is under way, red is missed or deleted. Buttons are plum, so green is only ever
-  something you did.
+- **How it goes:** green is done, orange is under way, red is missed or deleted. Green and red are solid, not pale. Buttons are
+  near-black (near-white at night), so green is only ever something you did.
+- **Everything else** is neutral gray, with a near-black bar in both modes.
 - **What part of life:** finance, nutrition, sport, education and family have their own color, on their own pages only.
 
 They are all in `frontend/src/styles/tokens.css`. [DESIGN.md](DESIGN.md) holds the rules for adding something new, and

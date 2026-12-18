@@ -44,13 +44,23 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--good-lane);
+  background: var(--good-part);
   translate: 0 calc((1 - var(--share)) * 100%);
   transition: translate 600ms var(--ease-out);
 }
 
+/* A full day is solid green with white ink, like a reached goal. */
+.week-tile[data-full] {
+  --ink: var(--on-good-lane);
+  --lane-ink-2: var(--on-good-lane-2);
+}
+
+.week-tile[data-full] .week-tile-fill {
+  background: var(--good-lane);
+}
+
 .week-tile-name {
-  color: var(--ink-2);
+  color: var(--lane-ink-2);
   font-size: var(--text-xs);
 }
 
@@ -58,14 +68,10 @@
   font-weight: 650;
 }
 
+/* Today is told by its sky outline. Its name stays in ink, as the green rises behind it. */
 .week-tile[aria-current] .week-tile-name {
-  color: var(--day);
-  font-weight: 650;
-}
-
-/* On a green ground the sky blue would fade: the name goes back to ink there. */
-.week-tile[aria-current][data-full] .week-tile-name {
   color: var(--ink);
+  font-weight: 650;
 }
 
 /* Outlines, because the fill would cover a shadow. */

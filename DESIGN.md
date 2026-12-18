@@ -22,13 +22,20 @@ Each color says one thing, the same by day and by night:
 | --- | --- | --- |
 | When | day sky `--day`, week blue `--week`, month violet `--month`, year pink `--year` | period marks, Now marks, the behind tint (`-soft`), today's tile, the week board |
 | How it goes | green `--good`, amber (`--warm-lane`, `--warm-front`), red `--bad` | lanes, check marks, the year grid (`--heat-*`), missed aims |
-| What is pressed | plum `--picked` (pale plum at night) | main buttons, switches, the picked choice |
+| What is pressed | ink `--picked`: near-black by day, near-white by night | main buttons, switches, the picked choice |
 | Part of life | `--finance`, `--nutrition`, `--sport`, `--education`, `--family` | the tracker pages only, where nothing is done, late or missed |
 
+- Green and red are solid and saturated, never pale. The owner asked for this on 2026-12-18.
 - Green is never a button. It only ever means something the person did.
-- The bar on top is plum `#2b2050` in both modes. The night ground is plum-tinted too (`--canvas` `#0f0b1a`).
-- A hue has up to three steps: the name is text or a mark, `-soft` a quiet ground for it, `-lane` the fill of a lane
-  under ink, `-front` its leading edge.
+- Everything that says nothing is neutral gray: no purple. The bar is near-black `#202022` in both modes, and the night
+  ground is a near-black that is not quite black (`--canvas` `#171719`).
+- A hue has up to three steps: the name is text or a mark, `-soft` a quiet ground for it, `-lane` the fill of a lane,
+  `-front` its leading edge.
+- A lane under way shares the ink of the empty lane, so its amber is light by day and deep by night. A reached lane is
+  solid green (`--good-lane`) and a missed one solid red (`--bad-lane`, with `--bad-deep` for what was done), the same in
+  both modes, with their own white ink (`--on-good-lane`, `--on-bad-lane`). On those, the check, cross, Now marks and
+  focus rings are drawn in that ink.
+- A day tile fills with light green (`--good-part`) and turns solid green once the day is full, like the year grid.
 - Contrast is checked for every pair in use: text 4.5:1, marks 3:1, in both modes.
 
 ## Shape and type

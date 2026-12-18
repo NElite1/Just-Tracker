@@ -145,6 +145,16 @@
   padding: 8px 10px 8px 4px;
 }
 
+/* The ink turns white together with the lane, not before it. */
+.goal-row,
+.goal-aim,
+.goal-asks,
+.goal-details,
+.goal-time,
+.goal-missed {
+  transition: color 300ms 120ms;
+}
+
 .goal-mark {
   align-self: stretch;
   padding: 0;

@@ -14,19 +14,40 @@
   background: var(--lane);
 }
 
+/* Reached: the whole lane is solid green. */
 .lane[data-state='done'] {
   --fill: var(--good-lane);
   --front: var(--good-lane);
   --ground: var(--good-lane);
+  --ink: var(--on-good-lane);
+  --ink-2: var(--on-good-lane-2);
 }
 
+/* Missed: solid red, even when nothing was done. What was done is a deeper red. */
 .lane[data-state='missed'] {
-  --fill: var(--bad-lane);
-  --front: var(--bad-front);
-  --ground: color-mix(in srgb, var(--bad-lane) 45%, var(--lane));
+  --fill: var(--bad-deep);
+  --front: var(--bad-deep);
+  --ground: var(--bad-lane);
+  --ink: var(--on-bad-lane);
+  --ink-2: var(--on-bad-lane-2);
 
-  /* Red even when nothing was done and there is no fill to carry it. */
   background: var(--ground);
+}
+
+/* A solid lane carries its own ink, and every mark on it is drawn in that ink:
+   the check, the cross, the Now marks and the picked outline. */
+.lane:is([data-state='done'], [data-state='missed']) {
+  --good: var(--ink);
+  --on-good: var(--ground);
+  --bad: var(--ink);
+  --hue: var(--ink);
+
+  color: var(--ink);
+}
+
+/* Focus rings inside the lane too. The lane's own ring is drawn outside it, so it stays blue. */
+.lane:is([data-state='done'], [data-state='missed']) > * {
+  --focus: var(--ink);
 }
 
 /* As wide as the lane and pushed back to the left, so its front edge can be drawn. */
