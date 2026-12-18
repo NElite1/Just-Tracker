@@ -13,7 +13,7 @@
   min-height: 100%;
 }
 
-/* The same plum as the bar the app opens with. */
+/* The same near-black as the bar the app opens with. */
 .welcome-head {
   display: grid;
   align-content: start;
@@ -53,28 +53,29 @@
 .year-art span {
   aspect-ratio: 1;
   border-radius: 22%;
-  background: var(--art, #3b2f66);
+  background: var(--art, #38383b);
   animation: year-art 700ms var(--ease-out) var(--delay) backwards;
 }
 
 /* One wave from January on, as if the year went by. */
 @keyframes year-art {
   from {
-    background: #3b2f66;
+    background: #38383b;
     scale: 0.6;
   }
 }
 
-.year-art [data-level='1'] { --art: #234a4e; }
-.year-art [data-level='2'] { --art: #20574f; }
-.year-art [data-level='3'] { --art: #1f6652; }
-.year-art [data-level='4'] { --art: #22785c; }
-.year-art [data-level='5'] { --art: #298b6a; }
-.year-art [data-level='6'] { --art: #309e79; }
-.year-art [data-level='7'] { --art: #38b288; }
-.year-art [data-level='8'] { --art: #41c697; }
-.year-art [data-level='9'] { --art: #49dba6; }
-.year-art [data-level='10'] { --art: #66f4b9; }
+/* The night year grid's greens, as the bar is dark in both modes. */
+.year-art [data-level='1'] { --art: #1a4b28; }
+.year-art [data-level='2'] { --art: #1c582e; }
+.year-art [data-level='3'] { --art: #1e6534; }
+.year-art [data-level='4'] { --art: #20723a; }
+.year-art [data-level='5'] { --art: #218041; }
+.year-art [data-level='6'] { --art: #228e47; }
+.year-art [data-level='7'] { --art: #239c4d; }
+.year-art [data-level='8'] { --art: #23aa54; }
+.year-art [data-level='9'] { --art: #22b95b; }
+.year-art [data-level='10'] { --art: #4eed80; }
 
 .welcome-ways {
   display: grid;

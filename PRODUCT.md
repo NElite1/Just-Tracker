@@ -49,6 +49,8 @@ the person's own devices: no account, no server, no tracking. Two devices mix th
 - Plain, short English without jargon. Buttons say what they do.
 - The owner allowed new and more detailed colors on 2026-12-18. The meaning of the colors stays: green is done, orange
   is under way, red is missed or deleted.
+- Also on 2026-12-18 the owner asked for solid, saturated colors instead of pale ones, at least green and red, and for
+  no purple: the bar, the night background and the main buttons are neutral near-black (near-white buttons by night).
 
 ## Evidence on Hand
 
