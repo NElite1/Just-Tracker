@@ -1,17 +1,31 @@
 /* A goal as a lane. The fill says how it goes: amber under way, green when
-   reached, red when its time ran out. */
+   reached, red when its time ran out. By night a reached lane glows softly and the
+   moving edge of the fill shines; by day both are a soft shadow in their color. */
 .lane {
   --fill: var(--warm-lane);
   --front: var(--warm-front);
   --ink-2: var(--lane-ink-2);
   /* What the buttons stand on. They are solid, so no edge or mark runs through them. */
   --ground: var(--lane);
+  --depth: var(--sheen-lane);
+  --edge-glow: var(--glow-front);
 
   position: relative;
   isolation: isolate;
   overflow: clip;
   border-radius: var(--radius-m);
   background: var(--lane);
+  transition: box-shadow 400ms 200ms;
+}
+
+/* Light from above, shade below: over the fill and the marks, under the words. */
+.lane::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--depth);
+  pointer-events: none;
 }
 
 /* Reached: the whole lane is solid green. */
@@ -21,6 +35,8 @@
   --ground: var(--good-lane);
   --ink: var(--on-good-lane);
   --ink-2: var(--on-good-lane-2);
+
+  box-shadow: var(--glow-good);
 }
 
 /* Missed: solid red, even when nothing was done. What was done is a deeper red. */
@@ -32,6 +48,7 @@
   --ink-2: var(--on-bad-lane-2);
 
   background: var(--ground);
+  box-shadow: var(--glow-bad);
 }
 
 /* A solid lane carries its own ink, and every mark on it is drawn in that ink:
@@ -41,6 +58,8 @@
   --on-good: var(--ground);
   --bad: var(--ink);
   --hue: var(--ink);
+  --depth: var(--sheen);
+  --edge-glow: transparent;
 
   color: var(--ink);
 }
@@ -57,11 +76,14 @@
   z-index: -1;
   border-right: 2px solid var(--front);
   background: var(--fill);
+  /* Only the light past the front edge shows: the lane clips the rest. */
+  box-shadow: 0 0 16px 1px var(--edge-glow);
   translate: calc((var(--share) - 1) * 100%) 0;
   transition:
     translate 600ms var(--ease-out),
     background-color 300ms 120ms,
-    border-color 300ms 120ms;
+    border-color 300ms 120ms,
+    box-shadow 300ms 120ms;
 }
 
 /* Nothing done yet: no edge peeking in from the left. */
@@ -92,6 +114,7 @@
     transparent 7px calc(100% - 7px),
     var(--hue) calc(100% - 7px)
   );
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--hue) var(--neon), transparent));
 }
 
 /* Kept inside the panel at both ends. */

@@ -51,6 +51,8 @@ the person's own devices: no account, no server, no tracking. Two devices mix th
   is under way, red is missed or deleted.
 - Also on 2026-12-18 the owner asked for solid, saturated colors instead of pale ones, at least green and red, and for
   no purple: the bar, the night background and the main buttons are neutral near-black (near-white buttons by night).
+- On 2026-12-19 the owner asked for a humble neon glow and gentle gradients for a feeling of volume, "not too much".
+  Claude chose the details while the owner slept: glow only by night and only on what is reached, moving or picked.
 
 ## Evidence on Hand
 

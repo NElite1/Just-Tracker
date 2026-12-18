@@ -118,8 +118,10 @@
   transition: color 400ms 200ms;
 }
 
+/* A full day: the percentage turns green, and by night it glows. */
 .goal-group[data-period='day'] .goal-group-count[data-full] strong {
   color: var(--good);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--good) var(--neon), transparent);
 }
 
 .goal-group[data-period='day'] .lanes,
@@ -229,15 +231,18 @@
 .goal-check {
   flex: none;
   border-color: transparent;
-  background: color-mix(in srgb, var(--ink) 10%, var(--ground));
+  background-color: color-mix(in srgb, var(--ink) 10%, var(--ground));
+  background-image: var(--sheen-key);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
 
 .goal-check:hover:enabled {
-  background: color-mix(in srgb, var(--ink) 20%, var(--ground));
+  background-color: color-mix(in srgb, var(--ink) 20%, var(--ground));
 }
 
 .goal-check[data-done] {
   background: transparent;
+  box-shadow: none;
 }
 
 .goal-check[data-done] svg {

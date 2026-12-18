@@ -18,8 +18,8 @@ import { useUpdateReady } from './update.js'
 import { Welcome } from './Welcome.jsx'
 import './shell.css'
 
-// In a narrow window an open sidebar covers the page, so there it starts hidden.
-const LEFT = { open: window.innerWidth > 900, width: 248 }
+// How they are in a wide window. In a narrow one both start closed, see useSidebar.
+const LEFT = { open: true, width: 248 }
 const RIGHT = { open: false, width: 296 }
 
 const PROBLEMS = {

@@ -59,6 +59,24 @@
   background: var(--good-lane);
 }
 
+/* The same light as a lane: from above, shade below, and a full day glows. */
+.week-tile:enabled::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--sheen-lane);
+  pointer-events: none;
+}
+
+.week-tile[data-full]::after {
+  background: var(--sheen);
+}
+
+.week-tile[data-full] {
+  box-shadow: var(--glow-good);
+}
+
 .week-tile-name {
   color: var(--lane-ink-2);
   font-size: var(--text-xs);
@@ -83,6 +101,17 @@
 .week-tile[aria-pressed='true'] {
   outline: 2px solid var(--day);
   outline-offset: 1px;
+}
+
+/* By night the picked day's ring glows a little in the sky color. */
+.week-tile[aria-pressed='true'] {
+  --ring-glow: 0 0 14px -3px color-mix(in srgb, var(--day) var(--neon), transparent);
+
+  box-shadow: var(--ring-glow);
+}
+
+.week-tile[aria-pressed='true'][data-full] {
+  box-shadow: var(--glow-good), var(--ring-glow);
 }
 
 .week-tile:focus-visible {

@@ -168,21 +168,26 @@ a {
   flex: none;
 }
 
-/* The one thing to do here. */
+/* The one thing to do here: solid, with a little light from above. */
 .button-main {
   border-color: transparent;
-  background: var(--picked);
+  background-color: var(--picked);
+  background-image: var(--sheen-key);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    var(--glow-picked);
   color: var(--on-picked);
   font-weight: 600;
 }
 
 .button-main:hover,
 .button-main:active:not(:disabled) {
-  background: var(--picked-hover);
+  background-color: var(--picked-hover);
 }
 
 .button-main:disabled {
-  background: var(--picked);
+  background-color: var(--picked);
+  box-shadow: none;
 }
 
 .button-danger {
@@ -191,13 +196,15 @@ a {
 
 .button-danger-main {
   border-color: transparent;
-  background: var(--fill-bad);
+  background-color: var(--fill-bad);
+  background-image: var(--sheen-key);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
   color: var(--on-bad);
 }
 
 .button-danger-main:hover,
 .button-danger-main:active:not(:disabled) {
-  background: var(--fill-bad-hover);
+  background-color: var(--fill-bad-hover);
 }
 
 /* A button that stays quiet until it is needed. */
@@ -488,7 +495,8 @@ fieldset {
 }
 
 .switch input:checked {
-  background: var(--picked);
+  background-color: var(--picked);
+  background-image: var(--sheen-key);
 }
 
 .switch input:checked::after {
@@ -523,10 +531,11 @@ fieldset {
 }
 
 /* The surface that groups things. Never one inside another. */
+/* By night a panel catches a little light at its top edge. */
 .panel {
   padding: 20px 22px;
   border-radius: var(--radius-l);
-  background: var(--panel);
+  background: var(--panel-sheen), var(--panel);
   box-shadow: var(--panel-edge);
 }
 
