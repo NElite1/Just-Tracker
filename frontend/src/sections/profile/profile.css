@@ -22,9 +22,10 @@
   object-fit: cover;
 }
 
+/* No photo yet: neutral, as violet means the month. Light from above, like a lane. */
 .photo-empty {
-  background: var(--month-soft);
-  color: var(--month);
+  background: var(--sheen-lane), var(--lane);
+  color: var(--ink-3);
 }
 
 .about-view {

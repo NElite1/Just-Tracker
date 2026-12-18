@@ -12,7 +12,8 @@ Every goal is a **lane** that fills from the left. One lane answers three questi
 - **Late?** Two short "Now" marks show how much of the week, month or year has passed. When a goal has come less far
   than the days before today, the stretch from its edge to Now is tinted in the period's color.
 
-No stat cards, no progress rings, no gradients, glass or glow. Flat color, like a printed timetable.
+No stat cards, no progress rings, no glass. Solid color with a little light on it: things that are reached glow softly
+by night, and every lane and key has light from above and shade below.
 
 ## Color
 
@@ -38,6 +39,23 @@ Each color says one thing, the same by day and by night:
 - A day tile fills with light green (`--good-part`) and turns solid green once the day is full, like the year grid.
 - Contrast is checked for every pair in use: text 4.5:1, marks 3:1, in both modes.
 
+## Light
+
+The owner asked on 2026-12-19 for a humble neon glow and gentle gradients for volume, "not too much".
+
+- **Glow says reached, by night.** A reached lane (`--glow-good`), a full day's tile, a full day in the year grid and a
+  full day's percentage glow softly in green. A missed lane glows less (`--glow-bad`), so a bad day is not shouted.
+  The moving edge of an amber fill shines a little into the empty part (`--glow-front`). Now marks and the picked day
+  glow faintly in their period's color, scaled by `--neon` (60% by night).
+- **By day there is no neon** (`--neon: 0%`): the same places get a soft shadow in their own color, as a glow on a
+  white page looks smudged.
+- **The bar is dark in both modes**, so the open section's pill glows sky blue in both (`--glow-mark`).
+- **Depth:** lanes, day tiles and the empty profile picture have `--sheen-lane` (light from above, shade below), keys
+  and main buttons `--sheen-key`, the bars `--sheen-bar`, panels by night `--panel-sheen`. On solid green and red the
+  light stays on the 1px top edge (`--sheen`), so the white ink keeps its contrast.
+- The light lies over the fill and the marks and under the words, as `::after` with `z-index: -1` in the lane.
+- Every text pair is checked again with the light at its brightest and the shade at its darkest.
+
 ## Shape and type
 
 - One font, Onest. The day's percentage and title are the largest words on a page (2.25rem and 1.625rem).
@@ -62,6 +80,7 @@ Each color says one thing, the same by day and by night:
 
 - A lane's fill slides to its new edge (600ms); the check is drawn after the disc.
 - When the last goal of a day is done, one light runs down the lanes.
+- A reached lane's glow fades in after its fill has arrived (400ms, 200ms late).
 - All of it stops when the device asks for less motion.
 
 ## Adding something
@@ -69,3 +88,4 @@ Each color says one thing, the same by day and by night:
 - A new screen uses `.page`, `.panel` and the existing buttons; no new colors unless they fit a row of the table above.
 - Anything about one period gets `data-period`, which sets `--hue` and `--hue-soft`.
 - A new pair of colors goes into the contrast check before it ships.
+- Glow only where something is reached, moving or picked. Nothing glows for decoration.

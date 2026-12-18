@@ -50,6 +50,15 @@
   --bad-deep: #9e141e;
   --on-bad-lane: #ffffff;
   --on-bad-lane-2: #feebea;
+
+  /* Depth: a little light from above, a little shade below, never under the words.
+     On solid green and red, under white ink, the light stays on the top edge. */
+  --sheen: linear-gradient(180deg, rgb(255 255 255 / 0.22) 0 1px, rgb(255 255 255 / 0.015) 1px, rgb(255 255 255 / 0) 40%, rgb(0 0 0 / 0.16));
+  --sheen-key: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 60%, rgb(0 0 0 / 0.08));
+  --sheen-bar: linear-gradient(180deg, rgb(255 255 255 / 0.045), rgb(0 0 0 / 0.14));
+
+  /* The bar is dark in both modes, so its sky mark glows in both. */
+  --glow-mark: 0 0 16px -3px rgb(119 217 255 / 0.6);
 }
 
 :root[data-theme='night'] {
@@ -120,7 +129,18 @@
   --heat-9: #22b95b;
   --heat-10: #4eed80;
 
-  --panel-edge: inset 0 0 0 1px rgb(246 246 249 / 0.04);
+  /* Light. By night what is reached glows softly, like a neon sign seen from across
+     the street, and the moving edge of a lane shines. Marks of a period glow in its
+     color (--neon is how much). Missed glows less than reached. */
+  --neon: 60%;
+  --glow-good: 0 0 0 1px rgb(84 221 125 / 0.16), 0 0 22px -6px rgb(84 221 125 / 0.5);
+  --glow-bad: 0 0 0 1px rgb(255 99 98 / 0.12), 0 0 18px -8px rgb(255 99 98 / 0.32);
+  --glow-front: rgb(230 129 1 / 0.45);
+  --glow-picked: 0 0 18px -6px rgb(255 255 255 / 0.3);
+  --sheen-lane: linear-gradient(180deg, rgb(255 255 255 / 0.09) 0 1px, rgb(255 255 255 / 0.03) 1px, rgb(255 255 255 / 0) 40%, rgb(0 0 0 / 0.12));
+  --panel-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.025), rgb(255 255 255 / 0) 240px);
+
+  --panel-edge: inset 0 1px 0 rgb(246 246 249 / 0.06), inset 0 0 0 1px rgb(246 246 249 / 0.04);
   --shadow: 0 2px 6px rgb(0 0 0 / 0.4), 0 18px 44px rgb(0 0 0 / 0.55);
   --knob: 0 1px 3px rgb(0 0 0 / 0.5);
 }
@@ -188,6 +208,15 @@
   --heat-8: #31ab59;
   --heat-9: #04a44b;
   --heat-10: var(--good-lane);
+
+  /* By day there is no neon: the same places get a soft shadow in their own color. */
+  --neon: 0%;
+  --glow-good: 0 6px 16px -9px rgb(5 125 56 / 0.65);
+  --glow-bad: 0 6px 16px -10px rgb(211 29 34 / 0.45);
+  --glow-front: rgb(213 100 2 / 0.28);
+  --glow-picked: 0 4px 12px -6px rgb(25 25 27 / 0.45);
+  --sheen-lane: linear-gradient(180deg, rgb(255 255 255 / 0.7) 0 1px, rgb(255 255 255 / 0.3) 1px, rgb(255 255 255 / 0) 45%, rgb(0 0 0 / 0.045));
+  --panel-sheen: none;
 
   --panel-edge: 0 0 0 1px rgb(25 25 27 / 0.05), 0 1px 2px rgb(25 25 27 / 0.04), 0 4px 14px rgb(25 25 27 / 0.04);
   --shadow: 0 2px 6px rgb(25 25 27 / 0.1), 0 18px 44px rgb(25 25 27 / 0.2);

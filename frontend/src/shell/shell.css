@@ -46,7 +46,7 @@
   /* Installed on a phone, the page runs under the status bar. */
   height: calc(50px + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
-  background: var(--nav);
+  background: var(--sheen-bar), var(--nav);
   color: var(--nav-ink);
 }
 
@@ -557,7 +557,7 @@ kbd {
     height: var(--tabbar);
     padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px, env(safe-area-inset-left));
     overflow: hidden;
-    background: var(--nav);
+    background: var(--sheen-bar), var(--nav);
   }
 
   .tab {
@@ -586,7 +586,8 @@ kbd {
     border-radius: 14px;
     transition:
       background-color 200ms,
-      color 200ms;
+      color 200ms,
+      box-shadow 200ms;
   }
 
   .tab-label {
@@ -601,8 +602,10 @@ kbd {
     color: var(--nav-ink);
   }
 
+  /* The bar is dark in both modes, so the open section's pill glows in both. */
   .tab[aria-current='page'] svg {
     background: var(--nav-mark);
+    box-shadow: var(--glow-mark);
     color: var(--nav-deep);
   }
 

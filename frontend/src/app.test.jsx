@@ -762,6 +762,41 @@ describe('around the page', () => {
     expect(JSON.parse(localStorage.getItem('just-tracker-sidebar-left')).open).toBe(false)
   })
 
+  it('closes an open sidebar when the window turns narrow, and opens it again when it is wide', async () => {
+    let width = 1280
+    const listeners = new Set()
+    vi.stubGlobal('matchMedia', (query) => {
+      const max = Number(/max-width: (\d+)px/.exec(query)?.[1])
+      return {
+        get matches() {
+          return width <= max
+        },
+        addEventListener: (_, listener) => listeners.add(listener),
+        removeEventListener: (_, listener) => listeners.delete(listener),
+      }
+    })
+    const resize = (to) =>
+      act(async () => {
+        width = to
+        listeners.forEach((listener) => listener())
+      })
+    try {
+      await start({ goals: [water] })
+      const left = document.getElementById('sidebar-left')
+      expect(left.hidden).toBe(false)
+
+      await resize(700)
+      expect(left.hidden).toBe(true)
+      // Not a choice: the wide window keeps its open sidebar.
+      expect(JSON.parse(localStorage.getItem('just-tracker-sidebar-left')).open).toBe(true)
+
+      await resize(1280)
+      expect(left.hidden).toBe(false)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('switches between day and night, and remembers', async () => {
     const { user } = await start()
     await user.click(screen.getByRole('button', { name: /Switch to night mode/ }))
