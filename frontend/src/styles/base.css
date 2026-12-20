@@ -357,13 +357,6 @@ a {
   min-width: 112px;
 }
 
-.time-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
 textarea.input {
   min-height: 84px;
   resize: vertical;
@@ -427,13 +420,20 @@ fieldset {
   cursor: default;
 }
 
-.segmented:has(:disabled) {
+.segmented:not(:has(:enabled)) {
   opacity: 0.6;
 }
 
 /* Seven narrow choices. */
 .weekday-picks label {
   padding-inline: 2px;
+}
+
+/* A day that is not on offer, among others that are. */
+.weekday-picks:has(:enabled) label:has(:disabled) {
+  background: none;
+  color: var(--ink-3);
+  text-decoration: line-through;
 }
 
 .segmented input {
@@ -591,6 +591,13 @@ fieldset {
 
 .aim-chip:hover {
   background: var(--raised);
+}
+
+.aim-chip-time {
+  margin-right: 3px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .aim-chip[aria-current] {

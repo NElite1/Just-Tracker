@@ -1,14 +1,18 @@
-import { CalendarArrowUp, Trash2, X } from 'lucide-react'
+import { CalendarArrowUp, Trash2 } from 'lucide-react'
 import { useId, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { isOneDate } from '../../data/model.js'
+import { cleanTimes, isOneDate } from '../../data/model.js'
 import { addDays, formatDate, isKey } from '../../lib/dates.js'
+import { overlapsOf } from '../../lib/overlaps.js'
 import { canMove } from '../../lib/progress.js'
 import { describeGoal, parseNumber } from '../../lib/text.js'
-import { useDevice } from '../../reminders/useDevice.js'
+import { readTime } from '../../lib/timeInText.js'
+import { describeTimes, sayTime } from '../../lib/times.js'
 import { FieldError } from '../../ui/FieldError.jsx'
 import { Segmented } from '../../ui/Segmented.jsx'
 import { WeekdayPicks } from '../../ui/WeekdayPicks.jsx'
+import { daysToVary, emptySlot, readSlots, slotsOf, USUAL } from './timeDraft.js'
+import { TimeFields } from './TimeFields.jsx'
 
 const PERIOD_OPTIONS = [
   { value: 'day', label: 'Day' },
@@ -27,7 +31,8 @@ const DAY_OPTIONS = [
  * Plans a new goal or changes an existing one. `locked` means progress has been
  * logged, so when the goal counts can no longer change. An aim set for one date
  * is also fixed once that day has come: from then on it can only be moved, once.
- * `stays`: the form is still in view after a goal was added.
+ * `stays`: the form is still in view after a goal was added. `others`: the other
+ * daily goals that are not over, to say which run at the same time.
  */
 export function GoalForm({
   goal,
@@ -38,6 +43,7 @@ export function GoalForm({
   closeTo = '/plan',
   locked,
   stays,
+  others,
   onSave,
   onMove,
   onStop,
@@ -58,8 +64,11 @@ export function GoalForm({
   const [someDays, setSomeDays] = useState(Boolean(goal?.weekdays ?? draft?.weekdays))
   const [picked, setPicked] = useState(goal?.weekdays ?? draft?.weekdays ?? [])
   const [startsOn, setStartsOn] = useState(goal?.startsOn ?? draft?.startsOn ?? today)
-  const [remindAt, setRemindAt] = useState(goal?.remindAt ?? '')
-  const notifies = useDevice()?.on
+  const [slots, setSlots] = useState(() => slotsOf(goal))
+  // A time that was written in the aim and moved to the fields below: { text, aim, start, end }.
+  const [taken, setTaken] = useState(null)
+  // The user took that back, so the text is meant as it is.
+  const [asWritten, setAsWritten] = useState(false)
   const [errors, setErrors] = useState({})
   const [added, setAdded] = useState('')
 
@@ -70,6 +79,34 @@ export function GoalForm({
   const dateHasCome = Boolean(goal) && isOneDate(goal) && goal.startsOn <= today
   const fixed = locked || dateHasCome
 
+  const daysVaried = daysToVary({ repeats, weekdays })
+
+  const planned = { period, repeats, weekdays, startsOn, stoppedOn: null }
+  planned.times = cleanTimes(readSlots(slots, daysVaried).times, planned)
+  const overlaps = isDay && isKey(startsOn) ? overlapsOf(planned, others, today) : []
+
+  // Only from what was just typed: a goal keeps the name it has.
+  const mayTake = isDay && !slots[0].start && !asWritten && aim !== goal?.aim
+  const found = mayTake ? readTime(aim) : null
+  const isTaken = taken?.aim === aim && taken.start === slots[0].start && (taken.end ?? '') === slots[0].end
+  const setUsual = ({ start, end }) => slots.map((slot) => (slot.key === USUAL ? { ...slot, start, end: end ?? '' } : slot))
+  const takeTime = () => {
+    if (!found) return
+    setTaken({ ...found, text: aim })
+    setAim(found.aim)
+    setSlots(setUsual(found))
+  }
+  const giveBack = () => {
+    setAim(taken.text)
+    setSlots(setUsual({ start: '' }))
+    setTaken(null)
+  }
+  const pickPeriod = (next) => {
+    // Only a day has hours. Otherwise the time would be lost without a word.
+    if (next !== 'day' && isTaken) giveBack()
+    setPeriod(next)
+  }
+
   const pickDayMode = (mode) => {
     setRepeats(mode !== 'date')
     setSomeDays(mode === 'weekdays')
@@ -77,44 +114,58 @@ export function GoalForm({
 
   const submit = (event) => {
     event.preventDefault()
-    const found = {}
-    if (!aim.trim()) found.aim = 'Write what you want to do.'
-    if (value === null) found.number = 'Write a number, for example 8 or 2.5.'
-    else if (value === 0) found.number = 'The number must be more than 0.'
-    if (weekdays && weekdays.length === 0) found.days = 'Pick at least one day.'
-    if (!isKey(startsOn)) found.start = 'Pick the day this goal starts.'
-    else if (!fixed && isDay && !repeats && startsOn < today) found.start = 'Pick today or a day ahead.'
-    setErrors(found)
+    // Saved from inside the aim, so its time has not been moved yet.
+    takeTime()
+    const name = (found?.aim ?? aim).trim()
+    const { times, errors: wrongTimes } = readSlots(found ? setUsual(found) : slots, daysVaried)
+    const wrong = {}
+    if (!name) wrong.aim = 'Write what you want to do.'
+    if (value === null) wrong.number = 'Write a number, for example 8 or 2.5.'
+    else if (value === 0) wrong.number = 'The number must be more than 0.'
+    if (weekdays && weekdays.length === 0) wrong.days = 'Pick at least one day.'
+    if (!isKey(startsOn)) wrong.start = 'Pick the day this goal starts.'
+    else if (!fixed && isDay && !repeats && startsOn < today) wrong.start = 'Pick today or a day ahead.'
+    if (isDay && Object.keys(wrongTimes).length) wrong.times = wrongTimes
+    setErrors(wrong)
     setAdded('')
-    if (found.aim) return aimField.current.focus()
-    if (found.days) return daysField.current.querySelector('input').focus()
-    if (found.number) return numberField.current.focus()
-    if (found.start) return startField.current.focus()
+    if (wrong.aim) return aimField.current.focus()
+    if (wrong.days) return daysField.current.querySelector('input').focus()
+    if (wrong.number) return numberField.current.focus()
+    if (wrong.start) return startField.current.focus()
+    if (wrong.times) return focusOnTime(wrongTimes)
 
     onSave({
-      aim: aim.trim(),
+      aim: name,
       period,
       number: value,
       unit: unit.trim(),
       details: details.trim(),
       repeats,
       weekdays,
-      remindAt: isDay && remindAt ? remindAt : null,
+      times: isDay ? times : [],
       startsOn,
     })
     if (goal) return
     // Ready for the next goal right away. The period stays, and for daily goals
     // which days too, since people plan a few goals of one kind in a row.
-    setAdded(aim.trim())
+    setAdded(name)
     setAim('')
     setAmount('1')
     setUnit('')
     setDetails('')
     setPicked([])
-    setRemindAt('')
+    setSlots([emptySlot()])
+    setTaken(null)
+    setAsWritten(false)
     if (!isDay) setRepeats(true)
     setStartsOn(today)
     if (stays) aimField.current.focus()
+  }
+
+  const focusOnTime = (wrongTimes) => {
+    const [key, { field }] = Object.entries(wrongTimes).at(0)
+    const place = document.getElementById(`${id}-${key}-${field}`)
+    ;(field === 'days' ? place.querySelector('input:enabled') : place)?.focus()
   }
 
   return (
@@ -136,10 +187,31 @@ export function GoalForm({
           autoFocus={Boolean(draft)}
           placeholder="Drink water"
           aria-invalid={Boolean(errors.aim)}
-          aria-describedby={errors.aim ? `${id}-aim-error` : undefined}
+          aria-describedby={errors.aim ? `${id}-aim-error` : found ? `${id}-aim-hint` : undefined}
           onChange={(event) => setAim(event.target.value)}
+          onBlur={takeTime}
         />
         <FieldError id={`${id}-aim-error`} text={errors.aim} />
+        {found && (
+          <p className="field-hint" id={`${id}-aim-hint`}>
+            Reads as: {found.aim}, {describeTimes({ times: [found] })}
+          </p>
+        )}
+        {isTaken && (
+          <p className="field-hint time-taken">
+            Moved to the time below: {sayTime(taken)}.
+            <button
+              type="button"
+              onClick={() => {
+                giveBack()
+                setAsWritten(true)
+                aimField.current.focus()
+              }}
+            >
+              Undo
+            </button>
+          </p>
+        )}
       </div>
 
       <div data-period={period}>
@@ -148,7 +220,7 @@ export function GoalForm({
           name="period"
           options={PERIOD_OPTIONS}
           value={period}
-          onChange={setPeriod}
+          onChange={pickPeriod}
           disabled={locked}
         />
       </div>
@@ -268,37 +340,16 @@ export function GoalForm({
       </div>
 
       {isDay && (
-        <div className="field">
-          <label className="field-label" htmlFor={`${id}-remind`}>
-            Remind me at <span className="optional">(optional)</span>
-          </label>
-          <div className="time-row">
-            <input
-              id={`${id}-remind`}
-              className="input input-time"
-              type="time"
-              value={remindAt}
-              aria-describedby={remindAt ? `${id}-remind-hint` : undefined}
-              onChange={(event) => setRemindAt(event.target.value)}
-            />
-            {remindAt && (
-              <button type="button" className="button button-quiet" onClick={() => setRemindAt('')}>
-                <X size={16} aria-hidden="true" />
-                No reminder
-              </button>
-            )}
-          </div>
-          {remindAt && (
-            <p className="field-hint" id={`${id}-remind-hint`}>
-              Not when the goal is already done by then.{' '}
-              {!notifies && (
-                <>
-                  Turn on notifications in <Link to="/reminders">Reminders</Link> first.
-                </>
-              )}
-            </p>
-          )}
-        </div>
+        <TimeFields
+          id={id}
+          slots={slots}
+          onChange={setSlots}
+          days={daysVaried}
+          weekStart={weekStart}
+          errors={errors.times ?? {}}
+          overlaps={overlaps}
+          oneDate={!repeats}
+        />
       )}
 
       <div className="field">
@@ -344,7 +395,8 @@ export function GoalForm({
         )
       )}
 
-      <div className="button-row goal-form-save">
+      {/* Pressing here leaves the cursor in the aim. Otherwise a time in it would move first, and the button with it. */}
+      <div className="button-row goal-form-save" onMouseDown={(event) => event.preventDefault()}>
         <button type="submit" className="button button-main">
           {goal ? 'Save changes' : 'Add goal'}
         </button>
@@ -356,6 +408,7 @@ export function GoalForm({
       </div>
       <p className="visually-hidden" role="status">
         {added && `Added ${added}`}
+        {isTaken && `Time moved out of the aim: ${sayTime(taken)}`}
       </p>
 
       {goal && (

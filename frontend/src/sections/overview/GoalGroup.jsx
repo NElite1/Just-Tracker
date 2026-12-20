@@ -1,10 +1,12 @@
 import { Plus } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { useClock } from '../../data/useClock.js'
 import { useStore } from '../../data/useStore.js'
 import { datesOfRange, nameOfRange, placeIn } from '../../lib/dates.js'
 import { dayScore, isBehind } from '../../lib/progress.js'
 import { formatNumber } from '../../lib/text.js'
+import { marksNow } from '../../lib/times.js'
 import { NowLabel } from '../../ui/Lane.jsx'
 import { useToast } from '../../ui/useToast.js'
 import { GoalRow } from './GoalRow.jsx'
@@ -25,6 +27,8 @@ export function GoalGroup({ period, day, range, rows, done, children }) {
   // "This week" needs its dates beside it. "Week of 7 December" does not.
   const dates = current || isDay ? datesOfRange(period, range) : title
   const place = placeIn(range, today)
+  const clock = useClock()
+  const marks = isDay && current ? marksNow(rows, clock) : null
 
   const celebrate = (goal) =>
     toast({
@@ -119,6 +123,7 @@ export function GoalGroup({ period, day, range, rows, done, children }) {
                   {...row}
                   now={place?.share}
                   behind={isBehind(row.share, place)}
+                  mark={marks?.get(row.goal.id)}
                   dayAmount={dayAmount}
                   onStep={onStep(row)}
                   onTotal={onTotal(row, dayAmount)}

@@ -137,6 +137,87 @@
   gap: 10px;
 }
 
+/* A time was taken out of the aim. Undo reads like the rest of the line. */
+.time-taken button {
+  margin-left: 6px;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.times {
+  container: times / inline-size;
+  display: grid;
+  gap: 8px;
+}
+
+.start-finish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 6px 12px;
+}
+
+/* Room for "10:00 AM" where the device counts that way. */
+.start-finish .input-time {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 10px;
+}
+
+.start-finish .input-time::-webkit-calendar-picker-indicator {
+  margin-inline-start: 4px;
+}
+
+.start-finish .icon-button {
+  height: 42px;
+  margin-inline: -6px;
+}
+
+.start-finish .icon-button:disabled {
+  visibility: hidden;
+}
+
+.start-finish > .field-error,
+.start-finish > .field-hint {
+  grid-column: 1 / -1;
+}
+
+@container times (max-width: 300px) {
+  .start-finish .input-time::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}
+
+/* One that takes the place of the usual time on some days. */
+.other-time {
+  display: grid;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 12px;
+  border-radius: var(--radius-m);
+  background: color-mix(in srgb, var(--lane) 55%, transparent);
+}
+
+.add-time {
+  justify-self: start;
+  margin-left: -10px;
+}
+
+.overlaps {
+  display: grid;
+  gap: 2px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
 /* When the form has to scroll, saving stays within reach. */
 .goal-form-save {
   position: sticky;
@@ -379,6 +460,7 @@
 
 .week-day ul {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 
@@ -388,6 +470,23 @@
 
 .week-day-add {
   grid-column: 3;
+}
+
+/* Beside the form in a small window: the aims of a day go under its name. */
+@container plan (max-width: 300px) {
+  .week-day {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .week-day ul {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .week-day-add {
+    grid-row: 1;
+    grid-column: 2;
+  }
 }
 
 @container plan (min-width: 620px) {
@@ -429,8 +528,18 @@
     font-size: var(--text-md);
   }
 
+  /* Above the aim. In a very narrow column the finish goes under the start. */
+  .week-day .aim-chip-time {
+    display: block;
+    margin-right: 0;
+    font-size: var(--text-xs);
+    font-variant-numeric: normal;
+    letter-spacing: -0.02em;
+    white-space: normal;
+  }
+
   .week-day .aim-chip {
-    padding: 6px 8px;
+    padding: 6px 5px;
     font-size: 0.8125rem;
     overflow-wrap: break-word;
   }

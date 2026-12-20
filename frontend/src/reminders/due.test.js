@@ -7,6 +7,7 @@ import { aimsInOrder, dueNow, keysBefore, remindersOn, waitFrom } from './due.js
 // A Wednesday. The week runs from Monday 8 to Sunday 14 June.
 const today = '2026-06-10'
 const at = (time, day = today) => momentOf(day, time)
+const starts = (start, end = null, weekdays = null) => ({ start, end, weekdays })
 const goal = (id, fields) => ({ ...createGoal({ aim: id, period: 'day', number: 1, startsOn: '2026-06-01', ...fields }), id })
 const withGoals = (...goals) => ({ ...emptyData(), settings: { ...emptyData().settings, evening: null }, goals })
 const keys = (list) => list.map(({ key }) => key)
@@ -16,11 +17,11 @@ const rings = (now, data, rung) => keys(dueNow(now, data, rung).filter(({ settle
 describe('the reminders of a day', () => {
   it('takes each goal on its own days, in order of time', () => {
     const data = withGoals(
-      goal('gym', { remindAt: '18:00', weekdays: [1, 3] }),
-      goal('work', { remindAt: '10:00' }),
-      goal('book', { remindAt: '09:00', repeats: false, startsOn: '2026-06-11' }),
+      goal('gym', { times: [starts('18:00')], weekdays: [1, 3] }),
+      goal('work', { times: [starts('10:00')] }),
+      goal('book', { times: [starts('09:00')], repeats: false, startsOn: '2026-06-11' }),
       goal('tea'),
-      { ...goal('old', { remindAt: '08:00' }), stoppedOn: '2026-06-09' },
+      { ...goal('old', { times: [starts('08:00')] }), stoppedOn: '2026-06-09' },
     )
     expect(keys(remindersOn(today, data))).toEqual(['goal:work:10:00', 'goal:gym:18:00'])
     expect(keys(remindersOn('2026-06-11', data))).toEqual(['goal:book:09:00', 'goal:work:10:00'])
@@ -44,8 +45,15 @@ describe('the reminders of a day', () => {
   })
 })
 
+it('takes the time a goal has on that weekday', () => {
+  const data = withGoals(goal('gym', { times: [starts('06:00', '07:00'), starts('09:00', null, [6])] }))
+  expect(keys(remindersOn(today, data))).toEqual(['goal:gym:06:00'])
+  expect(keys(remindersOn('2026-06-13', data))).toEqual(['goal:gym:09:00'])
+  expect(aimsInOrder('2026-06-13', data)[0].time).toMatchObject({ start: '09:00', end: null })
+})
+
 describe('what rings now', () => {
-  const data = withGoals(goal('work', { remindAt: '10:00' }))
+  const data = withGoals(goal('work', { times: [starts('10:00')] }))
 
   it('rings at its time, once, and up to 15 minutes late', () => {
     expect(rings(at('09:59'), data)).toEqual([])
@@ -58,18 +66,27 @@ describe('what rings now', () => {
   it('stays silent for a goal that is done, but not for one under way', () => {
     const done = { ...data, log: { [today]: { work: 1 } } }
     expect(dueNow(at('10:00'), done)).toMatchObject([{ key: 'goal:work:10:00', settled: true }])
-    const water = { ...withGoals(goal('water', { number: 8, remindAt: '15:00' })), log: { [today]: { water: 5 } } }
+    const water = { ...withGoals(goal('water', { number: 8, times: [starts('15:00')] })), log: { [today]: { water: 5 } } }
     expect(rings(at('15:00'), water)).toEqual(['goal:water:15:00'])
   })
 
   it('does not ring for a time that was already over when it was set', () => {
-    const action = (remindAt) => ({
+    const action = (start) => ({
       type: 'goal/edit',
       id: 'work',
       today,
-      fields: { aim: 'work', unit: '', details: '', number: 1, period: 'day', repeats: true, startsOn: today, remindAt },
+      fields: {
+        aim: 'work',
+        unit: '',
+        details: '',
+        number: 1,
+        period: 'day',
+        repeats: true,
+        startsOn: today,
+        times: [starts(start)],
+      },
     })
-    const set = (remindAt, time) => update(data, { ...action(remindAt), at: at(time).getTime() })
+    const set = (start, time) => update(data, { ...action(start), at: at(time).getTime() })
     expect(rings(at('10:06'), set('10:00', '10:05'))).toEqual([])
     expect(rings(at('10:10'), set('10:10', '10:05'))).toEqual(['goal:work:10:10'])
     expect(rings(at('10:00', '2026-06-11'), set('10:00', '10:05'))).toEqual(['goal:work:10:00'])
@@ -97,25 +114,25 @@ describe('what rings now', () => {
   })
 
   it('does not carry a late one over midnight', () => {
-    const late = withGoals(goal('sleep', { remindAt: '23:55' }))
+    const late = withGoals(goal('sleep', { times: [starts('23:55')] }))
     expect(rings(at('23:59'), late)).toEqual(['goal:sleep:23:55'])
     expect(rings(at('00:05', '2026-06-11'), late)).toEqual([])
   })
 
   it('knows what was over before a device began to notify', () => {
-    const data = withGoals(goal('a', { remindAt: '09:00' }), goal('b', { remindAt: '11:00' }))
+    const data = withGoals(goal('a', { times: [starts('09:00')] }), goal('b', { times: [starts('11:00')] }))
     expect(keysBefore(at('10:00'), data)).toEqual(['goal:a:09:00'])
   })
 })
 
 it('looks again at the next reminder, and at least every minute', () => {
-  const data = withGoals(goal('work', { remindAt: '10:00' }))
+  const data = withGoals(goal('work', { times: [starts('10:00')] }))
   expect(waitFrom(at('08:00'), data)).toBe(60_000)
   expect(waitFrom(new Date(at('10:00') - 20_000), data)).toBe(20_000)
   expect(waitFrom(at('23:00'), data)).toBe(60_000)
 })
 
 it('puts goals with a time first and leaves the others in their order', () => {
-  const data = withGoals(goal('b'), goal('late', { remindAt: '18:00' }), goal('a'), goal('early', { remindAt: '07:00' }))
+  const data = withGoals(goal('b'), goal('late', { times: [starts('18:00')] }), goal('a'), goal('early', { times: [starts('07:00')] }))
   expect(aimsInOrder(today, data).map((aim) => aim.goal.id)).toEqual(['early', 'late', 'b', 'a'])
 })

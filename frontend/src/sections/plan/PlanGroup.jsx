@@ -5,6 +5,7 @@ import { useStore } from '../../data/useStore.js'
 import { formatDate, placeIn, rangeOf } from '../../lib/dates.js'
 import { appliesTo, isBehind, isSimple, numberFor, progressOf } from '../../lib/progress.js'
 import { describeGoal } from '../../lib/text.js'
+import { describeTimes } from '../../lib/times.js'
 import { Lane, NowLabel } from '../../ui/Lane.jsx'
 import { Mark } from '../../ui/Mark.jsx'
 import { describeEnd, endOf, rangeNow } from './planGroups.js'
@@ -77,14 +78,14 @@ function PlanItem({ goal, kind, current, log, today, weekStart }) {
   )
 }
 
-/** "20 pages a day, from 1 January 2027", "on 16 December 2026, moved from 15 December 2026". */
+/** "20 pages a day, from 1 January 2027, at 22:00", "on 16 December 2026, moved from 15 December 2026". */
 function asksOf(goal, kind, range, { log, today, weekStart }) {
   const past = kind === 'past'
   // A past one-date aim: how it ended already names its date.
   const parts = past && isOneDate(goal) ? [] : [describeGoal(goal, numberFor(goal, range))]
   if (past) parts.push(describeEnd(goal, log, today, weekStart))
   else if (goal.startsOn > today && !isOneDate(goal)) parts.push(`from ${formatDate(goal.startsOn)}`)
-  if (goal.remindAt && !past) parts.push(`at ${goal.remindAt}`)
+  if (goal.times.length && !past) parts.push(describeTimes(goal))
   if (goal.movedFrom) parts.push(`moved from ${formatDate(goal.movedFrom)}`)
   return parts.join(', ')
 }

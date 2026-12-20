@@ -4,13 +4,14 @@ import { aimOn, aimsInOrder } from './due.js'
 import { goalMessage, nextOpen, todayMessage, weekMessage } from './messages.js'
 
 const today = '2026-06-10'
+const starts = (start, end = null) => ({ start, end, weekdays: null })
 const goal = (id, aim, fields) => ({
   ...createGoal({ aim, period: 'day', number: 1, startsOn: '2026-06-01', ...fields }),
   id,
 })
 const water = goal('water', 'Drink water', { number: 8, unit: 'glasses' })
-const work = goal('work', 'Be at work', { remindAt: '10:00' })
-const gym = goal('gym', 'Workout', { remindAt: '23:00' })
+const work = goal('work', 'Be at work', { times: [starts('10:00')] })
+const gym = goal('gym', 'Workout', { times: [starts('23:00')] })
 const walk = goal('walk', 'Walk', { number: 8000, unit: 'steps' })
 const withLog = (log, ...goals) => ({ ...emptyData(), goals, log: { [today]: log } })
 const read = ({ title, body, buttons }) => [title, body.split('\n'), buttons.map((button) => button.title)]
@@ -70,7 +71,11 @@ describe('the Today notification', () => {
 it('says what a goal asks for', () => {
   const say = (data, id) => read(goalMessage(aimOn(today, id, data)))
   expect(say(withLog({}, work), 'work')).toEqual(['Be at work', ['Planned for 10:00.'], ['Done']])
-  const tea = { ...water, remindAt: '15:00', details: 'Warm, not cold' }
+  const run = { ...work, times: [starts('06:00', '07:00')] }
+  expect(say(withLog({}, run), 'work')).toEqual(['Be at work', ['Planned for 06:00 to 07:00.'], ['Done']])
+  // Its time was taken off while the notification was still there.
+  expect(say(withLog({}, { ...work, times: [] }), 'work')).toEqual(['Be at work', [''], ['Done']])
+  const tea = { ...water, times: [starts('15:00')], details: 'Warm, not cold' }
   expect(say(withLog({ water: 5 }, tea), 'water')).toEqual([
     'Drink water',
     ['Planned for 15:00. 5 of 8 glasses so far.', 'Warm, not cold'],

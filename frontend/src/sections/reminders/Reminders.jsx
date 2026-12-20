@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { APP_TIMES } from '../../data/model.js'
+import { APP_TIMES, isOneDate } from '../../data/model.js'
 import { useStore } from '../../data/useStore.js'
-import { rangeOf, weekdayLong, weekdayOf } from '../../lib/dates.js'
+import { formatDate, rangeOf, weekdayLong, weekdayOf } from '../../lib/dates.js'
 import { isPast } from '../../lib/progress.js'
 import { describeWeekdays } from '../../lib/text.js'
+import { timesOf } from '../../lib/times.js'
 import { OwnReminders } from './OwnReminders.jsx'
 import { ThisDevice } from './ThisDevice.jsx'
 import { TodayLine } from './TodayLine.jsx'
@@ -27,8 +28,9 @@ export function Reminders() {
   const lastDay = weekdayOf(rangeOf('week', today, settings.weekStart).end)
   const set = (name, at) => dispatch({ type: 'settings/set', settings: { [name]: at } })
   const timed = data.goals
-    .filter((goal) => goal.remindAt && !isPast(goal, today, settings.weekStart))
-    .sort((a, b) => (a.remindAt < b.remindAt ? -1 : a.remindAt > b.remindAt ? 1 : 0))
+    .filter((goal) => !isPast(goal, today, settings.weekStart))
+    .flatMap((goal) => timesOf(goal).map((time) => ({ goal, time })))
+    .sort((a, b) => (a.time.start < b.time.start ? -1 : a.time.start > b.time.start ? 1 : 0))
 
   return (
     <div className="page reminders">
@@ -71,14 +73,19 @@ export function Reminders() {
         <h2 id="goal-times-title">Goals with a time</h2>
         {timed.length > 0 ? (
           <ul className="reminder-list">
-            {timed.map((goal) => (
-              <li key={goal.id}>
-                <b className="reminder-time">{goal.remindAt}</b>
+            {timed.map(({ goal, time }) => (
+              <li key={`${goal.id}-${time.start}-${time.weekdays}`}>
+                <b className="reminder-time">{time.start}</b>
                 <div>
                   <Link className="reminder-goal" to={`/plan/${goal.id}`}>
                     {goal.aim}
                   </Link>
-                  {goal.weekdays && <p>Every {describeWeekdays(goal.weekdays)}</p>}
+                  <p>
+                    {isOneDate(goal)
+                      ? `On ${formatDate(goal.startsOn)}`
+                      : `Every ${time.weekdays ? describeWeekdays(time.weekdays) : 'day'}`}
+                    {time.end && `, until ${time.end}`}
+                  </p>
                 </div>
               </li>
             ))}

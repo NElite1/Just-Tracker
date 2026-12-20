@@ -13,6 +13,8 @@ function createDice(seed) {
   }
 }
 
+const at = (start, end = null, weekdays = null) => ({ start, end, weekdays })
+
 const monthsBack = (today, count) => {
   const date = fromKey(today)
   return toKey(new Date(date.getFullYear(), date.getMonth() - count, 1))
@@ -29,7 +31,7 @@ export function createDemoData(today) {
     details: '',
     repeats: true,
     weekdays: null,
-    remindAt: null,
+    times: [],
     startsOn: start,
     movedFrom: null,
     stoppedOn: null,
@@ -38,12 +40,13 @@ export function createDemoData(today) {
 
   const goals = [
     goal('water', 'Drink water', 'day', 8, 'glasses'),
-    goal('read', 'Read', 'day', 20, 'pages', { details: 'Any book, before bed' }),
+    goal('read', 'Read', 'day', 20, 'pages', { details: 'Any book, before bed', times: [at('22:00', '22:30')] }),
     goal('walk', 'Walk', 'day', 8000, 'steps'),
-    goal('english', 'Learn new words', 'day', 10, 'words', { startsOn: monthsBack(today, 14) }),
+    goal('english', 'Learn new words', 'day', 10, 'words', { times: [at('07:30')], startsOn: monthsBack(today, 14) }),
     goal('sugar', 'No sugar', 'day', 1, '', { startsOn: monthsBack(today, 9) }),
     goal('code', 'Work on my own project', 'day', 2, 'hours', {
       details: 'Phone in another room',
+      times: [at('19:00', '21:00'), at('10:00', '12:00', [0, 6])],
       startsOn: monthsBack(today, 6),
     }),
     goal('gym', 'Gym', 'week', 3, 'times'),
@@ -54,9 +57,13 @@ export function createDemoData(today) {
     goal('run', 'Run', 'year', 500, 'km', { details: 'Slow is fine' }),
     goal('projects', 'Finish projects', 'year', 4, 'projects'),
     goal('trip', 'Take my parents on a trip', 'month', 1, '', { repeats: false, startsOn: monthsBack(today, 4) }),
-    goal('business', 'Business plan', 'day', 1, 'hour', { weekdays: [2], startsOn: monthsBack(today, 3) }),
-    goal('social', 'Post on social media', 'day', 1, '', { weekdays: [3], startsOn: monthsBack(today, 3) }),
-    goal('weekend', 'Long walk in nature', 'day', 1, '', { weekdays: [0, 6], startsOn: monthsBack(today, 3) }),
+    goal('business', 'Business plan', 'day', 1, 'hour', { weekdays: [2], times: [at('18:00', '19:00')], startsOn: monthsBack(today, 3) }),
+    goal('social', 'Post on social media', 'day', 1, '', { weekdays: [3], times: [at('12:30')], startsOn: monthsBack(today, 3) }),
+    goal('weekend', 'Long walk in nature', 'day', 1, '', {
+      weekdays: [0, 6],
+      times: [at('15:00', '17:00')],
+      startsOn: monthsBack(today, 3),
+    }),
     goal('book', 'Start the AI-coding book', 'day', 1, '', { repeats: false, startsOn: addDays(today, 1) }),
     goal('dentist', 'Book the dentist', 'day', 1, '', { repeats: false, startsOn: addDays(today, -2) }),
   ]

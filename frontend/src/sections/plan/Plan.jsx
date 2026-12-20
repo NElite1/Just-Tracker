@@ -85,9 +85,9 @@ export function Plan() {
   }
 
   const startAgain = () => {
-    const { aim, period, unit, details, repeats, weekdays, remindAt } = goal
+    const { aim, period, unit, details, repeats, weekdays, times } = goal
     const number = numberNow(goal)
-    const made = add({ aim, period, unit, details, repeats, weekdays, remindAt, number, startsOn: today })
+    const made = add({ aim, period, unit, details, repeats, weekdays, times, number, startsOn: today })
     navigate(listLink(`/plan/${made.id}`))
   }
 
@@ -137,6 +137,9 @@ export function Plan() {
       closeTo={listLink('/plan')}
       locked={Boolean(goal) && hasProgress(goal.id, data.log)}
       stays={!narrow}
+      others={data.goals.filter(
+        (item) => item.period === 'day' && item.id !== goal?.id && !isPast(item, today, weekStart),
+      )}
       onSave={save}
       onMove={move}
       onStop={() => setAsking('stop')}

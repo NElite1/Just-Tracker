@@ -19,8 +19,9 @@ const goal = (id, aim, fields) => ({
   ...createGoal({ aim, period: 'day', number: 1, startsOn: '2026-06-01', ...fields }),
   id,
 })
+const starts = (start, end = null, weekdays = null) => ({ start, end, weekdays })
 const water = goal('water', 'Drink water', { number: 8, unit: 'glasses' })
-const work = goal('work', 'Be at work', { remindAt: '10:00' })
+const work = goal('work', 'Be at work', { times: [starts('10:00')] })
 const gym = goal('gym', 'Gym', { period: 'week', number: 3 })
 
 beforeEach(async () => {
@@ -68,32 +69,32 @@ describe('a goal with a time', () => {
   it('is planned in the form, shown on Overview and in the plan, and can be taken off', async () => {
     const { user, storage } = await start({}, '#/plan')
     await user.type(await screen.findByLabelText('Aim'), 'Be at work')
-    await setTime(user, screen.getByLabelText(/Remind me at/), '10:00')
+    await setTime(user, screen.getByLabelText(/Start at/), '10:00')
     expect(screen.getByText(/Turn on notifications in/)).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Add goal' }))
-    expect(storage.peek().goals[0]).toMatchObject({ aim: 'Be at work', remindAt: '10:00' })
-    expect(screen.getByLabelText(/Remind me at/)).toHaveValue('')
+    expect(storage.peek().goals[0]).toMatchObject({ aim: 'Be at work', times: [starts('10:00')] })
+    expect(screen.getByLabelText(/Start at/)).toHaveValue('')
     expect(screen.getByText('once a day, at 10:00')).toBeVisible()
 
     await user.click(screen.getByRole('link', { name: 'Overview' }))
     const row = (await screen.findByRole('link', { name: 'Be at work' })).closest('li')
-    expect(row).toHaveTextContent('Reminder at 10:00')
+    expect(row).toHaveTextContent('10:00')
 
     await user.click(within(row).getByRole('link', { name: 'Be at work' }))
-    await user.click(await screen.findByRole('button', { name: 'No reminder' }))
+    await user.click(await screen.findByRole('button', { name: 'No time' }))
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    expect(storage.peek().goals[0].remindAt).toBe(null)
+    expect(storage.peek().goals[0].times).toEqual([])
   })
 
   it('can change its time after progress was logged, and only a daily goal has one', async () => {
     const { user, storage } = await start({ goals: [work], log: { [today]: { work: 1 } } }, '#/plan/work')
     expect(await screen.findByRole('radio', { name: 'Week' })).toBeDisabled()
-    await setTime(user, screen.getByLabelText(/Remind me at/), '09:30')
+    await setTime(user, screen.getByLabelText(/Start at/), '09:30')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
-    expect(storage.peek().goals[0]).toMatchObject({ remindAt: '09:30', numbers: work.numbers })
+    expect(storage.peek().goals[0]).toMatchObject({ times: [starts('09:30')], numbers: work.numbers })
 
     await user.click(await screen.findByRole('radio', { name: 'Month' }))
-    expect(screen.queryByLabelText(/Remind me at/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Start at/)).not.toBeInTheDocument()
   })
 })
 
@@ -114,8 +115,21 @@ describe('the Reminders page', () => {
     expect(storage.peek().settings).toMatchObject({ evening: null, morning: '07:15', week: null })
   })
 
+  it('lists every time of a goal with its days', async () => {
+    const run = goal('run', 'Run', { times: [starts('18:00', '19:00'), starts('09:00', null, [0, 6])] })
+    const exam = goal('exam', 'Exam', { times: [starts('08:00', '10:00')], repeats: false, startsOn: '2026-06-12' })
+    await start({ goals: [run, work, exam, water] }, '#/reminders')
+    const list = await screen.findByRole('region', { name: 'Goals with a time' })
+    expect(within(list).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '08:00ExamOn 12 June 2026, until 10:00',
+      '09:00RunEvery weekend',
+      '10:00Be at workEvery day',
+      '18:00RunEvery weekday, until 19:00',
+    ])
+  })
+
   it('lists what rings today in order of time, and says which comes next', async () => {
-    const walk = goal('walk', 'Walk', { remindAt: '18:30' })
+    const walk = goal('walk', 'Walk', { times: [starts('18:30')] })
     await start({ goals: [walk, work] }, '#/reminders')
     const day = await screen.findByRole('region', { name: 'Today' })
     const items = within(day).getAllByRole('listitem').map((item) => item.textContent)

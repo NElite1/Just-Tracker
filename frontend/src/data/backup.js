@@ -4,7 +4,16 @@
 
 import { isKey, isTime, PERIODS } from '../lib/dates.js'
 import { countDays } from '../lib/progress.js'
-import { APP_TIMES, cleanWeekdays, emptyData, GENDERS, VERSION, WEEK_STARTS } from './model.js'
+import {
+  APP_TIMES,
+  cleanTimes,
+  cleanWeekdays,
+  emptyData,
+  GENDERS,
+  timesFrom,
+  VERSION,
+  WEEK_STARTS,
+} from './model.js'
 
 const APP = 'just-tracker'
 
@@ -117,6 +126,8 @@ function readGoal(goal) {
   if (!ok) damaged('goals')
   const repeats = goal.repeats !== false
   const oneDate = goal.period === 'day' && !repeats
+  // Weekdays count only for a daily goal that repeats, and only when the list is sound.
+  const weekdays = goal.period === 'day' && repeats && soundWeekdays(goal.weekdays) ? cleanWeekdays(goal.weekdays) : null
   return {
     id: goal.id,
     aim: goal.aim,
@@ -127,9 +138,8 @@ function readGoal(goal) {
     unit: isText(goal.unit) ? goal.unit : '',
     details: isText(goal.details) ? goal.details : '',
     repeats,
-    // Weekdays count only for a daily goal that repeats, and only when the list is sound.
-    weekdays: goal.period === 'day' && repeats && soundWeekdays(goal.weekdays) ? cleanWeekdays(goal.weekdays) : null,
-    remindAt: goal.period === 'day' && isTime(goal.remindAt) ? goal.remindAt : null,
+    weekdays,
+    times: cleanTimes(goal.times ?? timesFrom(goal.remindAt), { period: goal.period, repeats, weekdays }),
     startsOn: goal.startsOn,
     movedFrom: oneDate ? (goal.movedFrom ?? null) : null,
     stoppedOn: goal.stoppedOn ?? null,
