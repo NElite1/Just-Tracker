@@ -34,7 +34,7 @@ The bell at the top opens Reminders. They work in the **installed app**, after y
 device decides for itself, so a phone can ring while a laptop stays quiet. The times are part of your data and the same
 on all synced devices.
 
-- **Goals with a time:** give a daily goal a time in Plan, such as "Be at work" at 10:00.
+- **Goals with a time:** give a daily goal a start in Plan, such as "Be at work" at 10:00. It reminds you at the start.
 - **My own reminders:** any text, time and weekdays, such as "Start workout" at 23:00.
 - **From the app:** an evening check (on, 21:00), a morning plan and a week review (both off until you turn them on).
 
@@ -139,8 +139,22 @@ page for users is `frontend/dist/index.html`.
   Deleting a goal removes its progress too, and asks first.
 - **Daily aims pick their days**: every day, some weekdays (Programming every Monday), or one date (start a book on
   16 December). A weekday aim counts only on its weekdays, so other days are not marked down for it.
+- **Daily aims can have a time**: a start, a finish if you like, and another time on some weekdays (a workout from 06:00
+  to 07:00, on Saturdays at 09:00). See below.
 - **A one-date aim can be moved once.** If its day passes undone, Overview offers to do it today or on a picked day.
   After one move it stays put.
+
+## Goals with a time
+
+Goals with a time come first, in the order of the day, and the ones without follow. It is the same order on Overview, in
+Plan, on the week board, on the Check page and in the Today notification. A done goal keeps its place.
+
+- **Type it into the aim.** "Street workout at 6 am", "Read 22:00" or "Work from 9 to 5 pm" fills in the time and leaves
+  the rest as the aim. Undo takes it back. A plain number counts only after "at" or "from" at the very end.
+- **Now, Next and Time passed** stand beside the times of today's open goals.
+- **Overlaps.** While you plan, the form says which goals run at the same time. It is only a hint. Goals without a finish
+  are not compared.
+- **Through the night.** A finish before the start is on the next day, such as sleep from 23:00 to 07:00.
 
 ## The colors
 
@@ -196,7 +210,7 @@ never in the file.
 
 ```jsonc
 {
-  "version": 4,
+  "version": 5,
   "profile": { "name": "", "photo": null, "gender": null, "birthdate": null, "bio": "" },
   "settings": { "weekStart": "monday", "evening": "21:00", "morning": null, "week": null }, // null: no such reminder
   "goals": [
@@ -209,7 +223,10 @@ never in the file.
       "details": "",
       "repeats": true,                                    // false: counts for one period only
       "weekdays": null,                                   // daily goals: [1, 3] counts on Mon and Wed, null every day
-      "remindAt": "21:30",                                // daily goals: a time of day, or null
+      "times": [                                          // daily goals, [] without a time. It reminds at the start
+        { "start": "21:30", "end": "22:00", "weekdays": null }, // the usual time. "end" can be null
+        { "start": "09:00", "end": null, "weekdays": [6] }      // instead of it on Saturdays
+      ],
       "startsOn": "2026-12-14",
       "movedFrom": null,                                  // a one-date aim moved once: its first date
       "stoppedOn": null

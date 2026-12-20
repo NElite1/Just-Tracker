@@ -35,6 +35,8 @@ Each color says one thing, the same by day and by night:
   solid green (`--good-lane`) and a missed one solid red (`--bad-lane`, with `--bad-deep` for what was done), the same in
   both modes, with their own white ink (`--on-good-lane`, `--on-bad-lane`). On those, the check, cross, Now marks and
   focus rings are drawn in that ink.
+- Today's goals with a time say where they stand: **Now** on solid day sky (`--day`), **Next** on its soft ground
+  (`--day-soft`), **Time passed** in plain secondary ink. Never red: the day isn't over.
 - A day tile fills with light green (`--good-part`) and turns solid green once the day is full, like the year grid.
 - Contrast is checked for every pair in use: text 4.5:1, marks 3:1, in both modes.
 
@@ -43,6 +45,8 @@ Each color says one thing, the same by day and by night:
 - One font, Onest. The day's percentage and title are the largest words on a page (2.25rem and 1.625rem).
 - Figures are tabular where they line up in columns (counts, times) and proportional where they stand alone (day tiles,
   the stepper).
+- A time range is written "06:00–07:00" in rows and chips and "06:00 to 07:00" in sentences. `TimeSpan` reads the short
+  one out as the long one.
 - Corners: panels 16px, lanes 10px, buttons 8px. A panel's corner is a lane's plus the space between them.
 - Plus and minus on a lane are solid keys in the lane's own color, so no edge or mark runs through them. A minus with
   nothing to take away is invisible and keeps its place.
@@ -57,6 +61,8 @@ Each color says one thing, the same by day and by night:
   list.
 - Content stays inside the bar's tabs at every width from 320px: first the demo's words go, then the tab icons, then
   the app's name.
+- Goals with a time come before the ones without, in order of time, in every list of daily goals. Done goals stay where
+  they are, so nothing moves under a finger.
 
 ## Motion
 
