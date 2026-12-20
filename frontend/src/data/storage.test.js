@@ -43,24 +43,28 @@ it('tells other tabs, and loading after that does not save again', async () => {
   expect(heardHere).not.toHaveBeenCalled()
 })
 
-it('reads what version 3 saved, and writes it whole with the first save', async () => {
-  const { remindAt: _none, ...old } = createGoal({ aim: 'Read', period: 'day', number: 20, startsOn: '2026-12-14' })
+it('reads what earlier versions saved, and writes it whole with the first save', async () => {
+  const { times: _none, ...old } = createGoal({ aim: 'Read', period: 'day', number: 20, startsOn: '2026-12-14' })
+  const work = { ...old, id: 'work', remindAt: '10:00' }
   const changed = { goals: { [old.id]: 5 }, stories: {}, log: {}, profile: {}, settings: {}, deleted: {} }
   await setMany(
-    Object.entries({ version: 3, goals: [old], settings: { weekStart: 'sunday' }, changed }),
+    Object.entries({ version: 3, goals: [old, work], settings: { weekStart: 'sunday' }, changed }),
     store,
   )
   const storage = createBrowserStorage()
   const opened = await storage.load()
   expect(opened).toEqual({
     ...emptyData(),
-    goals: [{ ...old, remindAt: null }],
+    goals: [
+      { ...old, times: [] },
+      { ...old, id: 'work', times: [{ start: '10:00', end: null, weekdays: null }] },
+    ],
     settings: { ...emptyData().settings, weekStart: 'sunday' },
     changed: { ...emptyData().changed, goals: { [old.id]: 5 } },
   })
 
   await storage.save(opened)
-  expect(await stored()).toMatchObject({ version: 4, goals: [{ remindAt: null }], settings: { evening: '21:00' } })
+  expect(await stored()).toMatchObject({ version: 5, goals: [{ times: [] }, { id: 'work' }], settings: { evening: '21:00' } })
   expect(await createBrowserStorage().load()).toEqual(opened)
 })
 

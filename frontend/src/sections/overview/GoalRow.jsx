@@ -1,15 +1,20 @@
-import { Bell, Check } from 'lucide-react'
+import { Check, Clock } from 'lucide-react'
 import { Link } from 'react-router'
 import { isSimple, stepFor, toPercent } from '../../lib/progress.js'
 import { describeGoal, formatNumber } from '../../lib/text.js'
 import { GoalStepper } from '../../ui/GoalStepper.jsx'
 import { Lane } from '../../ui/Lane.jsx'
 import { Mark } from '../../ui/Mark.jsx'
+import { TimeSpan } from '../../ui/TimeSpan.jsx'
 
 const STATES = { idle: 'not started', progress: 'in progress', done: 'reached', missed: 'missed' }
+const MARKS = { now: 'Now', next: 'Next', passed: 'Time passed' }
 
-/** One goal as a lane that fills: how far it has come, what it asks for, and the controls to log progress. */
-export function GoalRow({ goal, amount, number, share, state, now, behind, dayAmount, onStep, onTotal }) {
+/**
+ * One goal as a lane that fills: how far it has come, what it asks for, and the
+ * controls to log progress. `mark`: where its time stands against the clock.
+ */
+export function GoalRow({ goal, time, mark, amount, number, share, state, now, behind, dayAmount, onStep, onTotal }) {
   const simple = isSimple(goal, number)
   const step = stepFor(number)
   const percent = toPercent(share)
@@ -42,14 +47,20 @@ export function GoalRow({ goal, amount, number, share, state, now, behind, dayAm
           {goal.aim}
         </Link>
         <p className="goal-asks">
-          {state === 'missed' && <span className="goal-missed">Missed</span>}
-          {goal.remindAt && (
-            <span className="goal-time">
-              <Bell size={13} aria-hidden="true" />
-              <span className="visually-hidden">Reminder at </span>
-              {goal.remindAt}
-            </span>
-          )}
+          <span className="goal-when">
+            {time && (
+              <span className="goal-time">
+                <Clock size={13} aria-hidden="true" />
+                <TimeSpan time={time} />
+              </span>
+            )}
+            {mark && (
+              <span className="time-mark" data-mark={mark}>
+                {MARKS[mark]}
+              </span>
+            )}
+            {state === 'missed' && <span className="goal-missed">Missed</span>}
+          </span>
           {describeGoal(goal, number)}
           <span className="visually-hidden">{`, ${percent}%, ${STATES[state]}${behind ? ', behind so far' : ''}`}</span>
         </p>

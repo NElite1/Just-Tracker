@@ -1,6 +1,7 @@
 import { formatDate, nameOfRange, PERIODS, rangeOf } from '../../lib/dates.js'
 import { isOneDate } from '../../data/model.js'
 import { isPast, progressOf } from '../../lib/progress.js'
+import { inOrderOfTime } from '../../lib/times.js'
 
 const GROUP_NAMES = {
   date: 'On a date',
@@ -13,11 +14,12 @@ const GROUP_NAMES = {
 
 /**
  * Goals in the order they are shown: aims set for one date first, soonest
- * first, then by period, with finished and stopped ones last.
+ * first, then by period, with finished and stopped ones last. Within a day the
+ * ones with a time come first, in its order.
  */
 export function groupGoals(goals, today, weekStart) {
   const groups = ['date', ...PERIODS, 'past'].map((key) => ({ key, name: GROUP_NAMES[key], goals: [] }))
-  for (const goal of goals) {
+  for (const goal of inOrderOfTime(goals)) {
     let key = isOneDate(goal) ? 'date' : goal.period
     if (isPast(goal, today, weekStart)) key = 'past'
     groups.find((group) => group.key === key).goals.push(goal)

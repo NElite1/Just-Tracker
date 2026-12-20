@@ -3,6 +3,7 @@
 
 import { addDays, momentOf, rangeOf, toKey, weekdayOf } from '../lib/dates.js'
 import { dayAimsOn, progressOf } from '../lib/progress.js'
+import { timeOn } from '../lib/times.js'
 
 const MINUTE = 60_000
 // A laptop that was asleep at the time may still ring this late. After that the
@@ -10,7 +11,7 @@ const MINUTE = 60_000
 const LATE = 15 * MINUTE
 
 const dayRange = (day) => ({ start: day, end: day })
-const withProgress = (goal, day, log) => ({ goal, ...progressOf(goal, dayRange(day), log, day) })
+const withProgress = (goal, day, log) => ({ goal, time: timeOn(goal, day), ...progressOf(goal, dayRange(day), log, day) })
 
 /**
  * Every reminder of one day, in order of time: { key, kind, at, moment, until,
@@ -32,7 +33,8 @@ export function remindersOn(day, data) {
   }
 
   for (const goal of dayAimsOn(day, goals, log)) {
-    if (goal.remindAt) add('goal', goal.remindAt, { goal, setAt: changed.goals[goal.id] })
+    const time = timeOn(goal, day)
+    if (time) add('goal', time.start, { goal, setAt: changed.goals[goal.id] })
   }
   for (const reminder of reminders) {
     if (reminder.weekdays && !reminder.weekdays.includes(weekdayOf(day))) continue
@@ -85,17 +87,12 @@ export function waitFrom(now, data) {
   return next ? Math.min(MINUTE, next.moment - now) : MINUTE
 }
 
-// Without a time a goal comes after all that have one.
-const timeOf = ({ goal }) => goal.remindAt ?? '99'
-
 /**
- * The daily goals of a day with how far each has come, the ones with a time
- * first. The same order on the Today notification and on the check page.
+ * The daily goals of a day with their time and how far each has come, the ones
+ * with a time first. The same order on the Today notification and on the check page.
  */
 export const aimsInOrder = (day, data) =>
-  dayAimsOn(day, data.goals, data.log)
-    .map((goal) => withProgress(goal, day, data.log))
-    .sort((a, b) => (timeOf(a) < timeOf(b) ? -1 : timeOf(a) > timeOf(b) ? 1 : 0))
+  dayAimsOn(day, data.goals, data.log).map((goal) => withProgress(goal, day, data.log))
 
 /** One daily goal with how far it has come, or null when it doesn't count on that day. */
 export const aimOn = (day, goalId, data) => aimsInOrder(day, data).find(({ goal }) => goal.id === goalId) ?? null

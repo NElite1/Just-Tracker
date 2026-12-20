@@ -1,10 +1,14 @@
 // The shape of everything the app keeps. One JSON document, the same on disk,
 // in memory and in the file made by Profile > Your data file. README.md describes it.
 
+import { isTime } from '../lib/dates.js'
+
 // 2 added `weekdays` and `movedFrom` to goals. A version 1 document reads as
 // version 2 with both left empty. 3 added `changed`, which lets two devices be mixed.
 // 4 added reminders: `remindAt` to goals, three times to the settings, and `reminders`.
-export const VERSION = 4
+// 5 put `times` in the place of `remindAt`, so a goal can also have a finish, and
+// another time on some weekdays.
+export const VERSION = 5
 
 export const GENDERS = ['male', 'female']
 export const WEEK_STARTS = ['monday', 'sunday']
@@ -51,10 +55,13 @@ export function upgrade(data) {
     ...data,
     version: VERSION,
     settings: { ...empty.settings, ...data.settings },
-    goals: data.goals.map((goal) => ({ ...goal, remindAt: goal.remindAt ?? null })),
+    goals: data.goals.map(({ remindAt, ...goal }) => ({ ...goal, times: goal.times ?? timesFrom(remindAt) })),
     changed: { ...empty.changed, ...data.changed },
   }
 }
+
+/** Before version 5 a goal had one time, `remindAt`, or null. */
+export const timesFrom = (remindAt) => (isTime(remindAt) ? [{ start: remindAt, end: null, weekdays: null }] : [])
 
 /** Short random id. Not crypto.randomUUID, which is missing on plain http pages. */
 export function createId() {
@@ -66,7 +73,8 @@ export function createId() {
  * `weekdays`: for a daily goal that repeats, the days of the week it counts on
  * (0 is Sunday), or null for every day. `movedFrom`: the date a one-day goal
  * was first set for, once it has been moved. It can be moved only once.
- * `remindAt`: for a daily goal, the time of day it reminds at, or null.
+ * `times`: for a daily goal, when it starts and, if known, finishes. It reminds
+ * at the start. See cleanTimes.
  */
 export function createGoal({
   aim,
@@ -76,9 +84,10 @@ export function createGoal({
   details = '',
   repeats = true,
   weekdays = null,
-  remindAt = null,
+  times = [],
   startsOn,
 }) {
+  const days = period === 'day' && repeats ? cleanWeekdays(weekdays) : null
   return {
     id: createId(),
     aim,
@@ -87,8 +96,8 @@ export function createGoal({
     unit,
     details,
     repeats,
-    weekdays: period === 'day' && repeats ? cleanWeekdays(weekdays) : null,
-    remindAt: period === 'day' ? remindAt : null,
+    weekdays: days,
+    times: cleanTimes(times, { period, repeats, weekdays: days }),
     startsOn,
     movedFrom: null,
     stoppedOn: null,
@@ -108,6 +117,28 @@ export function cleanWeekdays(weekdays) {
   if (!Array.isArray(weekdays)) return null
   const days = [...new Set(weekdays)].filter((day) => Number.isInteger(day) && day >= 0 && day <= 6).sort()
   return days.length === 0 || days.length === 7 ? null : days
+}
+
+/**
+ * The times of a goal as stored: [{ start, end, weekdays }]. First the usual one,
+ * with `weekdays` null, then those that take its place on some weekdays. A
+ * weekday has one time at most. `end` is null when nobody said when it ends, and
+ * an `end` before the start is on the next day. Empty for goals without a time.
+ */
+export function cleanTimes(times, { period, repeats, weekdays }) {
+  if (period !== 'day' || !Array.isArray(times)) return []
+  const sound = times
+    .filter((time) => isTime(time?.start))
+    .map(({ start, end, weekdays: days }) => ({ start, end: isTime(end) && end !== start ? end : null, weekdays: days }))
+  const usual = sound.find((time) => time.weekdays == null)
+  const left = new Set(repeats ? (weekdays ?? [0, 1, 2, 3, 4, 5, 6]) : [])
+  const others = sound
+    .filter((time) => Array.isArray(time.weekdays))
+    .map((time) => ({ ...time, weekdays: [...new Set(time.weekdays)].filter((day) => left.delete(day)).sort() }))
+    .filter((time) => time.weekdays.length > 0)
+  // When every day has a time of its own, the usual one would never come.
+  if (others.length && !left.size) return others.length > 1 ? others : [{ ...others[0], weekdays: null }]
+  return [...(usual ? [{ ...usual, weekdays: null }] : []), ...others]
 }
 
 /** A goal that counts on one date only: a daily goal that does not repeat. */

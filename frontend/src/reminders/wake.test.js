@@ -19,9 +19,10 @@ const goal = (id, aim, fields) => ({
   ...createGoal({ aim, period: 'day', number: 1, startsOn: '2026-06-01', ...fields }),
   id,
 })
+const starts = (start, end = null, weekdays = null) => ({ start, end, weekdays })
 const water = goal('water', 'Drink water', { number: 8 })
-const work = goal('work', 'Be at work', { remindAt: '10:00' })
-const gym = goal('gym', 'Workout', { remindAt: '23:00' })
+const work = goal('work', 'Be at work', { times: [starts('10:00')] })
+const gym = goal('gym', 'Workout', { times: [starts('23:00')] })
 const plan = { ...emptyData(), goals: [water, work, gym] }
 
 let registration
@@ -228,7 +229,7 @@ describe('the buttons, with the app closed', () => {
     expect((await storage.load()).log).toEqual({ [today]: { work: 1 } })
     expect(registration.tags()).toEqual([])
 
-    const tea = { ...plan, goals: [{ ...water, number: 2, numbers: [{ from: '2026-06-01', value: 2 }], remindAt: '15:00' }] }
+    const tea = { ...plan, goals: [{ ...water, number: 2, numbers: [{ from: '2026-06-01', value: 2 }], times: [starts('15:00')] }] }
     await storage.save(tea)
     await wakeAt('15:00', tea)
     await pressOn('goal-water', 'log', at('15:01'))

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useClock } from '../../data/useClock.js'
 import { useStore } from '../../data/useStore.js'
 import { remindersOn } from '../../reminders/due.js'
 
@@ -8,16 +8,11 @@ const shareOfDay = (time) => {
   const [hours, minutes] = time.split(':').map(Number)
   return (hours * 60 + minutes) / 1440
 }
-const clock = (date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
 
 /** Today from midnight to midnight, with a mark for every reminder and one for now. The list below it says it in words. */
 export function TodayLine() {
   const { data, today } = useStore()
-  const [now, setNow] = useState(() => clock(new Date()))
-  useEffect(() => {
-    const timer = setInterval(() => setNow(clock(new Date())), 20_000)
-    return () => clearInterval(timer)
-  }, [])
+  const now = useClock()
 
   const list = remindersOn(today, data)
   if (!list.length) return null

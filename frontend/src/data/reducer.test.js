@@ -50,6 +50,16 @@ describe('editing a goal', () => {
     })
   })
 
+  it('gives a daily goal its times, also after progress was logged, and no other goal', () => {
+    const times = [{ start: '06:00', end: '07:00', weekdays: null }]
+    const add = { type: 'goal/add', goal: water }
+    expect(run(add, edit({ times })).goals[0].times).toEqual(times)
+    expect(run(add, edit({ times, period: 'week' })).goals[0].times).toEqual([])
+    const logged = { type: 'log/add', goalId: 'water', day: '2026-12-05', by: 8 }
+    expect(run(add, logged, edit({ times })).goals[0]).toMatchObject({ times, numbers: water.numbers })
+    expect(run(add, logged, edit({ times }), edit({ times: [] })).goals[0].times).toEqual([])
+  })
+
   it('keeps the old number for past periods once something is logged', () => {
     const logged = [
       { type: 'goal/add', goal: water },

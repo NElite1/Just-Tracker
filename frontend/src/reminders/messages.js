@@ -4,6 +4,7 @@
 import { addDays, rangeOf } from '../lib/dates.js'
 import { appliesTo, dayScore, isSimple, progressOf, stepFor, toPercent } from '../lib/progress.js'
 import { formatNumber, plural } from '../lib/text.js'
+import { sayTime } from '../lib/times.js'
 import { aimsInOrder } from './due.js'
 
 // About as much as an opened notification shows on Android.
@@ -17,8 +18,8 @@ const logButton = ({ goal, number }) => ({
 })
 
 /** "Drink water 5/8", "10:00 Be at work". */
-function lineOf({ goal, amount, number }) {
-  const line = goal.remindAt ? `${goal.remindAt} ${goal.aim}` : goal.aim
+function lineOf({ goal, time, amount, number }) {
+  const line = time ? `${time.start} ${goal.aim}` : goal.aim
   return isSimple(goal, number) ? line : `${line} ${formatNumber(amount)}/${formatNumber(number)}`
 }
 
@@ -73,9 +74,9 @@ export const emptyDayMessage = () => ({
 
 /** One goal at its time. */
 export function goalMessage(aim) {
-  const { goal, amount, number } = aim
+  const { goal, time, amount, number } = aim
   const unit = goal.unit ? ` ${goal.unit}` : ''
-  const sentences = [`Planned for ${goal.remindAt}.`]
+  const sentences = time ? [`Planned for ${sayTime(time)}.`] : []
   if (!isSimple(goal, number)) sentences.push(`${formatNumber(amount)} of ${formatNumber(number)}${unit} so far.`)
   const details =
     goal.details.length > MAX_DETAILS ? `${goal.details.slice(0, MAX_DETAILS - 1).trimEnd()}…` : goal.details

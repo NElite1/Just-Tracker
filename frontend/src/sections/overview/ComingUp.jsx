@@ -1,7 +1,8 @@
-import { Link } from 'react-router'
 import { useStore } from '../../data/useStore.js'
 import { addDays, formatDay, nameOfRange } from '../../lib/dates.js'
 import { dayAimsOn } from '../../lib/progress.js'
+import { timeOn } from '../../lib/times.js'
+import { AimChip } from '../../ui/AimChip.jsx'
 
 const DAYS_AHEAD = 7
 
@@ -32,9 +33,12 @@ export function ComingUp() {
             <ul>
               {aims.map((goal) => (
                 <li key={goal.id}>
-                  <Link className="aim-chip" to={`/plan/${goal.id}`} data-once={!goal.repeats || undefined}>
-                    {goal.aim}
-                  </Link>
+                  <AimChip
+                    goal={goal}
+                    time={timeOn(goal, day)}
+                    to={`/plan/${goal.id}`}
+                    data-once={!goal.repeats || undefined}
+                  />
                 </li>
               ))}
             </ul>

@@ -220,6 +220,34 @@
   vertical-align: -2px;
 }
 
+/* Where the time of a goal stands against the clock. On its own ground, so a lane can fill behind it. */
+.time-mark {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 8px;
+  border-radius: 20px;
+  background: var(--day-soft);
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.time-mark[data-mark='now'] {
+  background: var(--day);
+  color: var(--panel);
+}
+
+/* Said without blame: the day isn't over. */
+.time-mark[data-mark='passed'] {
+  padding: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: inherit;
+  font-weight: 550;
+}
+
 .goal-missed {
   margin-right: 8px;
   color: var(--ink);
@@ -392,6 +420,22 @@
   .goal-row {
     gap: 4px;
     padding-right: 6px;
+  }
+
+  /* The time has a line of its own, and what the goal asks for comes under it. */
+  .goal-when:has(.goal-time) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+  }
+
+  .goal-when:has(.goal-time) > * {
+    margin-right: 0;
+  }
+
+  .goal-time {
+    white-space: normal;
   }
 
   /* The name of the goal needs the room. The button keeps its name for screen readers. */

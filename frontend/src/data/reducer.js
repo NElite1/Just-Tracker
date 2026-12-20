@@ -2,7 +2,7 @@ import { rangeOf } from '../lib/dates.js'
 import { canMove, hasProgress, numberFor } from '../lib/progress.js'
 import { stampChanges } from './changes.js'
 import { mergeData } from './merge.js'
-import { cleanWeekdays, isOneDate } from './model.js'
+import { cleanTimes, cleanWeekdays, isOneDate } from './model.js'
 
 // These bring the times of their changes with them.
 const STAMPED = ['replace', 'sync/merge']
@@ -113,9 +113,8 @@ const isOneDateStarted = (goal, today) => isOneDate(goal) && goal.startsOn <= to
 
 function editGoal(goal, { fields, today }, data) {
   const { aim, unit, details, number } = fields
-  // A reminder doesn't touch any score, so it may change at any time.
-  const remindAt = fields.period === 'day' ? (fields.remindAt ?? null) : null
-  const next = { ...goal, aim, unit, details, remindAt }
+  // The time of day doesn't touch any score, so it may change at any moment.
+  const next = { ...goal, aim, unit, details, times: cleanTimes(fields.times, goal) }
 
   // Nothing logged yet: the goal is still a draft and every field may change.
   if (!hasProgress(goal.id, data.log)) {
@@ -125,7 +124,8 @@ function editGoal(goal, { fields, today }, data) {
     const fixedDate = isOneDateStarted(goal, today)
     const weekdays = period === 'day' && repeats ? cleanWeekdays(fields.weekdays) : null
     if (fixedDate) return { ...next, numbers: [{ from: goal.startsOn, value: number }] }
-    return { ...next, period, repeats, weekdays, startsOn, numbers: [{ from: startsOn, value: number }] }
+    const times = cleanTimes(fields.times, { period, repeats, weekdays })
+    return { ...next, period, repeats, weekdays, times, startsOn, numbers: [{ from: startsOn, value: number }] }
   }
 
   // Otherwise a new number counts from the current period on, so past periods

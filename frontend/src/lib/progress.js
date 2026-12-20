@@ -2,10 +2,11 @@
 // log each time it is needed; no percentage is ever stored.
 //
 // A goal:  { id, aim, period, numbers: [{ from, value }], unit, details,
-//            repeats, weekdays, startsOn, movedFrom, stoppedOn }
+//            repeats, weekdays, times, startsOn, movedFrom, stoppedOn }
 // The log: { "2026-12-14": { [goalId]: amount } }
 
 import { addDays, fromKey, rangeOf } from './dates.js'
+import { inOrderOfTime, timeOn } from './times.js'
 
 // Amounts may have decimals, and 0.1 + 0.2 must still count as 0.3.
 const tidy = (value) => Math.round(value * 1000) / 1000
@@ -175,10 +176,14 @@ export function countDays(goals, log) {
   return { active, full }
 }
 
-/** The daily goals that count on one day: every-day ones, that weekday's, and that date's. */
+/**
+ * The daily goals that count on one day: every-day ones, that weekday's, and that
+ * date's. The ones with a time come first, in its order, wherever they are shown.
+ */
 export function dayAimsOn(day, goals, log) {
   const range = { start: day, end: day }
-  return goals.filter((goal) => goal.period === 'day' && appliesTo(goal, range, log))
+  const aims = goals.filter((goal) => goal.period === 'day' && appliesTo(goal, range, log))
+  return inOrderOfTime(aims, (goal) => timeOn(goal, day))
 }
 
 /** A one-date goal not yet moved and not stopped. */

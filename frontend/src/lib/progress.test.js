@@ -29,6 +29,7 @@ const goal = (id, period, value, extra = {}) => ({
   unit: '',
   details: '',
   repeats: true,
+  times: [],
   startsOn: '2026-12-01',
   stoppedOn: null,
   ...extra,

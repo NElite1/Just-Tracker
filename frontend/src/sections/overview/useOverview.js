@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { useSearchParams } from 'react-router'
 import { useStore } from '../../data/useStore.js'
 import { isKey, rangeOf } from '../../lib/dates.js'
-import { appliesTo, firstDay, progressOf } from '../../lib/progress.js'
+import { appliesTo, dayAimsOn, firstDay, progressOf } from '../../lib/progress.js'
+import { timeOn } from '../../lib/times.js'
 
 /**
  * The picked day and the shown year. Both live in the address, so the page and
@@ -29,12 +30,18 @@ export function useOverview() {
       { replace: true },
     )
 
-  /** The goals of one period around the picked day, with how far each has come. */
+  /** The goals of one period around the picked day, with how far each has come. Only those of a day have a time. */
   const rowsFor = (period) => {
     const range = rangeOf(period, day, settings.weekStart)
-    const rows = goals
-      .filter((goal) => goal.period === period && appliesTo(goal, range, log))
-      .map((goal) => ({ goal, ...progressOf(goal, range, log, today) }))
+    const isDay = period === 'day'
+    const found = isDay
+      ? dayAimsOn(day, goals, log)
+      : goals.filter((goal) => goal.period === period && appliesTo(goal, range, log))
+    const rows = found.map((goal) => ({
+      goal,
+      time: isDay ? timeOn(goal, day) : null,
+      ...progressOf(goal, range, log, today),
+    }))
     return { range, rows, done: rows.filter((row) => row.state === 'done').length }
   }
 
