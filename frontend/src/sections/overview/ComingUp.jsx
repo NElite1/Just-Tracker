@@ -13,11 +13,12 @@ import './coming-up.css'
 const DAYS_AHEAD = 7
 const DAYS_FIRST = 3
 const SHOWN = ['first', 'all']
+// A later day with more aims than this starts as one line.
+const AIMS_UNFOLDED = 3
 
 /**
- * The next week's aims set for chosen weekdays or for one date, so tomorrow's
- * plan is seen today. Aims for every day are left out: they would fill each row.
- * The nearest days show first and the rest on demand. Every day has the same row.
+ * All daily aims of the next week, so tomorrow's plan is seen today. The nearest
+ * days show first and the rest on demand. Every day has the same row.
  */
 export function ComingUp() {
   const { data, today } = useStore()
@@ -26,7 +27,7 @@ export function ComingUp() {
   const days = []
   for (let step = 1; step <= DAYS_AHEAD; step += 1) {
     const day = addDays(today, step)
-    const aims = dayAimsOn(day, data.goals, data.log).filter((goal) => !goal.repeats || goal.weekdays)
+    const aims = dayAimsOn(day, data.goals, data.log)
     if (aims.length) days.push({ day, aims })
   }
   if (days.length === 0) return null
@@ -40,28 +41,9 @@ export function ComingUp() {
     <section className="coming-up panel" aria-labelledby="coming-up-title">
       <h2 id="coming-up-title">Coming up</h2>
       <ol id={listId}>
-        {(canFold && !all ? days.slice(0, DAYS_FIRST) : days).map(({ day, aims }) => {
-          const isTomorrow = day === addDays(today, 1)
-          return (
-            <li key={day} className="ahead-day">
-              <h3>
-                <span className="visually-hidden">
-                  {isTomorrow && 'Tomorrow, '}
-                  {formatFullDay(day)}
-                </span>
-                <span className="ahead-tile" aria-hidden="true">
-                  <span className="ahead-weekday">{isTomorrow ? 'Tomorrow' : weekdayName(day)}</span>
-                  <span className="ahead-date">{formatShort(day)}</span>
-                </span>
-              </h3>
-              <ul>
-                {aims.map((goal) => (
-                  <AheadGoal key={goal.id} goal={goal} day={day} />
-                ))}
-              </ul>
-            </li>
-          )
-        })}
+        {(canFold && !all ? days.slice(0, DAYS_FIRST) : days).map(({ day, aims }) => (
+          <AheadDay key={day} day={day} aims={aims} isTomorrow={day === addDays(today, 1)} />
+        ))}
       </ol>
       {canFold && (
         <button
@@ -76,6 +58,48 @@ export function ComingUp() {
         </button>
       )}
     </section>
+  )
+}
+
+/** One day. With many aims it folds into a line that says how many and which. */
+function AheadDay({ day, aims, isTomorrow }) {
+  const folds = aims.length > AIMS_UNFOLDED
+  const [open, setOpen] = useState(isTomorrow)
+  const id = useId()
+
+  return (
+    <li className="ahead-day">
+      <h3>
+        <span className="visually-hidden">
+          {isTomorrow && 'Tomorrow, '}
+          {formatFullDay(day)}
+        </span>
+        <span className="ahead-tile" aria-hidden="true">
+          <span className="ahead-weekday">{isTomorrow ? 'Tomorrow' : weekdayName(day)}</span>
+          <span className="ahead-date">{formatShort(day)}</span>
+        </span>
+      </h3>
+      <div className="ahead-aims">
+        {folds && (
+          <button
+            type="button"
+            className="ahead-fold"
+            aria-expanded={open}
+            aria-controls={id}
+            onClick={() => setOpen(!open)}
+          >
+            <span className="ahead-count">{plural(aims.length, 'goal')}</span>{' '}
+            <span className="ahead-names">{!open && aims.map(({ aim }) => aim).join(', ')}</span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+        )}
+        <ul id={id} hidden={folds && !open}>
+          {aims.map((goal) => (
+            <AheadGoal key={goal.id} goal={goal} day={day} />
+          ))}
+        </ul>
+      </div>
+    </li>
   )
 }
 

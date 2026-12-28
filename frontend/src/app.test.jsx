@@ -444,7 +444,9 @@ describe('Days of the week and one-date aims', () => {
     const today = await screen.findByRole('region', { name: 'Today' })
     expect(within(today).queryByText('Programming')).toBeNull()
     const ahead = screen.getByRole('region', { name: 'Coming up' })
+    await user.click(within(ahead).getByRole('button', { name: 'Show 4 more days' }))
     expect(within(ahead).getByRole('button', { name: 'Any time Programming' })).toBeVisible()
+    expect(within(ahead).getAllByRole('button', { name: 'Any time Drink water' })).toHaveLength(7)
     expect(within(ahead).getByRole('heading', { name: /^Monday,? 15 June 2026$/ })).toBeInTheDocument()
   })
 
@@ -492,7 +494,8 @@ describe('Days of the week and one-date aims', () => {
     const board = await screen.findByRole('region', { name: 'Your week' })
     const mondayColumn = within(board).getByRole('heading', { name: 'Monday' }).closest('li')
     expect(within(mondayColumn).getByRole('link', { name: 'Programming' })).toBeVisible()
-    expect(within(board).getByText('Every day')).toBeVisible()
+    // The aim for every day is in all seven.
+    expect(within(board).getAllByRole('link', { name: 'Drink water' })).toHaveLength(7)
 
     await user.click(within(board).getByRole('link', { name: 'New aim for Thursdays' }))
     expect(await screen.findByRole('radio', { name: 'Some days' })).toBeChecked()

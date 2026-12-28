@@ -5,27 +5,15 @@ import { isPast } from '../../lib/progress.js'
 import { inOrderOfTime, timeOnWeekday } from '../../lib/times.js'
 import { AimChip } from '../../ui/AimChip.jsx'
 
-const usualOnly = (goal) => goal.times.find(({ weekdays }) => !weekdays) ?? null
-
-/**
- * The routine of a week: which aims belong to which weekday. Aims for every day
- * sit on one line above, since they would fill every column the same way. Where
- * such an aim has another time, it is also in the column of that day.
- */
+/** The routine of a week: each weekday with all of its aims, also the ones for every day. */
 export function WeekBoard({ goals, today, weekStart, goalId }) {
   const daily = goals.filter((goal) => goal.period === 'day' && goal.repeats && !isPast(goal, today, weekStart))
-  const everyDay = inOrderOfTime(
-    daily.filter((goal) => !goal.weekdays),
-    usualOnly,
-  )
   const someDays = daily.filter((goal) => goal.weekdays)
   const todayWeekday = weekdayOf(today)
 
   const aimsOf = (weekday) =>
     inOrderOfTime(
-      daily.filter(({ weekdays, times }) =>
-        weekdays ? weekdays.includes(weekday) : times.some((time) => time.weekdays?.includes(weekday)),
-      ),
+      daily.filter(({ weekdays }) => !weekdays || weekdays.includes(weekday)),
       (goal) => timeOnWeekday(goal, weekday),
     )
 
@@ -42,17 +30,6 @@ export function WeekBoard({ goals, today, weekStart, goalId }) {
   return (
     <section className="week-board panel" aria-labelledby="week-board-title">
       <h2 id="week-board-title">Your week</h2>
-
-      {everyDay.length > 0 && (
-        <div className="week-every">
-          <span className="week-every-label">Every day</span>
-          <ul>
-            {everyDay.map((goal) => (
-              <li key={goal.id}>{aimLink(goal, usualOnly(goal))}</li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       <ol className="week-days">
         {weekdaysInOrder(weekStart).map((weekday) => {

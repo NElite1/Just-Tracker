@@ -80,3 +80,23 @@ it('opens a goal in place, with its days, its notes and the way to edit it', asy
   await user.click(ahead.getByRole('link', { name: 'Edit goal “Start the book”' }))
   expect(await screen.findByLabelText('Aim')).toHaveValue('Start the book')
 })
+
+it('shows the goals for every day too, and folds a later day that has many', async () => {
+  const daily = ['Pray', 'German Unit', 'Shave'].map((aim) => goal(aim))
+  const { user, ahead, tiles } = await start([workout, ...daily])
+  expect(tiles()).toEqual(['Tomorrow 29 Dec', 'Wed 30 Dec', 'Thu 31 Dec'])
+
+  const [tomorrow, wednesday] = ahead.getAllByRole('button', { name: /^4 goals/ })
+  expect(tomorrow).toHaveAttribute('aria-expanded', 'true')
+  expect(ahead.getAllByRole('button', { name: /German Unit$/ })).toHaveLength(1)
+
+  expect(wednesday).toHaveAccessibleName('4 goals Home Workout, Pray, German Unit, Shave')
+  await user.click(wednesday)
+  expect(wednesday).toHaveAttribute('aria-expanded', 'true')
+  expect(ahead.getAllByRole('button', { name: /German Unit$/ })).toHaveLength(2)
+
+  // Sunday has no workout, and still its three others.
+  await user.click(ahead.getByRole('button', { name: 'Show 4 more days' }))
+  const sunday = within(ahead.getByRole('heading', { name: /^Sunday/ }).closest('li'))
+  expect(sunday.getAllByRole('button')).toHaveLength(3)
+})

@@ -139,8 +139,9 @@ page for users is `frontend/dist/index.html`.
   this device remembers which. The arrow after the current year, or "Last 12 months" in the sidebar, shows this month and
   the eleven before it, so the table isn't empty in January. The picture button saves the table as an image, without
   goal names or your name. It is made on your device.
-- **Coming up** on Overview shows the next three days that have weekday or one-date aims, and a button shows the rest of
-  the week. Tap an aim there to see its days and your notes, or to edit it.
+- **Coming up** on Overview shows all daily aims of the next three days, and a button shows the rest of the week. A later
+  day with more than three aims starts as one line: tap it to open. Tap an aim to see its days and your notes, or to
+  edit it.
 - **The past stays true.** A changed number counts from the current period on. Stopping a goal keeps what you did.
   Deleting a goal removes its progress too, and asks first.
 - **Daily aims pick their days**: every day, some weekdays (Programming every Monday), or one date (start a book on
