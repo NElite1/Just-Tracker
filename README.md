@@ -137,7 +137,8 @@ page for users is `frontend/dist/index.html`.
   gives the lightest green, so an active day is never empty.
 - **The year table** is split by month or collapsed into one strip of weeks: the two small buttons above it switch, and
   this device remembers which. The arrow after the current year, or "Last 12 months" in the sidebar, shows this month and
-  the eleven before it, so the table isn't empty in January.
+  the eleven before it, so the table isn't empty in January. The picture button saves the table as an image, without
+  goal names or your name. It is made on your device.
 - **The past stays true.** A changed number counts from the current period on. Stopping a goal keeps what you did.
   Deleting a goal removes its progress too, and asks first.
 - **Daily aims pick their days**: every day, some weekdays (Programming every Monday), or one date (start a book on

@@ -34,11 +34,18 @@
   font-weight: 600;
 }
 
+/* The scale and the tools stay together, at the right edge. */
+.year-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
 .year-scale {
   display: flex;
   align-items: center;
   gap: 3px;
-  margin-left: auto;
   color: var(--ink-3);
   font-size: var(--text-xs);
 }
@@ -160,6 +167,29 @@
   }
 }
 
+/* Too narrow for one line: the tools stay beside the title, and the numbers and
+   their scale go below. */
+@container year (max-width: 839px) {
+  .year-side {
+    display: contents;
+  }
+
+  .year-tools,
+  .year-scale {
+    margin-left: auto;
+  }
+
+  .year-sum,
+  .year-scale {
+    order: 1;
+  }
+
+  /* Wide enough to start its own line however short it is, with room for the scale. */
+  .year-sum {
+    flex: 1 0 calc(100% - 160px);
+  }
+}
+
 /* A phone: smaller cells and gaps, so half a year still fits across. */
 @container year (max-width: 520px) {
   .year-grid {
@@ -172,19 +202,8 @@
     font-size: 0.625rem;
   }
 
-  .year-tools {
-    margin-left: auto;
-  }
-
-  .year-dates,
-  .year-sum,
-  .year-scale {
-    order: 1;
-  }
-
-  .year-dates,
   .year-sum {
-    width: 100%;
+    flex-basis: 100%;
   }
 
   .year-scale {

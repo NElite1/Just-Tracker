@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react'
 import { readPreference, writePreference } from '../shell/preferences.js'
 import { fromKey } from '../lib/dates.js'
+import { saveFile } from '../lib/saveFile.js'
 import { backupName, toBackup } from './backup.js'
 
 const DAY = 86_400_000
@@ -42,38 +43,14 @@ export const useLastSaved = () => ({
 })
 
 /**
- * Saves the whole document as a file. On a phone or tablet that can share files,
- * the share sheet opens: save to Files, a cloud drive, or send it to yourself.
- * Elsewhere the file downloads. Gives back 'saved', or 'cancelled' when the
- * share sheet was closed without choosing.
+ * Saves the whole document as a file, through the share sheet or as a download.
+ * Gives back 'saved', or 'cancelled' when the share sheet was closed.
  */
 export async function saveBackup(data, today, now = new Date()) {
   const file = new File([toBackup(data, now)], backupName(today), { type: 'application/json' })
-
-  if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: 'Just-Tracker data' })
-      markSaved(now)
-      return 'saved'
-    } catch (error) {
-      if (error.name === 'AbortError') return 'cancelled'
-      // Sharing was refused for another reason: a download still works.
-    }
-  }
-
-  download(file)
-  markSaved(now)
-  return 'saved'
-}
-
-function download(file) {
-  const url = URL.createObjectURL(file)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = file.name
-  link.click()
-  // The download has its own copy by then.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+  const result = await saveFile(file, 'Just-Tracker data')
+  if (result === 'saved') markSaved(now)
+  return result
 }
 
 /**

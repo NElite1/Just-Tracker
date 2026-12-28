@@ -1,11 +1,15 @@
-import { ChevronLeft, ChevronRight, Grid3x3, Columns3 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Columns3, Grid3x3, ImageDown } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { addDays, formatFullDay, formatMonth, monthName, monthsFrom, weekdayName } from '../../lib/dates.js'
+import { useStore } from '../../data/useStore.js'
 import { dayScore } from '../../lib/progress.js'
+import { saveFile } from '../../lib/saveFile.js'
 import { formatNumber, plural } from '../../lib/text.js'
 import { usePreference } from '../../shell/usePreference.js'
 import { Segmented } from '../../ui/Segmented.jsx'
+import { useToast } from '../../ui/useToast.js'
 import { describeScore } from './describeScore.js'
+import { drawYear } from './yearPicture.js'
 import './year-grid.css'
 
 const MOVES = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }
@@ -39,6 +43,8 @@ export function YearGrid({
   onPickYear,
   onPickRecent,
 }) {
+  const { demo } = useStore()
+  const toast = useToast()
   const grid = useRef(null)
   const [tip, setTip] = useState(null)
   const [cursor, setCursor] = useState(null)
@@ -118,6 +124,28 @@ export function YearGrid({
   const levels = [...scores.values()].map(({ level }) => level)
   const active = levels.filter((level) => level > 0).length
   const full = levels.filter((level) => level === 10).length
+  const dates = `${monthAndYear(months[0])} to ${monthAndYear(months[11])}`
+  const isOff = (key) => key > today || !first || key < first
+
+  const savePicture = async () => {
+    const fullDays = full > 0 ? `, ${formatNumber(full)} with every goal done` : ''
+    try {
+      const picture = await drawYear({
+        title: year ? String(year) : dates,
+        sum: `${plural(active, 'active day')}${fullDays}`,
+        months,
+        layout,
+        weekdays,
+        levelOf: (key) => scores.get(key)?.level || (isOff(key) ? null : 0),
+        demo,
+      })
+      const name = `just-tracker-${year ?? `${start.slice(0, 7)}-to-${end.slice(0, 7)}`}.png`
+      await saveFile(new File([picture], name, { type: 'image/png' }), 'My year in Just-Tracker')
+    } catch (error) {
+      console.warn(error)
+      toast({ text: 'The picture could not be made in this browser.' })
+    }
+  }
 
   return (
     <section className="year panel" aria-labelledby="year-number">
@@ -147,9 +175,7 @@ export function YearGrid({
           </button>
         </div>
         {!year && (
-          <p className="year-dates">
-            {monthAndYear(months[0])} to {monthAndYear(months[11])}
-          </p>
+          <p className="year-dates">{dates}</p>
         )}
         {active > 0 && (
           <p className="year-sum">
@@ -157,22 +183,34 @@ export function YearGrid({
             {full > 0 && <span>, {formatNumber(full)} with every goal done</span>}
           </p>
         )}
-        <p className="year-scale">
-          <span>0%</span>
-          {[0, 1, 4, 7, 10].map((level) => (
-            <span key={level} className="cell" data-level={level} aria-hidden="true" />
-          ))}
-          <span>100%</span>
-        </p>
-        <div className="year-tools">
-          <Segmented
-            compact
-            legend="Layout of the year"
-            name="year-layout"
-            options={LAYOUTS}
-            value={layout}
-            onChange={setLayout}
-          />
+        <div className="year-side">
+          <p className="year-scale">
+            <span>0%</span>
+            {[0, 1, 4, 7, 10].map((level) => (
+              <span key={level} className="cell" data-level={level} aria-hidden="true" />
+            ))}
+            <span>100%</span>
+          </p>
+          <div className="year-tools">
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Save as picture"
+              title="Save as picture"
+              disabled={active === 0}
+              onClick={savePicture}
+            >
+              <ImageDown size={18} />
+            </button>
+            <Segmented
+              compact
+              legend="Layout of the year"
+              name="year-layout"
+              options={LAYOUTS}
+              value={layout}
+              onChange={setLayout}
+            />
+          </div>
         </div>
       </header>
 
@@ -225,7 +263,7 @@ export function YearGrid({
                         className="cell"
                         data-day={key}
                         data-level={found?.level ?? 0}
-                        data-off={ahead || !first || key < first || undefined}
+                        data-off={isOff(key) || undefined}
                         disabled={ahead}
                         tabIndex={key === tabStop ? 0 : -1}
                         aria-label={ahead ? formatFullDay(key) : `${formatFullDay(key)}, ${describeScore(found)}`}

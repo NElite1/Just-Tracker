@@ -13,6 +13,7 @@ import { createMemoryStorage } from './data/storage.js'
 import { StoreProvider } from './data/StoreProvider.jsx'
 import { addDays } from './lib/dates.js'
 import { routes } from './routes.jsx'
+import { drawYear } from './sections/overview/yearPicture.js'
 import { markUpdateReady, resetUpdate } from './shell/update.js'
 import { openCodeLink } from './sync/codeLink.js'
 import { exchange } from './sync/exchange.js'
@@ -21,6 +22,9 @@ import { createLinkPair } from './sync/testLink.js'
 
 // The network is the one thing replaced here: a second device answers at once.
 vi.mock('./sync/codeLink.js', () => ({ openCodeLink: vi.fn() }))
+
+// jsdom has no canvas, so only the drawing itself is replaced.
+vi.mock('./sections/overview/yearPicture.js', () => ({ drawYear: vi.fn() }))
 
 // A Wednesday in the middle of a year. Only the calendar is fixed, timers run as usual.
 const today = '2026-06-10'
@@ -190,6 +194,29 @@ describe('Overview', () => {
     await user.click(screen.getByRole('button', { name: 'The year 2026' }))
     expect(title).toHaveTextContent('2026')
     expect(localStorage.getItem('just-tracker-year-span')).toBe('"year"')
+  })
+
+  it('saves the year as a picture, without names, and says when it can’t', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    URL.createObjectURL = vi.fn(() => 'blob:picture')
+    drawYear.mockResolvedValueOnce(new Blob(['png']))
+    const { user } = await start({ goals: [sugar], log: { [yesterday]: { sugar: 1 } } })
+    await user.click(screen.getByRole('button', { name: 'Save as picture' }))
+    await waitFor(() => expect(click).toHaveBeenCalledOnce())
+    expect(URL.createObjectURL.mock.calls[0][0].name).toBe('just-tracker-2026.png')
+
+    const { levelOf, ...asked } = drawYear.mock.lastCall[0]
+    expect(asked).toMatchObject({ title: '2026', sum: '1 active day, 1 with every goal done', layout: 'split' })
+    expect(JSON.stringify(asked)).not.toContain('No sugar')
+    expect([levelOf(yesterday), levelOf(today), levelOf(addDays(today, 1)), levelOf('2026-01-01')]).toEqual([10, 0, null, null])
+    // It is not a copy of the data, so it doesn't count as one.
+    expect(localStorage.getItem('just-tracker-file-saved')).toBeNull()
+
+    drawYear.mockRejectedValueOnce(new Error('no canvas'))
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await user.click(screen.getByRole('button', { name: 'Save as picture' }))
+    expect(await screen.findByText('The picture could not be made in this browser.')).toBeVisible()
+    vi.restoreAllMocks()
   })
 
   it('keeps what other days added when a total is typed', async () => {
