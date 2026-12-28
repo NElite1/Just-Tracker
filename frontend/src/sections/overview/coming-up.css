@@ -47,9 +47,49 @@
   font-variant-numeric: tabular-nums;
 }
 
-.ahead-day ul {
+.ahead-aims,
+.ahead-aims ul:not([hidden]) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+}
+
+/* A day with many goals in one line: how many, and as many names as fit. */
+.ahead-fold {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  height: var(--row);
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  text-align: left;
+  transition: background-color var(--quick);
+}
+
+.ahead-fold:hover {
+  background: var(--hover);
+}
+
+.ahead-count {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ahead-names {
+  overflow: hidden;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ahead-fold svg {
+  color: var(--ink-2);
 }
 
 .ahead-goal {
@@ -157,6 +197,10 @@
 
   .ahead-goal button {
     grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-inline: 12px;
+  }
+
+  .ahead-fold {
     padding-inline: 12px;
   }
 

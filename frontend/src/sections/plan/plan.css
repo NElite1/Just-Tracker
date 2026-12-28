@@ -397,24 +397,6 @@
   font-size: var(--text-lg);
 }
 
-.week-every {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
-}
-
-.week-every-label {
-  color: var(--ink-2);
-  font-size: var(--text-sm);
-}
-
-.week-every ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
 /* Narrow: one row a day. Wide: seven columns. */
 .week-days {
   display: grid;
@@ -542,12 +524,25 @@
     padding: 6px 5px;
     font-size: 0.8125rem;
     overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   .week-day-add {
     grid-row: 3;
     grid-column: 1;
     width: 100%;
+  }
+}
+
+/* The narrowest seven columns: a word like "Programming" still fits on one line. */
+@container plan (620px <= width < 860px) {
+  .week-day {
+    padding-inline: 4px;
+  }
+
+  .week-day .aim-chip {
+    padding-inline: 4px;
+    font-size: 0.75rem;
   }
 }
 

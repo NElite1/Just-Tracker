@@ -64,17 +64,26 @@ describe('the order of goals', () => {
   ]
 
   it('follows the time on Overview, also on a done goal, with the rest at the bottom', async () => {
-    await start(goals, '#/', { [today]: { workout: 1 } })
+    const { user } = await start(goals, '#/', { [today]: { workout: 1 } })
     const aims = [...document.querySelectorAll('#goals-day .goal-aim')].map((link) => link.textContent)
     expect(aims).toEqual(['Workout', 'Cook', 'Read', 'Tea'])
     expect(screen.getByRole('link', { name: 'Workout' }).closest('li')).toHaveTextContent('06:00 to 07:00')
-    // Saturday: no goal for every day is here, and each has its time.
     const ahead = screen.getByRole('region', { name: 'Coming up' })
-    const aimsAhead = within(ahead).getAllByRole('button').map((button) => button.textContent)
-    expect(aimsAhead).toEqual(['08:00 Call One date', '09:00 Programming ', '15:00 Dentist One date'])
+    const saturday = within(ahead).getByRole('heading', { name: /^Saturday/ }).closest('li')
+    await user.click(within(saturday).getByRole('button', { name: /^7 goals/ }))
+    const aimsAhead = [...saturday.querySelectorAll('.ahead-goal button')].map((button) => button.textContent.trim())
+    expect(aimsAhead.map((text) => text.replace(/^.*(?=\d\d:\d\d to )/, ''))).toEqual([
+      '08:00 Call One date',
+      '09:00 Programming',
+      '15:00 Dentist One date',
+      '18:00 to 19:00 Cook',
+      '20:00 Workout',
+      'Any time Read',
+      'Any time Tea',
+    ])
   })
 
-  it('follows it in the plan and on the week board, where a day with another time has its own line', async () => {
+  it('follows it in the plan and on the week board, with every goal on each of its days', async () => {
     const { user } = await start(goals, '#/plan')
     const aimsOf = (name) =>
       [...screen.getByRole('region', { name }).querySelectorAll('.plan-item-aim')].map((aim) => aim.textContent)
@@ -85,10 +94,10 @@ describe('the order of goals', () => {
 
     await user.click(screen.getByRole('radio', { name: 'Week board' }))
     const board = await screen.findByRole('region', { name: 'Your week' })
-    const everyDay = within(board).getByText('Every day').parentElement
-    expect(linksIn(everyDay)).toEqual(['06:00 to 07:00 Workout', '18:00 to 19:00 Cook', 'Read', 'Tea'])
+    const friday = within(board).getByRole('heading', { name: 'Friday' }).closest('li')
+    expect(linksIn(friday)).toEqual(['06:00 to 07:00 Workout', '18:00 to 19:00 Cook', 'Read', 'Tea'])
     const saturday = within(board).getByRole('heading', { name: 'Saturday' }).closest('li')
-    expect(linksIn(saturday)).toEqual(['09:00 Programming', '20:00 Workout'])
+    expect(linksIn(saturday)).toEqual(['09:00 Programming', '18:00 to 19:00 Cook', '20:00 Workout', 'Read', 'Tea'])
   })
 })
 
