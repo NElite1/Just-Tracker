@@ -3,7 +3,7 @@
 // as they are.
 
 import { weekdayOf } from './dates.js'
-import { describeWeekdays } from './text.js'
+import { describeWeekdays, plural } from './text.js'
 
 /** The time a goal has on one weekday, or null. */
 export const timeOnWeekday = (goal, weekday) =>
@@ -40,6 +40,15 @@ export const usualTime = (goal) => goal.times[0] ?? null
 
 /** "06:00", "06:00 to 07:00". */
 export const sayTime = ({ start, end }) => (end ? `${start} to ${end}` : start)
+
+const minutesOf = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
+
+/** How long a time with a finish takes: "1 hour", "7 hours 30 minutes". A finish before the start is on the next day. */
+export function lengthOf({ start, end }) {
+  const total = (minutesOf(end) - minutesOf(start) + 1440) % 1440
+  const [hours, minutes] = [Math.floor(total / 60), total % 60]
+  return [hours && plural(hours, 'hour'), minutes && plural(minutes, 'minute')].filter(Boolean).join(' ')
+}
 
 /** "at 06:00", "06:00 to 07:00, every Saturday at 09:00". Empty without a time. */
 export function describeTimes({ times }) {

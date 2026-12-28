@@ -583,7 +583,7 @@ fieldset {
   font-size: var(--text-sm);
 }
 
-/* One aim as a small link, in the week board and in Coming up. */
+/* One aim as a small link, in the week board. */
 .aim-chip {
   display: block;
   padding: 6px 10px;

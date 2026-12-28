@@ -70,7 +70,8 @@ describe('the order of goals', () => {
     expect(screen.getByRole('link', { name: 'Workout' }).closest('li')).toHaveTextContent('06:00 to 07:00')
     // Saturday: no goal for every day is here, and each has its time.
     const ahead = screen.getByRole('region', { name: 'Coming up' })
-    expect(linksIn(ahead)).toEqual(['08:00 Call', '09:00 Programming', '15:00 Dentist'])
+    const aimsAhead = within(ahead).getAllByRole('button').map((button) => button.textContent)
+    expect(aimsAhead).toEqual(['08:00 Call One date', '09:00 Programming ', '15:00 Dentist One date'])
   })
 
   it('follows it in the plan and on the week board, where a day with another time has its own line', async () => {
@@ -181,7 +182,7 @@ describe('planning a time', () => {
     expect(storage.peek().goals[0].times).toEqual([starts('23:00', '07:00')])
 
     await user.click(within(screen.getByRole('main')).getByRole('link', { name: /Sleep/ }))
-    expect(await screen.findByText('Finishes at 07:00 the next day.')).toBeVisible()
+    expect(await screen.findByText(/^Finishes at 07:00 the next day, .+ later\.$/)).toBeVisible()
   })
 
   it('says which goals run at the same time, and saves all the same', async () => {

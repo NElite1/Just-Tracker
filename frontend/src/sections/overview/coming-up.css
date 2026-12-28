@@ -1,0 +1,189 @@
+/* The week ahead. Every day is the same row: a tile that says when, and beside it
+   one box for each goal, as tall as the tile while it is closed. */
+
+.coming-up {
+  container: ahead / inline-size;
+}
+
+.coming-up h2 {
+  margin-bottom: 14px;
+  font-size: var(--text-lg);
+}
+
+.coming-up > ol {
+  --row: 48px;
+
+  display: grid;
+  gap: 12px;
+}
+
+.ahead-day {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+}
+
+.ahead-tile {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: var(--row);
+  border-radius: var(--radius-m);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.ahead-weekday {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.ahead-date {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ahead-day ul {
+  display: grid;
+  gap: 6px;
+}
+
+.ahead-goal {
+  overflow: clip;
+  border-radius: var(--radius-m);
+  background: var(--lane);
+}
+
+/* Set for this one date: marked apart from the weekly routine, also in words. */
+.ahead-goal[data-once] {
+  background: var(--day-soft);
+}
+
+.ahead-goal button {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0 12px;
+  width: 100%;
+  min-height: var(--row);
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: none;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  text-align: left;
+  transition: background-color var(--quick);
+}
+
+.ahead-goal button:hover {
+  background: var(--hover);
+}
+
+.ahead-goal button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.ahead-time {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ahead-aim {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ahead-once {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.ahead-goal svg {
+  grid-column: -2;
+  color: var(--ink-2);
+}
+
+.coming-up button svg {
+  transition: rotate var(--quick) var(--ease-out);
+}
+
+.coming-up button[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+
+/* Starts under the name of the goal. */
+.ahead-details {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 0 14px 12px 118px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.ahead-details[hidden] {
+  display: none;
+}
+
+.ahead-notes {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.ahead-more {
+  margin: 10px 0 -8px 86px;
+}
+
+/* A phone, or a narrow column on a laptop: the time goes above the name, as in
+   the goals of the day, so the name has the whole width. */
+@container ahead (max-width: 460px) {
+  .coming-up > ol {
+    --row: 54px;
+  }
+
+  .ahead-day {
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .ahead-goal button {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding-inline: 12px;
+  }
+
+  .ahead-time {
+    font-size: var(--text-xs);
+  }
+
+  .ahead-once {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .ahead-aim {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+
+  .ahead-goal svg {
+    grid-column: 3;
+    grid-row: 1 / 3;
+  }
+
+  .ahead-details {
+    padding-inline: 12px;
+  }
+
+  .ahead-more {
+    margin-left: 78px;
+  }
+}

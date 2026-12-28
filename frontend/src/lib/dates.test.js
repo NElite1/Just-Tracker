@@ -3,6 +3,7 @@ import {
   addDays,
   ageOn,
   datesOfRange,
+  formatShort,
   fromKey,
   isKey,
   lastTwelveMonths,
@@ -97,6 +98,14 @@ describe('monthGrid', () => {
 
   it('follows the first day of the week', () => {
     expect(monthGrid(2026, 11, 'sunday').days[0]).toEqual({ key: '2026-12-01', column: 1, row: 3 })
+  })
+})
+
+describe('formatShort', () => {
+  it('has one form on both sides of New Year', () => {
+    expect(formatShort('2026-12-30')).toBe('30 Dec')
+    expect(formatShort('2027-01-01')).toBe('1 Jan')
+    expect(formatShort('2026-09-05')).toBe('5 Sep')
   })
 })
 

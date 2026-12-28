@@ -131,6 +131,8 @@ export const formatFullDay = (key) => fullDay.format(fromKey(key))
 export const formatDate = (key) => plainDay.format(fromKey(key))
 export const formatMonth = (key) => monthAndYear.format(fromKey(key))
 export const monthName = (month) => shortMonth.format(new Date(2026, month, 1)).slice(0, 3)
+/** "30 Dec": for places where the year is plain. */
+export const formatShort = (key) => `${fromKey(key).getDate()} ${monthName(fromKey(key).getMonth())}`
 /** "December" from a day or from "2026-12". */
 export const monthLong = (key) => longMonth.format(fromKey(`${key.slice(0, 7)}-01`))
 export const weekdayName = (key) => shortWeekday.format(fromKey(key))
