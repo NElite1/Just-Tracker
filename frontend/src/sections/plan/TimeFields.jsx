@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { isOneDate } from '../../data/model.js'
 import { formatDate } from '../../lib/dates.js'
 import { describeWeekdays } from '../../lib/text.js'
-import { sayTime } from '../../lib/times.js'
+import { lengthOf, sayTime } from '../../lib/times.js'
 import { useDevice } from '../../reminders/useDevice.js'
 import { FieldError } from '../../ui/FieldError.jsx'
 import { WeekdayPicks } from '../../ui/WeekdayPicks.jsx'
@@ -140,7 +140,7 @@ function StartAndFinish({ id, slot, optional, error, onChange, clearLabel, onCle
       <FieldError id={`${id}-error`} text={error?.text} />
       {nextDay && !error && (
         <p className="field-hint" id={`${id}-next`}>
-          Finishes at {slot.end} the next day.
+          Finishes at {slot.end} the next day, {lengthOf(slot)} later.
         </p>
       )}
     </div>

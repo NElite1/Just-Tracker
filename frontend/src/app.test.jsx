@@ -444,8 +444,8 @@ describe('Days of the week and one-date aims', () => {
     const today = await screen.findByRole('region', { name: 'Today' })
     expect(within(today).queryByText('Programming')).toBeNull()
     const ahead = screen.getByRole('region', { name: 'Coming up' })
-    expect(within(ahead).getByRole('link', { name: 'Programming' })).toBeVisible()
-    expect(within(ahead).getByText(/Monday 15 June/)).toBeVisible()
+    expect(within(ahead).getByRole('button', { name: 'Any time Programming' })).toBeVisible()
+    expect(within(ahead).getByRole('heading', { name: /^Monday,? 15 June 2026$/ })).toBeInTheDocument()
   })
 
   it('plans an aim for tomorrow with one tap', async () => {

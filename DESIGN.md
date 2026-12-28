@@ -60,6 +60,8 @@ Each color says one thing, the same by day and by night:
   tells them apart. Where a row is too narrow, both break into two rows of six months; nothing scrolls sideways.
 - **The year as a picture** (`yearPicture.js`) is always one row, in the page's mode and layout, with colors from the
   tokens. It shows no goal names and no profile name, and says "Demo" for the demo.
+- **Coming up:** every day is the same row, a date tile ("Wed" over "30 Dec", never a year) and one box per aim with the
+  time in its own column. Tile and closed box are equally tall. What is only for one date says so in words, too.
 - **One column** (up to 1103px, phones and tablets): Today first, then missed aims, the year, the other periods and
   Coming up. Sections move to a bar at the bottom below 640px.
 - **Plan in a narrow window:** the list first, the form on its own view. A half-written goal survives a look at the

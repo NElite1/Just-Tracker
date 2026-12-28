@@ -356,53 +356,6 @@
   font-size: var(--text-sm);
 }
 
-/* ---- The week ahead ---- */
-
-.coming-up h2 {
-  margin-bottom: 14px;
-  font-size: var(--text-lg);
-}
-
-.coming-up > ol {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 18px 20px;
-}
-
-.coming-day {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-}
-
-.coming-day h3 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 8px;
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-.coming-day h3 span {
-  color: var(--ink-3);
-  font-weight: 400;
-}
-
-.coming-day ul {
-  display: grid;
-  gap: 4px;
-}
-
-/* Set for this one date: marked apart from the weekly routine. */
-.coming-day .aim-chip[data-once] {
-  background: var(--day-soft);
-}
-
-.coming-day .aim-chip[data-once]:hover {
-  background: color-mix(in srgb, var(--day-soft) 85%, var(--ink));
-}
-
 @media (max-width: 640px) {
   .overview,
   .other-goals {

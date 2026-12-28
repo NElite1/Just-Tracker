@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cleanTimes, createGoal } from '../data/model.js'
-import { describeTimes, inOrderOfTime, marksNow, timeOn, timesOf, usualTime } from './times.js'
+import { describeTimes, inOrderOfTime, lengthOf, marksNow, timeOn, timesOf, usualTime } from './times.js'
 
 const wednesday = '2026-06-10'
 const saturday = '2026-06-13'
@@ -69,6 +69,16 @@ describe('the time of a day', () => {
     expect(describeTimes(workout)).toBe('06:00 to 07:00, every Saturday at 09:00')
     expect(describeTimes(goal('read'))).toBe('')
   })
+})
+
+describe('lengthOf', () => {
+  it.each([
+    ['06:00', '07:00', '1 hour'],
+    ['06:00', '06:45', '45 minutes'],
+    ['23:00', '00:00', '1 hour'],
+    ['23:00', '12:00', '13 hours'],
+    ['22:30', '07:31', '9 hours 1 minute'],
+  ])('%s to %s is %s', (start, end, length) => expect(lengthOf({ start, end })).toBe(length))
 })
 
 describe('against the clock', () => {
