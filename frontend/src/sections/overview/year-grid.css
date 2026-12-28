@@ -13,11 +13,17 @@
   letter-spacing: -0.03em;
 }
 
+/* Digits of one width keep the arrows in place from year to year, but gape in a sentence. */
+.year-number[data-words] {
+  font-variant-numeric: normal;
+}
+
 .year-steps {
   display: flex;
   gap: 2px;
 }
 
+.year-dates,
 .year-sum {
   color: var(--ink-2);
   font-size: var(--text-sm);
@@ -28,11 +34,18 @@
   font-weight: 600;
 }
 
+/* The scale and the tools stay together, at the right edge. */
+.year-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
 .year-scale {
   display: flex;
   align-items: center;
   gap: 3px;
-  margin-left: auto;
   color: var(--ink-3);
   font-size: var(--text-xs);
 }
@@ -50,6 +63,12 @@
   margin-left: 4px;
 }
 
+.year-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* The grid fills its panel. Cells are whole pixels, as large as 64 week columns
    allow, and the months share out what is left between them. In a narrow page
    the year breaks into two rows of six months. */
@@ -58,6 +77,7 @@
 }
 
 .year-grid {
+  --names: 30px;
   --gap: 3px;
   --cell: clamp(9px, round(down, (100cqi - 190px) / 32, 1px), 18px);
 
@@ -81,7 +101,7 @@
 }
 
 .weekdays {
-  width: 30px;
+  width: var(--names);
   margin-top: 20px;
   color: var(--ink-3);
   font-size: var(--text-xs);
@@ -100,26 +120,123 @@
   grid-template-columns: repeat(var(--weeks), var(--cell));
 }
 
+.weekdays span,
+.month-days .cell {
+  grid-row: var(--row);
+}
+
+.month-days .cell {
+  grid-column: var(--column);
+}
+
+/* Collapsed: the months give up their boxes and every day stands in one grid of
+   weeks, after the column with the weekday names. The first row holds the names
+   of the months, each over the week its first day is in. */
+.year-grid[data-layout='collapsed'] {
+  --cell: clamp(6px, round(down, (100cqi - var(--names)) / var(--half-columns) - var(--gap), 1px), 20px);
+
+  .year-half {
+    --skip: var(--from);
+
+    display: grid;
+    grid-template-rows: calc(20px - var(--gap)) repeat(7, var(--cell));
+    grid-template-columns: var(--names) repeat(var(--half-columns), var(--cell));
+    gap: var(--gap);
+    justify-content: start;
+  }
+
+  .weekdays,
+  .month,
+  .month-days {
+    display: contents;
+  }
+
+  .weekdays span {
+    grid-column: 1;
+    grid-row: calc(var(--row) + 1);
+  }
+
+  .month-name {
+    grid-column: calc(var(--before) - var(--skip) + 2) / span 3;
+    grid-row: 1;
+  }
+
+  .month-days .cell {
+    grid-column: calc(var(--before) - var(--skip) + var(--column) + 1);
+    grid-row: calc(var(--row) + 1);
+  }
+}
+
+/* Too narrow for one line: the tools stay beside the title, and the numbers and
+   their scale go below. */
+@container year (max-width: 839px) {
+  .year-side {
+    display: contents;
+  }
+
+  .year-tools,
+  .year-scale {
+    margin-left: auto;
+  }
+
+  .year-sum,
+  .year-scale {
+    order: 1;
+  }
+
+  /* Wide enough to start its own line however short it is, with room for the scale. */
+  .year-sum {
+    flex: 1 0 calc(100% - 160px);
+  }
+}
+
 /* A phone: smaller cells and gaps, so half a year still fits across. */
 @container year (max-width: 520px) {
   .year-grid {
+    --names: 24px;
     --gap: 2px;
     --cell: clamp(6px, round(down, (100cqi - 92px) / 29, 1px), 9px);
   }
 
   .weekdays {
-    width: 24px;
     font-size: 0.625rem;
   }
 
   .year-sum {
-    order: 5;
-    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .year-scale {
+    margin-left: 0;
+  }
+}
+
+/* Without the gaps between months, one row fits sooner. */
+@container year (min-width: 640px) {
+  .year-grid[data-layout='collapsed'] {
+    --gap: 2px;
+    --cell: round(down, (100cqi - var(--names)) / var(--columns) - var(--gap), 1px);
+
+    display: grid;
+    grid-template-rows: calc(20px - var(--gap)) repeat(7, var(--cell));
+    grid-template-columns: var(--names) repeat(var(--columns), var(--cell));
+    gap: var(--gap);
+    justify-content: start;
+
+    .year-half {
+      --skip: 0;
+
+      display: contents;
+    }
+
+    .year-half + .year-half .weekdays {
+      display: none;
+    }
   }
 }
 
 @container year (min-width: 840px) {
-  .year-grid {
+  .year-grid[data-layout='split'] {
     --gap: 2px;
     --cell: round(down, (100cqi - 222px) / 64, 1px);
 
@@ -129,19 +246,23 @@
   }
 
   /* Both halves share one line, so only the first needs weekday names. */
-  .year-half {
+  .year-grid[data-layout='split'] .year-half {
     display: contents;
   }
 
-  .year-half + .year-half .weekdays {
+  .year-grid[data-layout='split'] .year-half + .year-half .weekdays {
     display: none;
   }
 }
 
 @container year (min-width: 1050px) {
-  .year-grid {
+  .year-grid[data-layout='split'] {
     --gap: 3px;
     --cell: round(down, (100cqi - 274px) / 64, 1px);
+  }
+
+  .year-grid[data-layout='collapsed'] {
+    --gap: 3px;
   }
 }
 

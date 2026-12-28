@@ -13,6 +13,7 @@ import { createMemoryStorage } from './data/storage.js'
 import { StoreProvider } from './data/StoreProvider.jsx'
 import { addDays } from './lib/dates.js'
 import { routes } from './routes.jsx'
+import { drawYear } from './sections/overview/yearPicture.js'
 import { markUpdateReady, resetUpdate } from './shell/update.js'
 import { openCodeLink } from './sync/codeLink.js'
 import { exchange } from './sync/exchange.js'
@@ -21,6 +22,9 @@ import { createLinkPair } from './sync/testLink.js'
 
 // The network is the one thing replaced here: a second device answers at once.
 vi.mock('./sync/codeLink.js', () => ({ openCodeLink: vi.fn() }))
+
+// jsdom has no canvas, so only the drawing itself is replaced.
+vi.mock('./sections/overview/yearPicture.js', () => ({ drawYear: vi.fn() }))
 
 // A Wednesday in the middle of a year. Only the calendar is fixed, timers run as usual.
 const today = '2026-06-10'
@@ -130,6 +134,89 @@ describe('Overview', () => {
     expect(cell(container, '2026-01-01')).toHaveFocus()
     await user.keyboard('{End}{Enter}')
     expect(cell(container, today)).toHaveFocus()
+  })
+
+  it('shows the year split by month or as one strip, and remembers which', async () => {
+    const { user, container, unmount } = await start({ goals: [water] })
+    const layout = (root) => root.querySelector('.year-grid').dataset.layout
+    expect(layout(container)).toBe('split')
+    expect(screen.getByRole('radio', { name: 'Split by month' })).toBeChecked()
+
+    await user.click(screen.getByRole('radio', { name: 'Collapsed' }))
+    expect(layout(container)).toBe('collapsed')
+    unmount()
+    const again = await start({ goals: [water] })
+    expect(layout(again.container)).toBe('collapsed')
+  })
+
+  it('shows the last twelve months across New Year, and remembers it', async () => {
+    vi.setSystemTime(new Date(2027, 0, 1, 12))
+    const log = { '2026-12-31': { sugar: 1 } }
+    const { user, container, unmount } = await start({ goals: [sugar], log })
+    expect(cell(container, '2026-12-31')).toBeNull()
+
+    await user.click(within(container.querySelector('.year')).getByRole('button', { name: 'Last 12 months' }))
+    expect(screen.getByRole('heading', { name: 'Last 12 months' })).toBeVisible()
+    expect(screen.getByText('Feb 2026 to Jan 2027')).toBeVisible()
+    expect(cell(container, '2026-12-31')).toHaveAttribute('data-level', '10')
+    expect(container.querySelectorAll('.month')).toHaveLength(12)
+
+    // Arrow keys cross New Year, and stop at today and at the first day.
+    cell(container, '2027-01-01').focus()
+    await user.keyboard('{ArrowUp}')
+    expect(cell(container, '2026-12-31')).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(cell(container, '2027-01-01')).toHaveFocus()
+    await user.keyboard('{Home}{ArrowLeft}')
+    expect(cell(container, '2026-02-01')).toHaveFocus()
+
+    unmount()
+    const again = await start({ goals: [sugar], log })
+    await user.click(cell(again.container, '2026-12-31'))
+    expect(await screen.findByRole('heading', { name: 'Yesterday' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Last 12 months' })).toBeVisible()
+  })
+
+  it('leaves the last twelve months for a year or for an older day', async () => {
+    localStorage.setItem('just-tracker-year-span', '"recent"')
+    const old = { ...sugar, startsOn: '2025-01-01' }
+    const { user, container } = await start({ goals: [old] }, '#/?day=2025-03-04')
+    const title = container.querySelector('#year-number')
+    expect(title).toHaveTextContent('2025')
+    expect(cell(container, '2025-03-04')).toHaveAttribute('aria-pressed', 'true')
+
+    // Asked for, they show even though that day is not among them.
+    await user.click(screen.getByRole('button', { name: 'Year after' }))
+    await user.click(within(container.querySelector('.year')).getByRole('button', { name: 'Last 12 months' }))
+    expect(cell(container, '2025-07-01')).toBeInTheDocument()
+    expect(cell(container, '2025-06-30')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'The year 2026' }))
+    expect(title).toHaveTextContent('2026')
+    expect(localStorage.getItem('just-tracker-year-span')).toBe('"year"')
+  })
+
+  it('saves the year as a picture, without names, and says when it can’t', async () => {
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+    URL.createObjectURL = vi.fn(() => 'blob:picture')
+    drawYear.mockResolvedValueOnce(new Blob(['png']))
+    const { user } = await start({ goals: [sugar], log: { [yesterday]: { sugar: 1 } } })
+    await user.click(screen.getByRole('button', { name: 'Save as picture' }))
+    await waitFor(() => expect(click).toHaveBeenCalledOnce())
+    expect(URL.createObjectURL.mock.calls[0][0].name).toBe('just-tracker-2026.png')
+
+    const { levelOf, ...asked } = drawYear.mock.lastCall[0]
+    expect(asked).toMatchObject({ title: '2026', sum: '1 active day, 1 with every goal done', layout: 'split' })
+    expect(JSON.stringify(asked)).not.toContain('No sugar')
+    expect([levelOf(yesterday), levelOf(today), levelOf(addDays(today, 1)), levelOf('2026-01-01')]).toEqual([10, 0, null, null])
+    // It is not a copy of the data, so it doesn't count as one.
+    expect(localStorage.getItem('just-tracker-file-saved')).toBeNull()
+
+    drawYear.mockRejectedValueOnce(new Error('no canvas'))
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    await user.click(screen.getByRole('button', { name: 'Save as picture' }))
+    expect(await screen.findByText('The picture could not be made in this browser.')).toBeVisible()
+    vi.restoreAllMocks()
   })
 
   it('keeps what other days added when a total is typed', async () => {

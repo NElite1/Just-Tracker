@@ -9,7 +9,7 @@ import { useOverview } from './useOverview.js'
 export function OverviewNav() {
   const { data, today } = useStore()
   const { goals, log } = data
-  const { year, firstYear, thisYear, pickYear, rowsFor } = useOverview()
+  const { year, recentSpan, firstYear, thisYear, pickYear, pickRecent, rowsFor } = useOverview()
 
   const years = useMemo(() => {
     const logs = {}
@@ -20,6 +20,11 @@ export function OverviewNav() {
     }
     return list
   }, [goals, log, firstYear, thisYear])
+
+  const recentDays = useMemo(() => {
+    const inside = Object.entries(log).filter(([day]) => day >= recentSpan.start && day <= recentSpan.end)
+    return countDays(goals, Object.fromEntries(inside)).active
+  }, [goals, log, recentSpan])
 
   return (
     <>
@@ -49,6 +54,19 @@ export function OverviewNav() {
       )}
       <h2 className="sidebar-title">Years</h2>
       <ul className="sidebar-list">
+        <li>
+          <button
+            type="button"
+            className="sidebar-item"
+            aria-current={year === null ? 'true' : undefined}
+            onClick={pickRecent}
+          >
+            <span className="sidebar-item-name">Last 12 months</span>
+            <span className="sidebar-count" title="Days with something done">
+              {recentDays > 0 && plural(recentDays, 'day')}
+            </span>
+          </button>
+        </li>
         {years.map((item) => (
           <li key={item.year}>
             <button

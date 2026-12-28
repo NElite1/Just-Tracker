@@ -1,14 +1,17 @@
 import { useId } from 'react'
 
-/** One choice out of a few. Real radio buttons, so arrow keys work. */
-export function Segmented({ legend, name, options, value, onChange, disabled = false, hint }) {
+/**
+ * One choice out of a few. Real radio buttons, so arrow keys work. The compact
+ * form shows icons alone; the words stay for screen readers and as tooltips.
+ */
+export function Segmented({ legend, name, options, value, onChange, disabled = false, compact = false, hint }) {
   const id = useId()
   return (
-    <fieldset className="field" disabled={disabled}>
-      <legend className="field-label segmented-legend">{legend}</legend>
-      <div className="segmented">
+    <fieldset className={compact ? undefined : 'field'} disabled={disabled}>
+      <legend className={compact ? 'visually-hidden' : 'field-label segmented-legend'}>{legend}</legend>
+      <div className="segmented" data-compact={compact || undefined}>
         {options.map(({ value: option, label, Icon }) => (
-          <label key={option} data-value={option}>
+          <label key={option} data-value={option} title={compact ? label : undefined}>
             <input
               type="radio"
               name={`${name}-${id}`}
@@ -17,7 +20,7 @@ export function Segmented({ legend, name, options, value, onChange, disabled = f
               onChange={() => onChange(option)}
             />
             {Icon && <Icon size={15} aria-hidden="true" />}
-            {label}
+            {compact ? <span className="visually-hidden">{label}</span> : label}
           </label>
         ))}
       </div>
