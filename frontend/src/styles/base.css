@@ -444,8 +444,17 @@ fieldset {
   cursor: inherit;
 }
 
+/* Icons alone, in a row with other things. */
+.segmented[data-compact] label {
+  min-width: 34px;
+  min-height: 28px;
+  padding: 0 8px;
+}
+
 @media (pointer: coarse) {
-  .segmented label {
+  .segmented label,
+  .segmented[data-compact] label {
+    min-width: 42px;
     min-height: 42px;
   }
 }

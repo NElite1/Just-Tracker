@@ -132,6 +132,66 @@ describe('Overview', () => {
     expect(cell(container, today)).toHaveFocus()
   })
 
+  it('shows the year split by month or as one strip, and remembers which', async () => {
+    const { user, container, unmount } = await start({ goals: [water] })
+    const layout = (root) => root.querySelector('.year-grid').dataset.layout
+    expect(layout(container)).toBe('split')
+    expect(screen.getByRole('radio', { name: 'Split by month' })).toBeChecked()
+
+    await user.click(screen.getByRole('radio', { name: 'Collapsed' }))
+    expect(layout(container)).toBe('collapsed')
+    unmount()
+    const again = await start({ goals: [water] })
+    expect(layout(again.container)).toBe('collapsed')
+  })
+
+  it('shows the last twelve months across New Year, and remembers it', async () => {
+    vi.setSystemTime(new Date(2027, 0, 1, 12))
+    const log = { '2026-12-31': { sugar: 1 } }
+    const { user, container, unmount } = await start({ goals: [sugar], log })
+    expect(cell(container, '2026-12-31')).toBeNull()
+
+    await user.click(within(container.querySelector('.year')).getByRole('button', { name: 'Last 12 months' }))
+    expect(screen.getByRole('heading', { name: 'Last 12 months' })).toBeVisible()
+    expect(screen.getByText('Feb 2026 to Jan 2027')).toBeVisible()
+    expect(cell(container, '2026-12-31')).toHaveAttribute('data-level', '10')
+    expect(container.querySelectorAll('.month')).toHaveLength(12)
+
+    // Arrow keys cross New Year, and stop at today and at the first day.
+    cell(container, '2027-01-01').focus()
+    await user.keyboard('{ArrowUp}')
+    expect(cell(container, '2026-12-31')).toHaveFocus()
+    await user.keyboard('{ArrowRight}')
+    expect(cell(container, '2027-01-01')).toHaveFocus()
+    await user.keyboard('{Home}{ArrowLeft}')
+    expect(cell(container, '2026-02-01')).toHaveFocus()
+
+    unmount()
+    const again = await start({ goals: [sugar], log })
+    await user.click(cell(again.container, '2026-12-31'))
+    expect(await screen.findByRole('heading', { name: 'Yesterday' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Last 12 months' })).toBeVisible()
+  })
+
+  it('leaves the last twelve months for a year or for an older day', async () => {
+    localStorage.setItem('just-tracker-year-span', '"recent"')
+    const old = { ...sugar, startsOn: '2025-01-01' }
+    const { user, container } = await start({ goals: [old] }, '#/?day=2025-03-04')
+    const title = container.querySelector('#year-number')
+    expect(title).toHaveTextContent('2025')
+    expect(cell(container, '2025-03-04')).toHaveAttribute('aria-pressed', 'true')
+
+    // Asked for, they show even though that day is not among them.
+    await user.click(screen.getByRole('button', { name: 'Year after' }))
+    await user.click(within(container.querySelector('.year')).getByRole('button', { name: 'Last 12 months' }))
+    expect(cell(container, '2025-07-01')).toBeInTheDocument()
+    expect(cell(container, '2025-06-30')).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'The year 2026' }))
+    expect(title).toHaveTextContent('2026')
+    expect(localStorage.getItem('just-tracker-year-span')).toBe('"year"')
+  })
+
   it('keeps what other days added when a total is typed', async () => {
     const log = { [yesterday]: { trip: 1 } }
     const { user, storage } = await start({ goals: [{ ...trip, startsOn: yesterday }], log })

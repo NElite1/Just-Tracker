@@ -92,6 +92,28 @@ export function monthGrid(year, month, weekStart = 'monday') {
   return { weeks: Math.ceil((offset + count) / 7), days }
 }
 
+/**
+ * Twelve months from one on, each laid out by monthGrid. `before` is how many
+ * week columns come ahead of a month when all of them stand in one strip, where
+ * a month that starts inside a week shares that column with the month before it.
+ */
+export function monthsFrom(year, month, weekStart = 'monday') {
+  let before = 0
+  return Array.from({ length: 12 }, (_, index) => {
+    const first = new Date(year, month + index, 1)
+    const grid = monthGrid(first.getFullYear(), first.getMonth(), weekStart)
+    const found = { year: first.getFullYear(), month: first.getMonth(), before, ...grid }
+    before += grid.weeks - (grid.days.at(-1).row < 7 ? 1 : 0)
+    return found
+  })
+}
+
+/** This month and the eleven before it, as whole months. */
+export function lastTwelveMonths(today) {
+  const [year, month] = parts(today)
+  return { start: toKey(new Date(year, month - 12, 1)), end: rangeOf('month', today).end }
+}
+
 // ---- Dates as words -------------------------------------------------------
 
 const formatter = (options) => new Intl.DateTimeFormat('en-GB', options)

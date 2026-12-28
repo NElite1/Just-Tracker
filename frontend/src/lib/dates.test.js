@@ -5,8 +5,10 @@ import {
   datesOfRange,
   fromKey,
   isKey,
+  lastTwelveMonths,
   monthGrid,
   monthLong,
+  monthsFrom,
   nameOfRange,
   placeIn,
   rangeOf,
@@ -95,6 +97,43 @@ describe('monthGrid', () => {
 
   it('follows the first day of the week', () => {
     expect(monthGrid(2026, 11, 'sunday').days[0]).toEqual({ key: '2026-12-01', column: 1, row: 3 })
+  })
+})
+
+describe('monthsFrom', () => {
+  // 2012 starts on a Sunday and has a leap day, so its weeks from Monday need 54 columns.
+  it.each([
+    [2026, 0, 'monday', 53],
+    [2026, 0, 'sunday', 53],
+    [2024, 0, 'monday', 53],
+    [2012, 0, 'monday', 54],
+    [2026, 1, 'monday', 53],
+  ])('gives every day from month %i-%i its own place, week starting on %s', (year, month, weekStart, columns) => {
+    const months = monthsFrom(year, month, weekStart)
+    const days = months.flatMap(({ before, days: own }) =>
+      own.map(({ key, column, row }) => ({ key, place: (before + column - 1) * 7 + row })),
+    )
+    // One after another without a gap, so no two days can share a cell.
+    days.forEach(({ key, place }, index) => {
+      expect(key).toBe(addDays(days[0].key, index))
+      expect(place).toBe(days[0].place + index)
+    })
+    expect(days.at(-1).key).toBe(addDays(toKey(new Date(year + 1, month, 1)), -1))
+    expect(months[11].before + months[11].weeks).toBe(columns)
+  })
+
+  it('crosses New Year', () => {
+    const months = monthsFrom(2026, 1)
+    expect(months[0]).toMatchObject({ year: 2026, month: 1, before: 0 })
+    expect(months[11]).toMatchObject({ year: 2027, month: 0 })
+  })
+})
+
+describe('lastTwelveMonths', () => {
+  it('is this month and the eleven before it', () => {
+    expect(lastTwelveMonths('2027-01-01')).toEqual({ start: '2026-02-01', end: '2027-01-31' })
+    expect(lastTwelveMonths('2026-12-28')).toEqual({ start: '2026-01-01', end: '2026-12-31' })
+    expect(lastTwelveMonths('2028-02-29')).toEqual({ start: '2027-03-01', end: '2028-02-29' })
   })
 })
 

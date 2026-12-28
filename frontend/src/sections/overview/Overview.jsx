@@ -19,7 +19,7 @@ import './overview.css'
  */
 export function Overview() {
   const { data, today } = useStore()
-  const { day, year, first, firstYear, thisYear, pickDay, pickYear, rowsFor } = useOverview()
+  const { day, year, span, first, firstYear, thisYear, pickDay, pickYear, pickRecent, rowsFor } = useOverview()
   const oneColumn = useMedia(ONE_COLUMN)
   const { goals, log, settings } = data
   const isToday = day === today
@@ -27,6 +27,7 @@ export function Overview() {
   const yearGrid = (
     <YearGrid
       year={year}
+      span={span}
       firstYear={firstYear}
       thisYear={thisYear}
       first={first}
@@ -37,6 +38,7 @@ export function Overview() {
       weekStart={settings.weekStart}
       onPickDay={pickDay}
       onPickYear={pickYear}
+      onPickRecent={pickRecent}
     />
   )
   if (goals.length === 0) {

@@ -35,7 +35,8 @@ the person's own devices: no account, no server, no tracking. Two devices mix th
 ## Capabilities and Constraints
 
 - Sections: Overview, Plan, Trackers, Achievements, Reminders, Check, Profile, Settings. First use starts at Welcome.
-- A day's green comes from daily goals only. The year is one strip, like GitHub's.
+- A day's green comes from daily goals only. The year is shown split by month or as one strip, like GitHub's: the person
+  chooses. So is a calendar year or the last 12 months.
 - A daily goal can have a start and a finish, and another time on some weekdays. It is listed by its start and reminds
   then. Week, month and year goals have no time, as they have no day.
 - A goal for one date that was missed may be moved once. There are no other ways to put it off.

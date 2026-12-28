@@ -55,6 +55,9 @@ Each color says one thing, the same by day and by night:
 
 - **Laptop:** the year on top, then Today with the week strip, the missed aims and Coming up on the left, and the
   week, month and year on the right.
+- **The year table** has two layouts with the same cells in the same order: split, with a gap between months, and
+  collapsed, one strip of weeks with each month's name over the week of its 1st. Only `data-layout` in `year-grid.css`
+  tells them apart. Where a row is too narrow, both break into two rows of six months; nothing scrolls sideways.
 - **One column** (up to 1103px, phones and tablets): Today first, then missed aims, the year, the other periods and
   Coming up. Sections move to a bar at the bottom below 640px.
 - **Plan in a narrow window:** the list first, the form on its own view. A half-written goal survives a look at the
