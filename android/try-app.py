@@ -15,6 +15,9 @@ import xml.etree.ElementTree as ElementTree
 
 APP = "io.github.nelite1.justtracker"
 PICTURES = pathlib.Path("pictures")
+# Between the bar on top and the tabs at the bottom of a 1080 x 2400 screen. What is scrolled away is reported too, with
+# a place at the edge, and a tap there would hit the bar.
+PAGE = range(280, 2140)
 
 
 def adb(*command, check=True):
@@ -63,7 +66,7 @@ def find(text, seconds=40, scroll=False):
         if wait_for_others(screen):
             continue
         for shown, x, y in screen:
-            if shown.lower() == text.lower():
+            if shown.lower() == text.lower() and (not scroll or y in PAGE):
                 return x, y
         if scroll:
             adb("shell", "input", "swipe", "540", "1500", "540", "900", "300")
