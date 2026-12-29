@@ -1,7 +1,7 @@
 {
   "name": "just-tracker",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A personal life tracker: goals for every day, week, month and year. Works offline, keeps data on your device.",
   "type": "module",
   "engines": {
