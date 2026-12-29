@@ -44,11 +44,25 @@ def on_screen():
     return found
 
 
+def wait_for_others(screen):
+    """A slow emulator says that its own home screen isn't responding, on top of the app. Not hidden for our app."""
+    frozen = [shown for shown, *_ in screen if "isn't responding" in shown and "Just-Tracker" not in shown]
+    for shown, x, y in screen:
+        if frozen and shown == "Wait":
+            adb("shell", "input", "tap", str(x), str(y))
+            time.sleep(2)
+            return True
+    return False
+
+
 def find(text, seconds=40, scroll=False):
     """Waits for a text. With `scroll` it also looks further down the page."""
     end = time.time() + seconds
     while time.time() < end:
-        for shown, x, y in on_screen():
+        screen = on_screen()
+        if wait_for_others(screen):
+            continue
+        for shown, x, y in screen:
             if shown.lower() == text.lower():
                 return x, y
         if scroll:
