@@ -70,6 +70,7 @@ def find(text, seconds=40, scroll=False):
                 return x, y
         if scroll:
             adb("shell", "input", "swipe", "540", "1500", "540", "900", "300")
+            time.sleep(1)  # the page glides on for a moment, and a tap would miss
         time.sleep(1)
     picture("problem")
     raise SystemExit(f"Not found: {text}\nOn the screen: {[shown for shown, *_ in on_screen()]}")
@@ -117,7 +118,7 @@ assert again != saved and again.count('"savedAt"') == 1, "The file still has its
 picture("3-replaced")
 print("Saving again replaced the file")
 
-tap("About this app", scroll=True)
+find("About this app", scroll=True)
 picture("4-about")
 adb("shell", "input", "keyevent", "BACK")
 find("Add goal", scroll=True)
