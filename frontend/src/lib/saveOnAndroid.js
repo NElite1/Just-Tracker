@@ -14,8 +14,14 @@ const toBase64 = (file) =>
     reader.readAsDataURL(file)
   })
 
-/** Lets the user pick a place for the file. Gives back 'saved' or 'cancelled'. */
+/** Lets the user pick a place and writes the file there. Gives back the place, or null if they backed out. */
 export async function saveOnAndroid(file) {
-  const { saved } = await SaveFile.save({ name: file.name, type: file.type, data: await toBase64(file) })
-  return saved ? 'saved' : 'cancelled'
+  const { place } = await SaveFile.save({ name: file.name, type: file.type, data: await toBase64(file) })
+  return place ?? null
+}
+
+/** Writes over the file at a place picked before. False when it isn't there any more. */
+export async function replaceOnAndroid(place, file) {
+  const { replaced } = await SaveFile.replace({ place, data: await toBase64(file) })
+  return replaced
 }

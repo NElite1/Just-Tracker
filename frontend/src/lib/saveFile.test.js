@@ -20,13 +20,13 @@ afterEach(() => {
 describe('saving a file in the Android app', () => {
   it('hands the whole file to the app, and tells whether it was saved', async () => {
     platform.mockReturnValue('android')
-    android.save.mockResolvedValueOnce({ saved: true })
+    android.save.mockResolvedValueOnce({ place: 'content://files/1' })
     expect(await saveFile(file)).toBe('saved')
     const { name, type, data } = android.save.mock.calls[0][0]
     expect([name, type]).toEqual(['data.json', 'application/json'])
     expect(new TextDecoder().decode(Uint8Array.from(atob(data), (c) => c.charCodeAt(0)))).toBe('{"a":"ä"}')
 
-    android.save.mockResolvedValueOnce({ saved: false })
+    android.save.mockResolvedValueOnce({})
     expect(await saveFile(file)).toBe('cancelled')
   })
 })

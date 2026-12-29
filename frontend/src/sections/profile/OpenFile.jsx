@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { BackupError, readBackup, summarize } from '../../data/backup.js'
-import { saveBackup } from '../../data/backupFile.js'
+import { forgetPlace } from '../../data/savedPlace.js'
+import { useSaveBackup } from '../../data/useSaveBackup.js'
 import { useStore } from '../../data/useStore.js'
 import { formatNumber, plural } from '../../lib/text.js'
 import { ConfirmDialog } from '../../ui/ConfirmDialog.jsx'
@@ -26,7 +27,8 @@ export const isEmptyData = (data) =>
  * render.
  */
 export function useOpenFile(onOpened = () => {}) {
-  const { data, dispatch, today } = useStore()
+  const { data, dispatch, demo } = useStore()
+  const save = useSaveBackup()
   const toast = useToast()
   const [found, setFound] = useState(null)
   const [error, setError] = useState(null)
@@ -57,6 +59,8 @@ export function useOpenFile(onOpened = () => {}) {
       onCancel={() => setFound(null)}
       onConfirm={() => {
         dispatch({ type: 'replace', data: found.data })
+        // The file saved here before holds other data. It is not replaced without asking.
+        if (!demo) forgetPlace()
         setFound(null)
         onOpened()
         toast({ text: `File opened: ${plural(there.goals, 'goal')}, ${plural(there.days, 'active day')}.` })
@@ -86,7 +90,7 @@ export function useOpenFile(onOpened = () => {}) {
           {!isEmpty && (
             <p>
               Everything on this device is replaced, not mixed.{' '}
-              <button type="button" className="text-button" onClick={() => saveBackup(data, today)}>
+              <button type="button" className="text-button" onClick={() => save('apart')}>
                 Save this device first
               </button>
             </p>

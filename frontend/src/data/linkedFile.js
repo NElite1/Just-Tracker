@@ -5,6 +5,7 @@
 
 import { createStore, del, get, set } from 'idb-keyval'
 import { useSyncExternalStore } from 'react'
+import { canPickFile, writeTo } from '../lib/saveFile.js'
 import { backupName, toBackup } from './backup.js'
 import { markSaved } from './backupFile.js'
 
@@ -30,13 +31,10 @@ const subscribe = (listener) => {
 
 export const useLinkedFile = () => useSyncExternalStore(subscribe, () => state)
 
-export const canLinkFile = () =>
-  typeof window.showSaveFilePicker === 'function' && !window.matchMedia('(pointer: coarse)').matches
+export const canLinkFile = canPickFile
 
 async function write(data, now = new Date()) {
-  const writable = await handle.createWritable()
-  await writable.write(toBackup(data, now))
-  await writable.close()
+  await writeTo(handle, toBackup(data, now))
   markSaved(now)
 }
 
@@ -54,11 +52,11 @@ export async function restoreLink(load = () => get(KEY, handles())) {
 }
 
 /** Lets the user pick or create the file, and writes everything to it at once. False if they backed out. */
-export async function linkFile(data, today) {
+export async function linkFile(data) {
   let picked
   try {
     picked = await window.showSaveFilePicker({
-      suggestedName: backupName(today).replace(/-\d{4}-\d{2}-\d{2}/, ''),
+      suggestedName: backupName(),
       types: [{ description: 'Just-Tracker file', accept: { 'application/json': ['.json'] } }],
     })
   } catch (error) {

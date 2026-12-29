@@ -7,6 +7,7 @@ import { readPreference, writePreference } from '../shell/preferences.js'
 import { fromKey } from '../lib/dates.js'
 import { saveFile } from '../lib/saveFile.js'
 import { backupName, toBackup } from './backup.js'
+import { canReplace, saveInPlace } from './savedPlace.js'
 
 const DAY = 86_400_000
 export const REMIND_AFTER_DAYS = 7
@@ -43,13 +44,18 @@ export const useLastSaved = () => ({
 })
 
 /**
- * Saves the whole document as a file, through the share sheet or as a download.
- * Gives back 'saved', or 'cancelled' when the share sheet was closed.
+ * Saves the whole document as a file. Where a file can be replaced, `where` says
+ * whether this one takes the place of the last, see `saveInPlace`. Elsewhere it
+ * goes through the share sheet or downloads, a new file each time. The demo's
+ * example data never replaces the user's own file. Gives back 'replaced',
+ * 'saved' or 'cancelled'.
  */
-export async function saveBackup(data, today, now = new Date()) {
-  const file = new File([toBackup(data, now)], backupName(today), { type: 'application/json' })
-  const result = await saveFile(file, 'Just-Tracker data')
-  if (result === 'saved') markSaved(now)
+export async function saveBackup(data, today, { where = 'same', demo = false, now = new Date() } = {}) {
+  const place = demo ? 'apart' : where
+  const name = canReplace() && place !== 'apart' ? backupName() : backupName(today)
+  const file = new File([toBackup(data, now)], name, { type: 'application/json' })
+  const result = await (canReplace() ? saveInPlace(file, place) : saveFile(file, 'Just-Tracker data'))
+  if (result !== 'cancelled' && !demo) markSaved(now)
   return result
 }
 

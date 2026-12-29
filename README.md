@@ -43,8 +43,13 @@ your file.
 **Your data and your file.** Everything is kept in the app on your device and stays after it is closed. Profile > Your
 data file saves all of it as one JSON file, your own copy to keep or move to another device:
 
-- On a phone, Save file opens the share sheet where the phone allows it (save to Files, a cloud drive, or send it to
-  yourself), otherwise it downloads. The downloaded apps ask where to put it.
+- **Saving again replaces your older file** in the downloaded apps, and in Chrome or Edge on a computer. The first time
+  you pick a place, after that Save file writes to the same file. "Save to another place" picks a new one. If the file is
+  gone, it asks again.
+- Phone browsers, Firefox and Safari don't let a website replace a file, so there every save makes a new one. On a phone
+  it goes through the share sheet where the phone allows it, otherwise it downloads.
+- **What never replaces your file:** the demo, and "Save this device first" when you open another file. After Delete
+  everything or opening a file, the next save asks for a place again.
 - In Chrome or Edge on a computer, **Link a file** keeps one file up to date with every change.
 - If no file was saved for 7 days, Overview reminds you.
 - Installed from the browser, it opens a Just-Tracker file from the computer's files, and on Android a file shared to it.

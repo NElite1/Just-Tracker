@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { forgetEverything } from '../data/devices.js'
 import { emptyData } from '../data/model.js'
+import { forgetPlace } from '../data/savedPlace.js'
 import { useStore } from '../data/useStore.js'
 import { isEmptyData } from '../sections/profile/OpenFile.jsx'
 import { ConfirmDialog } from '../ui/ConfirmDialog.jsx'
@@ -103,7 +104,11 @@ export function Settings() {
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           dispatch({ type: 'replace', data: emptyData() })
-          if (!demo) forgetEverything()
+          if (!demo) {
+            forgetEverything()
+            // The user may want the file back that was saved before this.
+            forgetPlace()
+          }
           setConfirming(false)
         }}
       >
