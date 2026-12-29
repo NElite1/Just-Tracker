@@ -143,7 +143,7 @@ export function YearGrid({
       await saveFile(new File([picture], name, { type: 'image/png' }), 'My year in Just-Tracker')
     } catch (error) {
       console.warn(error)
-      toast({ text: 'The picture could not be made in this browser.' })
+      toast({ text: 'The picture could not be made.' })
     }
   }
 

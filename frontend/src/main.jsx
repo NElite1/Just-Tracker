@@ -12,6 +12,7 @@ import { StoreProvider } from './data/StoreProvider.jsx'
 import { todayKey } from './lib/dates.js'
 import { routes } from './routes.jsx'
 import { listenForInstall } from './shell/install.js'
+import { isNative } from './shell/platform.js'
 import { markUpdateReady } from './shell/update.js'
 
 // Before anything else: the browser says only once that the app can be installed.
@@ -29,8 +30,9 @@ createRoot(document.getElementById('root')).render(
 )
 
 // Makes the app open without a network. Not while developing, where it would
-// serve old files, and not from disk, where browsers don't allow it.
-if (import.meta.env.PROD && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+// serve old files, not from disk, where browsers don't allow it, and not in the
+// Android and desktop apps, which carry all files with them.
+if (import.meta.env.PROD && !isNative() && 'serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
   const { serviceWorker } = navigator
   const isUpdate = Boolean(serviceWorker.controller)
   serviceWorker.addEventListener('controllerchange', () => {

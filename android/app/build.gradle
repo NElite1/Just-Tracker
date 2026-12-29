@@ -1,0 +1,36 @@
+import groovy.json.JsonSlurper
+
+apply plugin: 'com.android.application'
+
+// One version for the web app and all apps: the one in frontend/package.json. 1.4.12 becomes 10412.
+def appVersion = new JsonSlurper().parse(file('../../frontend/package.json')).version
+def (major, minor, patch) = appVersion.tokenize('.')*.toInteger()
+
+android {
+    namespace = "io.github.nelite1.justtracker"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "io.github.nelite1.justtracker"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode major * 10000 + minor * 100 + patch
+        versionName appVersion
+    }
+    buildTypes {
+        release {
+            // Left readable, so anyone can compare the app with this code.
+            minifyEnabled false
+            // A test key, made anew on every computer that builds the app. Android therefore refuses to install one
+            // build over another. Needs a lasting key before the app is more than a test version.
+            signingConfig signingConfigs.debug
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:$rootProject.ext.androidxAppCompatVersion"
+    implementation "androidx.core:core-splashscreen:$rootProject.ext.coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+}
+
+apply from: 'capacitor.build.gradle'

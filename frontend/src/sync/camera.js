@@ -13,7 +13,7 @@ export async function openCamera(signal) {
     })
   } catch (error) {
     if (error.name === 'NotAllowedError') {
-      throw new SignalError('The camera is blocked. Allow it for Just-Tracker in the browser’s settings, then try again.')
+      throw new SignalError('The camera is blocked. Allow it for Just-Tracker in the settings of the browser or phone, then try again.')
     }
     if (error.name === 'NotFoundError') {
       throw new SignalError('This device has no camera. Use a code, or move your data file instead.')

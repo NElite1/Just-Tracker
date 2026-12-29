@@ -3,9 +3,11 @@
 import { useSyncExternalStore } from 'react'
 import { toKey } from '../lib/dates.js'
 import { isStandalone } from '../shell/install.js'
+import { platform } from '../shell/platform.js'
 import { changeDevice, readDevice } from './device.js'
 import { keysBefore } from './due.js'
 import { testMessage } from './messages.js'
+import { notifier } from './notifier.js'
 import { quiet, show } from './wake.js'
 
 let state = null
@@ -30,8 +32,6 @@ export const loadDevice = () =>
     setState({ on: false, keepToday: false })
   })
 
-const registration = () => navigator.serviceWorker.ready
-
 // Permission is given and taken away outside the app, so look again on return.
 function subscribeToState(listener) {
   const events = [
@@ -49,6 +49,7 @@ function subscribeToState(listener) {
 
 /**
  * Whether this device can notify, and if not, why:
+ * - `later`: the Android app, which has no reminders yet
  * - `browser`: a tab of a browser. Only the installed app notifies.
  * - `unsupported`: no notifications here, or no service worker, as with `npm run dev`
  * - `blocked`: the user or the system said no
@@ -56,8 +57,12 @@ function subscribeToState(listener) {
  * - `ready`: allowed
  */
 export function notifyState() {
-  if (!isStandalone()) return 'browser'
-  if (!('Notification' in window) || !navigator.serviceWorker?.controller) return 'unsupported'
+  if (platform() === 'android') return 'later'
+  if (platform() === 'web') {
+    if (!isStandalone()) return 'browser'
+    if (!navigator.serviceWorker?.controller) return 'unsupported'
+  }
+  if (!('Notification' in window)) return 'unsupported'
   return { denied: 'blocked', granted: 'ready' }[Notification.permission] ?? 'ask'
 }
 
@@ -85,7 +90,7 @@ export async function turnOn(data, now = new Date()) {
   )
   // Chrome and Edge wake an installed app now and then, at times they choose.
   // Where that works, the Today notification moves on to the new day by itself.
-  registration()
+  notifier()
     .then((ready) => ready.periodicSync?.register('today', { minInterval: 12 * 3_600_000 }))
     .catch(() => {})
   return true
@@ -93,13 +98,13 @@ export async function turnOn(data, now = new Date()) {
 
 export async function turnOff() {
   setState(await changeDevice({ on: false }))
-  await quiet(await registration())
+  await quiet(await notifier())
 }
 
 export async function keepToday(keep) {
   setState(await changeDevice({ keepToday: keep, away: null }))
   if (keep) return
-  for (const notification of await (await registration()).getNotifications({ tag: 'today' })) notification.close()
+  for (const notification of await (await notifier()).getNotifications({ tag: 'today' })) notification.close()
 }
 
-export const sendTest = async () => show(await registration(), 'test', testMessage(), { loud: true, kind: 'test', to: '#/reminders' })
+export const sendTest = async () => show(await notifier(), 'test', testMessage(), { loud: true, kind: 'test', to: '#/reminders' })

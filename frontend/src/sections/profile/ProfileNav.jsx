@@ -1,9 +1,11 @@
+import { isNative } from '../../shell/platform.js'
 import { scrollToId } from '../../ui/scrollToId.js'
 
 const PARTS = [
   ['about-me', 'About me'],
   ['devices', 'My devices'],
   ['share', 'Your data file'],
+  ['get-app', isNative() ? 'About this app' : 'Get the app'],
 ]
 
 export function ProfileNav() {

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The nine days of frontend/public/icon.svg. Phones cut the icon to their own shape, so it has room around it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="0.68"
+        android:scaleY="0.68">
+        <path android:fillColor="#1D4C43" android:pathData="M132,112h44a20,20 0,0 1,20 20v44a20,20 0,0 1,-20 20h-44a20,20 0,0 1,-20 -20v-44a20,20 0,0 1,20 -20z" />
+        <path android:fillColor="#259D81" android:pathData="M234,112h44a20,20 0,0 1,20 20v44a20,20 0,0 1,-20 20h-44a20,20 0,0 1,-20 -20v-44a20,20 0,0 1,20 -20z" />
+        <path android:fillColor="#1B6C5C" android:pathData="M336,112h44a20,20 0,0 1,20 20v44a20,20 0,0 1,-20 20h-44a20,20 0,0 1,-20 -20v-44a20,20 0,0 1,20 -20z" />
+        <path android:fillColor="#2FAE8D" android:pathData="M132,214h44a20,20 0,0 1,20 20v44a20,20 0,0 1,-20 20h-44a20,20 0,0 1,-20 -20v-44a20,20 0,0 1,20 -20z" />
+        <path android:fillColor="#58E0B3" android:pathData="M234,214h44a20,20 0,0 1,20 20v44a20,20 0,0 1,-20 20h-44a20,20 0,0 1,-20 -20v-44a20,20 0,0 1,20 -20z" />
+        <path android:fillColor="#3CBE9A" android:pathData="M336,214h44a20,20 0,0 1,20 20v44a20,20 0,0 1,-20 20h-44a20,20 0,0 1,-20 -20v-44a20,20 0,0 1,20 -20z" />
+        <path android:fillColor="#58E0B3" android:pathData="M132,316h44a20,20 0,0 1,20 20v44a20,20 0,0 1,-20 20h-44a20,20 0,0 1,-20 -20v-44a20,20 0,0 1,20 -20z" />
+        <path android:fillColor="#4ACFA7" android:pathData="M234,316h44a20,20 0,0 1,20 20v44a20,20 0,0 1,-20 20h-44a20,20 0,0 1,-20 -20v-44a20,20 0,0 1,20 -20z" />
+        <path android:fillColor="#FFA400" android:pathData="M336,316h44a20,20 0,0 1,20 20v44a20,20 0,0 1,-20 20h-44a20,20 0,0 1,-20 -20v-44a20,20 0,0 1,20 -20z" />
+    </group>
+</vector>

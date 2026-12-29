@@ -12,6 +12,7 @@ import {
 import { useStore } from '../../data/useStore.js'
 import { plural } from '../../lib/text.js'
 import { InstallButton } from '../../shell/InstallButton.jsx'
+import { platform } from '../../shell/platform.js'
 import { isEmptyData, useOpenFile } from './OpenFile.jsx'
 
 const moment = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short' })
@@ -92,11 +93,12 @@ function KeptStatus() {
   useEffect(() => {
     navigator.storage?.persisted?.().then(setKept, () => {})
   }, [])
-  if (kept === null) return null
-  return kept ? (
+  const isAndroid = platform() === 'android'
+  if (kept === null && !isAndroid) return null
+  return kept || isAndroid ? (
     <li>
       <ShieldCheck size={15} aria-hidden="true" />
-      Kept on this device, also after closing.
+      {isAndroid ? 'Kept in this app, also after closing. Uninstalling it deletes the data.' : 'Kept on this device, also after closing.'}
     </li>
   ) : (
     <li>

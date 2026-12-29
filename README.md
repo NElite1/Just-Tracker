@@ -3,7 +3,8 @@
 A personal life tracker that works like a dashboard. You plan goals for a day, a week, a month or a year, log what you
 did, and watch the year turn green. Everything stays on your own devices and works without internet.
 
-It is a web app with no server and no account, and it installs like a phone or computer app.
+It has no server and no account. Use it as a website, install it from the browser, or download it as an app for Android,
+Windows or Linux. All of its code is open and free for everyone (MIT license).
 
 ## Install it
 
@@ -11,6 +12,29 @@ Open **https://nelite1.github.io/Just-Tracker/** and install it from there:
 
 - **Android, Chrome or Edge on a computer:** tap **Install** at the top of the app, or Install in the browser's menu.
 - **iPhone and iPad:** tap Share in Safari, then **Add to Home Screen**. The app shows the same steps under Install.
+
+### Or download it as an app
+
+[Profile > Get the app](https://nelite1.github.io/Just-Tracker/#/profile) has the files, and so does the
+[newest release](https://github.com/NElite1/Just-Tracker/releases/latest):
+
+| Device                            | File                     | Good to know                                                   |
+| --------------------------------- | ------------------------ | -------------------------------------------------------------- |
+| Android 8 or newer                | `Just-Tracker.apk`       | A test version, without reminders yet                          |
+| Windows 10 or newer               | `Just-Tracker-Setup.exe` | Windows warns about an unknown publisher: no paid certificate  |
+| Ubuntu, Debian, Mint (64-bit PC)  | `Just-Tracker.deb`       | `sudo apt install ./Just-Tracker.deb`, or open the file        |
+
+- **It starts empty.** The app keeps its own data, apart from the browser. Save your data file on the website and open it
+  in the app.
+- **It doesn't look for updates**, so it never goes online by itself. Its own Profile shows the version and links to the
+  newest one.
+- **Android, for now:** a newer version can't be installed over an older one. Save your data file, uninstall, install the
+  new version and open the file.
+- **You don't have to take our word for it.** GitHub builds the files from this code
+  ([apps.yml](.github/workflows/apps.yml)) and signs a public proof of it. Check a file with
+  `gh attestation verify Just-Tracker.apk --repo NElite1/Just-Tracker`.
+
+### Either way
 
 Installed, it opens from its own icon, works without internet, and a long press on the icon jumps to Today, Plan or
 the Week board. A new device starts with a welcome screen: start fresh, copy everything from your other device, or open
@@ -20,17 +44,19 @@ your file.
 data file saves all of it as one JSON file, your own copy to keep or move to another device:
 
 - On a phone, Save file opens the share sheet where the phone allows it (save to Files, a cloud drive, or send it to
-  yourself), otherwise it downloads.
+  yourself), otherwise it downloads. The downloaded apps ask where to put it.
 - In Chrome or Edge on a computer, **Link a file** keeps one file up to date with every change.
 - If no file was saved for 7 days, Overview reminds you.
-- The installed app opens a Just-Tracker file from the computer's files, and on Android a file shared to it.
+- Installed from the browser, it opens a Just-Tracker file from the computer's files, and on Android a file shared to it.
+  The downloaded apps open one with Open file.
 
 Data on an iPhone is safest when the app is added to the Home Screen: Safari may clear websites that were not used for a
 while, but not installed apps.
 
 ## Reminders
 
-The bell at the top opens Reminders. They work in the **installed app**, after you turn on "Notify on this device". Each
+The bell at the top opens Reminders. They work in the **installed app** and in the
+Windows and Linux app, not yet in the Android app, after you turn on "Notify on this device". Each
 device decides for itself, so a phone can ring while a laptop stays quiet. The times are part of your data and the same
 on all synced devices.
 
@@ -58,7 +84,7 @@ the device allows it: a number on Windows, Mac and iPhone, a dot on Android.
 
 |                                         | Reminders at their time             | Buttons on the Today notification |
 | --------------------------------------- | ----------------------------------- | --------------------------------- |
-| Computer: open or minimized             | Yes                                 | Yes                               |
+| Computer: open or minimized             | Yes                                 | Yes, not in the downloaded app    |
 | Computer: window closed                 | No                                  | While the browser itself runs     |
 | Phone: on the screen                    | Yes                                 | Yes                               |
 | Phone: left, still in recents           | Only until the phone pauses the app | Yes                               |
@@ -111,6 +137,17 @@ window and opens offline, even when `npm start` is not running.
 > **Choose one way and stay with it.** A browser keeps data separately for every address, so the double-clicked file,
 > `localhost:4173` and `localhost:5173` each have their own goals. To move between them, use Profile > Your data file:
 > save the file in one, open it in the other.
+
+**The Windows or Linux app.** Build the web app first, then run in `desktop`:
+
+```
+npm install
+npm start           # opens the app
+npm run build       # makes the .deb or .exe in desktop/dist, for the system you are on
+```
+
+**The Android app.** You need a JDK 21 and the Android SDK, such as from Android Studio. In `frontend` run
+`npm run build` and `npx cap sync android`, then in `android` run `./gradlew assembleRelease`.
 
 ## Work on it
 
@@ -197,6 +234,16 @@ frontend/
     sections/            overview, plan, trackers, achievements, profile, reminders, check
 ```
 
+The apps are the same web app in a window of their own, so nearly everything is changed in `frontend`:
+
+```
+android/                 the Android app, made with Capacitor
+  try-app.py             uses the app in an emulator, on GitHub
+  app/src/main/java/     the screen, the back button, and saving a file
+desktop/                 the Windows and Linux app, made with Electron
+  main.js                the window, and what the page is allowed to do
+```
+
 Each section keeps its page, its left sidebar and its styles together. Tests sit beside what they test, and
 `src/app.test.jsx` and `src/reminders.test.jsx` use the whole app the way a person does.
 
@@ -205,6 +252,10 @@ Each section keeps its page, its left sidebar and its styles together. Tests sit
 `apple-touch-icon.png` at 180 px with no rounded corners, and the `shortcut-*.png` icons at 96 px).
 
 **Putting it online.** Each push to `main` runs `.github/workflows/deploy.yml`: lint, tests, build, then GitHub Pages.
+
+**Publishing the apps.** Raise the version with `npm version 0.3.0 --no-git-tag-version` in `frontend`. Once that is on
+`main`, `.github/workflows/apps.yml` builds all three apps and publishes them as a release. Pushes that don't change the
+version publish nothing. On a pull request it only builds them, to try out.
 
 **Adding a server later.** Only `src/data/storage.js` knows where data is kept. Give `StoreProvider` another object with
 the same `load`, `save`, `isBehind` and `onChange`, and the rest of the app stays as it is.
@@ -261,7 +312,9 @@ never in the file.
 
 ## Not built yet
 
-- Reminders while the app is closed. Next: an Android app around this same one, where the phone itself keeps the times.
+- Reminders in the Android app. Next: the phone itself keeps the times, so they ring while the app is closed.
+- A lasting key for the Android app, so that a new version can be installed over the old one.
+- Apps for iPhone and Mac. There it is installed from the browser.
 - Reminders in the browser version. For now only the installed app has them.
 - The trackers for finance, nutrition, sport, education and family. Their pages offer goals to start from.
 - Syncing by itself in the background, or when the devices are not on the same network.

@@ -4,7 +4,8 @@
 
 .about,
 .devices,
-.share {
+.share,
+.get-app {
   scroll-margin-top: 20px;
 }
 
@@ -115,10 +116,15 @@
   .profile-parts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .get-app {
+    grid-column: 1 / -1;
+  }
 }
 
 .devices,
-.share {
+.share,
+.get-app {
   display: grid;
   justify-items: start;
   gap: 14px;
@@ -126,11 +132,13 @@
 }
 
 .devices h2,
-.share h2 {
+.share h2,
+.get-app h2 {
   font-size: 1.375rem;
   letter-spacing: -0.02em;
 }
 
+.get-app > p,
 .devices > p:not(.field-hint),
 .share > p:not(.field-hint, .field-error) {
   color: var(--ink-2);
@@ -209,11 +217,89 @@
   width: min(100%, 320px);
 }
 
+/* ---- The apps to download, and that the code is open ---- */
+
+.get-app > p {
+  max-width: 72ch;
+}
+
+.app-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.app-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px 14px 16px 18px;
+  border-radius: var(--radius-m);
+  background: var(--lane);
+}
+
+.app-list b,
+.app-list span {
+  display: block;
+}
+
+.app-list span,
+.app-list p,
+.from-browser p {
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.app-list p {
+  grid-column: 1 / -1;
+}
+
+.from-browser {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.from-browser p {
+  flex: 0 1 60ch;
+}
+
+.open-code {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  margin-top: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.open-code > svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.open-code h3 {
+  font-size: var(--text-md);
+}
+
+.open-code p {
+  max-width: 66ch;
+  margin: 4px 0 12px;
+  color: var(--ink-2);
+}
+
 /* A phone: the photo above the name, not beside it. */
 @container page (max-width: 560px) {
   .about,
   .devices,
-  .share {
+  .share,
+  .get-app {
     padding: 20px 18px;
   }
 

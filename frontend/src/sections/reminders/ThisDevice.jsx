@@ -27,6 +27,11 @@ export function ThisDevice() {
         <p className="field-hint">Reminders are off in the example.</p>
       ) : state === 'browser' ? (
         <OnlyInstalled />
+      ) : state === 'later' ? (
+        <p>
+          The Android app can’t ring yet, that comes in a later version. You can already set the times below. Until then,
+          Just-Tracker installed from the browser rings while it is open.
+        </p>
       ) : state === 'unsupported' ? (
         <p>This device can’t show notifications from Just-Tracker.</p>
       ) : state === 'blocked' ? (

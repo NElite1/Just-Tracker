@@ -63,6 +63,8 @@ Each color says one thing, the same by day and by night:
 - **Coming up:** every day is the same row, a date tile ("Wed" over "30 Dec", never a year) and one box per aim with the
   time in its own column. Tile and closed box are equally tall. A day shows all of
   its aims, also the ones for every day, here and on the week board; a later day with more than three folds into one line. What is only for one date says so in words, too.
+- **Get the app** in Profile: one box per system, the one for this device first and with the only main button. What each
+  file can't do yet stands in its box, before the download. Below a line: that the code is open, and where to read it.
 - **One column** (up to 1103px, phones and tablets): Today first, then missed aims, the year, the other periods and
   Coming up. Sections move to a bar at the bottom below 640px.
 - **Plan in a narrow window:** the list first, the form on its own view. A half-written goal survives a look at the

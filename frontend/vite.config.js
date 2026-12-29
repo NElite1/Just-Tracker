@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { version } from './package.json' with { type: 'json' }
 
 /**
  * Browsers refuse module scripts in a page opened from disk, so the built page
@@ -23,6 +24,9 @@ function openFromDisk() {
 export default defineConfig({
   // Relative addresses, so the app runs from any folder of any site.
   base: './',
+
+  // Shown in Profile > Get the app.
+  define: { 'import.meta.env.APP_VERSION': JSON.stringify(version) },
 
   plugins: [
     react(),

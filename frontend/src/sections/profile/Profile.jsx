@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useStore } from '../../data/useStore.js'
 import { ageOn, formatDate } from '../../lib/dates.js'
 import { Devices } from './Devices.jsx'
+import { GetApp } from './GetApp.jsx'
 import { ProfileForm } from './ProfileForm.jsx'
 import { Share } from './Share.jsx'
 import './profile.css'
@@ -70,6 +71,7 @@ export function Profile() {
         <Devices />
         {/* An opened file brings its own profile, so a form with the old one closes. */}
         <Share onOpened={() => setEditing(false)} />
+        <GetApp />
       </div>
     </div>
   )

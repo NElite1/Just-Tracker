@@ -29,6 +29,8 @@ the person's own devices: no account, no server, no tracking. Two devices mix th
 ## Operating Context
 
 - An installed web app on phones and computers, and an ordinary page at https://nelite1.github.io/Just-Tracker/.
+- Apps to download for Android, Windows and Linux: the same web app in a window of its own, with its own data. They never
+  look for updates by themselves.
 - It also opens from disk with a double-click, and works without internet.
 - Day and night modes. Auto follows the device.
 
@@ -44,12 +46,15 @@ the person's own devices: no account, no server, no tracking. Two devices mix th
 - Streaks were offered and turned down.
 - The trackers for finance, nutrition, sport, education and family are not built. Their pages offer starter goals and
   say so.
-- Reminders ring only in the installed app, while it runs.
+- Reminders ring only in the installed app and the Windows and Linux app, while it runs. The Android app has none yet and
+  says so.
 - React with plain CSS and custom properties. One font and one icon set, both shipped with the app.
 
 ## Brand Commitments
 
 - The name Just-Tracker. Its text is the logo until the owner uploads a real one.
+- Profile says, in the owner's words, that this is a totally legit app and that all of its code is open and accessible for
+  everyone.
 - Plain, short English without jargon. Buttons say what they do.
 - The owner allowed new and more detailed colors on 2026-12-18. The meaning of the colors stays: green is done, orange
   is under way, red is missed or deleted.
