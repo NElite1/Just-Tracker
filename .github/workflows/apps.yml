@@ -1,0 +1,193 @@
+# Builds the Android, Windows and Linux apps from this code.
+#
+# On a pull request the apps can be tried: open the run, the files are at the
+# bottom of its page. On main they are published as a release, once for each
+# version in frontend/package.json. To publish new apps, raise that number.
+# Profile > Get the app always links to the newest release.
+name: Apps
+
+on:
+  pull_request:
+    paths: [frontend/**, android/**, desktop/**, .github/workflows/apps.yml]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The version, and whether it still has to be built.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      build: ${{ steps.plan.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version frontend/package.json)
+          build=true
+          if [ "$GITHUB_EVENT_NAME" = push ] && gh release view "v$version" > /dev/null 2>&1; then build=false; fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+  # The web app is the same in all of them, so it is checked and built once.
+  web:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: frontend/dist
+          retention-days: 1
+
+  android:
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: frontend/dist
+      - run: npm ci
+        working-directory: frontend
+      - run: npx cap sync android
+        working-directory: frontend
+      - run: ./gradlew assembleRelease
+        working-directory: android
+      - run: mv android/app/build/outputs/apk/release/app-release.apk Just-Tracker.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android
+          path: Just-Tracker.apk
+          if-no-files-found: error
+
+  # Installs the app on an Android phone that exists only here, and uses it.
+  android-test:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: android
+      - name: Allow the emulator to use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: python3 android/try-app.py Just-Tracker.apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-pictures
+          path: pictures
+          retention-days: 7
+
+  desktop:
+    needs: web
+    strategy:
+      matrix:
+        include:
+          - { name: windows, runs-on: windows-latest, file: Just-Tracker-Setup.exe }
+          - { name: linux, runs-on: ubuntu-latest, file: Just-Tracker.deb }
+    runs-on: ${{ matrix.runs-on }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+          path: frontend/dist
+      - run: npm ci
+        working-directory: desktop
+      - run: npm run build
+        working-directory: desktop
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: desktop/dist/${{ matrix.file }}
+          if-no-files-found: error
+
+  release:
+    needs: [plan, android, android-test, desktop]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: '{android,windows,linux}'
+          path: apps
+          merge-multiple: true
+      # A public proof that these files were built here, from this code. Anyone can check it:
+      # gh attestation verify Just-Tracker.apk --repo NElite1/Just-Tracker
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: apps/*
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          gh release create "v$VERSION" apps/* --target "$GITHUB_SHA" --title "Just-Tracker $VERSION" --notes "$(cat <<EOF
+          | Your device | File |
+          | --- | --- |
+          | Android 8 or newer | Just-Tracker.apk |
+          | Windows 10 or newer | Just-Tracker-Setup.exe |
+          | Ubuntu, Debian, Mint | Just-Tracker.deb |
+
+          The Android app is a test version: a newer one can't be installed over it yet. Save your data file in Profile before you uninstall it.
+
+          GitHub built these files from the code of this version. To check a file: \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`
+          EOF
+          )"

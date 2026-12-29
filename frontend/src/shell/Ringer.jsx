@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { useStore } from '../data/useStore.js'
 import { waitFrom } from '../reminders/due.js'
+import { notifier, onPressed } from '../reminders/notifier.js'
 import { loadDevice, useDevice, useNotifyState } from '../reminders/useDevice.js'
 import { wake } from '../reminders/wake.js'
 
@@ -22,13 +23,10 @@ export function Ringer() {
     if (!demo) loadDevice()
   }, [demo])
 
-  // A notification was pressed while the app was open: sw.js says where to go.
+  // A notification was pressed while the app was open.
   useEffect(() => {
-    const { serviceWorker } = navigator
-    if (demo || !serviceWorker) return
-    const onMessage = ({ data: message }) => message?.open && navigate(message.open.slice(1))
-    serviceWorker.addEventListener('message', onMessage)
-    return () => serviceWorker.removeEventListener('message', onMessage)
+    if (demo) return
+    return onPressed((page) => navigate(page.slice(1)))
   }, [demo, navigate])
 
   const check = useRef(() => {})
@@ -40,7 +38,7 @@ export function Ringer() {
       clearTimeout(timer)
       const inView = document.visibilityState === 'visible' && document.hasFocus()
       try {
-        const registration = await navigator.serviceWorker.ready
+        const registration = await notifier()
         if (!stopped) await wake({ registration, data: latest.current, inView })
       } catch (error) {
         console.warn('Just-Tracker could not ring', error)

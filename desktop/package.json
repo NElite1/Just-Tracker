@@ -1,0 +1,20 @@
+{
+  "name": "just-tracker",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Goals for every day, week, month and year, kept on your own device.",
+  "homepage": "https://github.com/NElite1/Just-Tracker",
+  "license": "MIT",
+  "author": "NElite1 <NElite1@users.noreply.github.com>",
+  "type": "module",
+  "main": "main.js",
+  "desktopName": "just-tracker.desktop",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --config electron-builder.config.js --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

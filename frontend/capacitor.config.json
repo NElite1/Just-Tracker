@@ -1,0 +1,9 @@
+{
+  "appId": "io.github.nelite1.justtracker",
+  "appName": "Just-Tracker",
+  "webDir": "dist",
+  "android": { "path": "../android" },
+  "plugins": {
+    "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" }
+  }
+}

@@ -215,7 +215,7 @@ describe('Overview', () => {
     drawYear.mockRejectedValueOnce(new Error('no canvas'))
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     await user.click(screen.getByRole('button', { name: 'Save as picture' }))
-    expect(await screen.findByText('The picture could not be made in this browser.')).toBeVisible()
+    expect(await screen.findByText('The picture could not be made.')).toBeVisible()
     vi.restoreAllMocks()
   })
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_background">#252233</color>
+    <!-- The nav color in frontend/src/styles/tokens.css: the bar is the same by day and by night. -->
+    <color name="bar">#202022</color>
+</resources>
