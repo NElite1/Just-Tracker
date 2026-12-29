@@ -105,6 +105,15 @@ saved = adb("shell", "cat /sdcard/Download/just-tracker*.json").decode()
 assert '"Tester"' in saved, f"The saved file is not right: {saved[:200]}"
 print("Saved a file with the save screen")
 
+tap("Save file", scroll=True)
+find("Saved. Your older file was replaced.")
+again = adb("shell", "cat /sdcard/Download/just-tracker*.json").decode()
+files = adb("shell", "ls /sdcard/Download/").decode().split()
+assert len(files) == 1, f"The older file was not replaced: {files}"
+assert again != saved and again.count('"savedAt"') == 1, "The file still has its older content"
+picture("3-replaced")
+print("Saving again replaced the file")
+
 tap("About this app", scroll=True)
 picture("4-about")
 adb("shell", "input", "keyevent", "BACK")

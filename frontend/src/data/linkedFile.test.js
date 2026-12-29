@@ -41,7 +41,7 @@ describe('a linked file', () => {
     const file = fakeFile()
     window.showSaveFilePicker.mockResolvedValue(file)
 
-    expect(await linkFile(data, '2026-12-16')).toBe(true)
+    expect(await linkFile(data)).toBe(true)
     expect(window.showSaveFilePicker.mock.calls[0][0].suggestedName).toBe('just-tracker.json')
     expect(status()).toEqual({ status: 'on', name: 'just-tracker.json' })
     expect(JSON.parse(file.written[0]).profile.name).toBe('Ann')
@@ -53,7 +53,7 @@ describe('a linked file', () => {
 
   it('changes nothing when the picker is closed', async () => {
     window.showSaveFilePicker.mockRejectedValue(Object.assign(new Error('closed'), { name: 'AbortError' }))
-    expect(await linkFile(data, '2026-12-16')).toBe(false)
+    expect(await linkFile(data)).toBe(false)
     expect(status().status).toBe('none')
   })
 
@@ -68,7 +68,7 @@ describe('a linked file', () => {
   it('says so when the file can no longer be written', async () => {
     const file = fakeFile()
     window.showSaveFilePicker.mockResolvedValue(file)
-    await linkFile(data, '2026-12-16')
+    await linkFile(data)
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     file.createWritable.mockRejectedValue(new Error('gone'))
     await autoSave(data)

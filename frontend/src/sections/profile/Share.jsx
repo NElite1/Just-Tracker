@@ -1,7 +1,7 @@
 import { CircleAlert, FileDown, FolderOpen, Link2, ShieldCheck, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { summarize } from '../../data/backup.js'
-import { saveBackup, useLastSaved } from '../../data/backupFile.js'
+import { useLastSaved } from '../../data/backupFile.js'
 import {
   allowLinkedFile,
   canLinkFile,
@@ -9,6 +9,8 @@ import {
   unlinkFile,
   useLinkedFile,
 } from '../../data/linkedFile.js'
+import { canReplace, useHasPlace } from '../../data/savedPlace.js'
+import { useSaveBackup } from '../../data/useSaveBackup.js'
 import { useStore } from '../../data/useStore.js'
 import { plural } from '../../lib/text.js'
 import { InstallButton } from '../../shell/InstallButton.jsx'
@@ -19,7 +21,9 @@ const moment = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 
 
 /** Your data as one JSON file: save it, keep it up to date, move it to another device. */
 export function Share({ onOpened }) {
-  const { data, today, demo } = useStore()
+  const { data, demo } = useStore()
+  const save = useSaveBackup()
+  const hasPlace = useHasPlace() && !demo
   const picker = useRef(null)
   const { openFile, error, dialog } = useOpenFile(onOpened)
   const { saved } = useLastSaved()
@@ -37,7 +41,7 @@ export function Share({ onOpened }) {
         <button
           type="button"
           className="button button-main"
-          onClick={() => saveBackup(data, today)}
+          onClick={() => save()}
           disabled={isEmpty}
         >
           <FileDown size={16} aria-hidden="true" />
@@ -58,6 +62,22 @@ export function Share({ onOpened }) {
               plural(here.photos, 'photo'),
             ].join(', ')} and your profile. Anyone who has it can read it.`}
       </p>
+      {!isEmpty && !demo && (
+        <p className="field-hint">
+          {hasPlace ? (
+            <>
+              Saving again replaces your older file.{' '}
+              <button type="button" className="text-button" onClick={() => save('new')}>
+                Save to another place
+              </button>
+            </>
+          ) : canReplace() ? (
+            'You pick a place once. After that, saving again replaces your older file.'
+          ) : (
+            'Every save makes a new file here, as this browser can’t replace the older one. Keep the newest.'
+          )}
+        </p>
+      )}
       {!demo && (
         <ul className="share-status">
           <li>Last saved to a file: {saved ? moment.format(new Date(saved)) : 'never on this device'}</li>
@@ -113,7 +133,7 @@ function KeptStatus() {
 
 /** Computers only: one file that every change is written to. */
 function LinkedFile() {
-  const { data, today } = useStore()
+  const { data } = useStore()
   const { status, name } = useLinkedFile()
   const [problem, setProblem] = useState(null)
 
@@ -133,7 +153,7 @@ function LinkedFile() {
       {status === 'none' && (
         <>
           <p>Pick a file once, and every change is saved to it by itself. Handy in a folder that is backed up.</p>
-          <button type="button" className="button" onClick={run(() => linkFile(data, today))}>
+          <button type="button" className="button" onClick={run(() => linkFile(data))}>
             <Link2 size={16} aria-hidden="true" />
             Link a file…
           </button>

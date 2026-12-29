@@ -39,13 +39,13 @@ describe('saveBackup', () => {
     delete navigator.share
   })
 
-  it('downloads on a computer, and remembers when', async () => {
+  it('downloads where files can’t be replaced, and remembers when', async () => {
     touch(false)
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     URL.createObjectURL = vi.fn(() => 'blob:file')
     URL.revokeObjectURL = vi.fn()
 
-    expect(await saveBackup(data, '2026-12-16', now)).toBe('saved')
+    expect(await saveBackup(data, '2026-12-16', { now })).toBe('saved')
     expect(click).toHaveBeenCalledOnce()
     expect(lastSaved()).toBe(now.toISOString())
   })
@@ -55,11 +55,11 @@ describe('saveBackup', () => {
     navigator.canShare = () => true
     navigator.share = vi.fn().mockRejectedValueOnce(Object.assign(new Error('closed'), { name: 'AbortError' }))
 
-    expect(await saveBackup(data, '2026-12-16', now)).toBe('cancelled')
+    expect(await saveBackup(data, '2026-12-16', { now })).toBe('cancelled')
     expect(lastSaved()).toBeNull()
 
     navigator.share.mockResolvedValueOnce()
-    expect(await saveBackup(data, '2026-12-16', now)).toBe('saved')
+    expect(await saveBackup(data, '2026-12-16', { now })).toBe('saved')
     const [{ files }] = navigator.share.mock.calls[1]
     expect(files[0].name).toBe('just-tracker-2026-12-16.json')
     expect(JSON.parse(await files[0].text()).goals).toHaveLength(1)

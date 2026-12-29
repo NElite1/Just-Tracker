@@ -19,7 +19,8 @@ const APP = 'just-tracker'
 
 export class BackupError extends Error {}
 
-export const backupName = (today) => `${APP}-${today}.json`
+/** With a day for a copy that stays as it is, without one for a file that is replaced with every save. */
+export const backupName = (today) => (today ? `${APP}-${today}.json` : `${APP}.json`)
 
 export function toBackup(data, savedAt = new Date()) {
   return JSON.stringify({ app: APP, savedAt: savedAt.toISOString(), ...data }, null, 2)

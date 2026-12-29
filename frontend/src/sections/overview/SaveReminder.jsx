@@ -1,6 +1,7 @@
 import { FileDown, HardDriveDownload } from 'lucide-react'
-import { reminderDue, saveBackup, snoozeReminder, useLastSaved } from '../../data/backupFile.js'
+import { reminderDue, snoozeReminder, useLastSaved } from '../../data/backupFile.js'
 import { syncDue, useDevices } from '../../data/devices.js'
+import { useSaveBackup } from '../../data/useSaveBackup.js'
 import { useStore } from '../../data/useStore.js'
 import { plural } from '../../lib/text.js'
 
@@ -10,7 +11,8 @@ import { plural } from '../../lib/text.js'
  * that survives that.
  */
 export function SaveReminder() {
-  const { data, today, demo } = useStore()
+  const { data, demo } = useStore()
+  const save = useSaveBackup()
   const { saved, snoozed } = useLastSaved()
   // One reminder at a time: syncing first, as it also makes a second copy.
   const syncFirst = syncDue(useDevices())
@@ -27,7 +29,7 @@ export function SaveReminder() {
         <p>Save a file you keep, in case this device is lost or cleared.</p>
       </div>
       <div className="button-row">
-        <button type="button" className="button button-main" onClick={() => saveBackup(data, today)}>
+        <button type="button" className="button button-main" onClick={() => save()}>
           <FileDown size={16} aria-hidden="true" />
           Save now
         </button>
